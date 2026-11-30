@@ -518,6 +518,7 @@ Trace: R-166 → BG-121 → SF-153 → UC-156 → FR-151/NFR-60 → QAS-162 → 
 
 ### BG-122 Trust through visibility
 Operators can audit everything the coordinator decided, at any time, without enabling anything.
+Operators can tell what arrived recently while keeping the coordinator’s latest report in view. (GitHub #1124)
 Trace: R-167 → BG-122 → SF-154 → UC-157 → FR-152/NFR-61 → QAS-163 → DDR-28 → DD-177. GitHub #149, user, 2026-10-22.
 
 ### BG-123 Make CI results dependable under runner load

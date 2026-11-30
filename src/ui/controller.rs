@@ -233,7 +233,7 @@ impl Controller {
             stderr.push_str(&tail(&test.stderr, 8 * 1024).unwrap_or_default());
         }
         Ok(
-            serde_json::json!({"history":history,"judgments":workflow::decisions::list(&self.dir)?,"stdout":stdout,"stderr":stderr}),
+            serde_json::json!({"history":history,"judgments":workflow::decisions::list(&self.dir)?,"reports":clip_strings(&serde_json::json!(store.coordinator_reports(None)?),8192),"stdout":stdout,"stderr":stderr}),
         )
     }
     pub(super) fn task(&self, index: usize) -> Result<serde_json::Value, String> {
@@ -250,15 +250,27 @@ impl Controller {
             // DD-112: structured payload for the CLI-like Activity view, long strings clipped.
             serde_json::json!({"seq":e["seq"],"at":e["at"],"kind":e["kind"],"session_id":e["session_id"],"raw_offset":e["raw_offset"],"payload":clip_strings(&e["payload"],4000)})
         }).collect::<Vec<_>>();
+        let feedback_at = task
+            .feedback
+            .as_deref()
+            .map(|feedback| store.activity_feedback_time(&task.id, feedback))
+            .transpose()?
+            .flatten();
         let logs = task.artifacts.join("process");
         // Tool requests the orchestrator decided for this task, shown in Activity.
         let decisions: Vec<_> = store
-            .audit("tool_orchestrator_decision", 200)?
+            .audit_of(&["tool_orchestrator_decision"], 200)?
             .into_iter()
-            .filter(|d| d["task"] == task.id.as_str())
+            .filter(|d| d["payload"]["task"] == task.id.as_str())
+            .map(|d| {
+                let mut payload = d["payload"].clone();
+                payload["at"] = d["at"].clone();
+                payload["seq"] = d["seq"].clone();
+                payload
+            })
             .collect();
         Ok(
-            serde_json::json!({"task":task,"decisions":decisions,"events":events.into_iter().rev().collect::<Vec<_>>(),"usage":usage,"stdout":if logs.join("stdout.jsonl").exists(){tail(&logs.join("stdout.jsonl"),64*1024)?}else{String::new()},"stderr":if logs.join("stderr.log").exists(){tail(&logs.join("stderr.log"),32*1024)?}else{String::new()},"step_lessons":crate::workflow::step_lessons::list(&self.dir)?,"coordinator_decisions":workflow::decisions::list(&self.dir)?.into_iter().filter(|d| d["task"]==task.id.as_str()).collect::<Vec<_>>(),"knowledge":crate::knowledge::status(&self.dir,if report.state=="completed" {report.folder.as_ref().map_or(task.cwd.as_path(),|f|f.original.as_path())}else{task.cwd.as_path()})?}),
+            serde_json::json!({"task":task,"feedback_at":feedback_at,"decisions":decisions,"reports":clip_strings(&serde_json::json!(store.coordinator_reports(Some(&task.id))?),8192),"events":events.into_iter().rev().collect::<Vec<_>>(),"usage":usage,"stdout":if logs.join("stdout.jsonl").exists(){tail(&logs.join("stdout.jsonl"),64*1024)?}else{String::new()},"stderr":if logs.join("stderr.log").exists(){tail(&logs.join("stderr.log"),32*1024)?}else{String::new()},"step_lessons":crate::workflow::step_lessons::list(&self.dir)?,"coordinator_decisions":workflow::decisions::list(&self.dir)?.into_iter().filter(|d| d["task"]==task.id.as_str()).collect::<Vec<_>>(),"knowledge":crate::knowledge::status(&self.dir,if report.state=="completed" {report.folder.as_ref().map_or(task.cwd.as_path(),|f|f.original.as_path())}else{task.cwd.as_path()})?}),
         )
     }
 }

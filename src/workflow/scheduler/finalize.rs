@@ -167,6 +167,7 @@ pub(super) async fn finish(
                 stdout: process.stdout,
                 stderr: process.stderr,
                 duration_ms: Some(started.elapsed().as_millis() as u64),
+                finished_ms: Some(now()),
                 red_review_sha256: None,
             };
             let can_continue = !process.stopped
@@ -244,6 +245,7 @@ pub(super) async fn finish(
                 stdout,
                 stderr,
                 duration_ms: None,
+                finished_ms: Some(now()),
                 red_review_sha256: None,
             });
             return Err(format!(

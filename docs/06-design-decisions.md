@@ -1505,6 +1505,7 @@ Trace: R-166 → BG-121 → SF-153 → UC-156 → FR-151/NFR-60 → QAS-162 → 
 
 ### DD-177 The decision list is derived from audit records
 `workflow::decisions::list` maps audit records to rows; `Store::count_events` supplies the snapshot count; the coordinator request returns `decisions`, the task request returns `coordinator_decisions`, and the Agent Room renders them as judgment entries beside tool decisions.
+Audit arrival timestamps are committed with their records in SQLite. Changed workflow errors become distinct report records, and coordinator reviews use existing audit evidence. Older rows with no timestamp show an unknown time. Room Activity pins report history above a separate timeline and persists the folded state by Goal. (GitHub #1124)
 Trace: R-167 → BG-122 → SF-154 → UC-157 → FR-152/NFR-61 → QAS-163 → DDR-28 → DD-177. GitHub #149, user, 2026-10-22.
 
 ### DD-178 Launch gate before the run folder

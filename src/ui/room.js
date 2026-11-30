@@ -106,7 +106,7 @@ function renderLive() {
   const stale = AC_STALE(lastSnapshotAt, now), waiting = AC_WAIT.text(now); if (stale || waiting) AC_I18N.bind($('connection'), () => stale ? acMessage("room.local_connection_unavailable") : waiting); else if (connectionWaited && !pollFailures) AC_I18N.bind($('connection'), () => acMessage("room.connected_local_run")); connectionWaited = !!(stale || waiting); $('connection').classList.toggle('stale', !!stale);
   const box=$('run-attention'),attention=runAttention(snapshot)||stale;AC_I18N.text(box,attention);box.hidden=!attention;renderRunContext();
 }
-setInterval(() => { if (!document.hidden && !roomStopped) renderActivity(); }, 1000);
+setInterval(() => { if (!document.hidden && !roomStopped) { renderActivity(); if (activityCurrent?.report && activeTab === 'activity') activityRefreshReportTime(activityCurrent.report); } }, 1000);
 function planTask() { return snapshot?.report.plan.tasks[selected]; }
 function profile() { return snapshot?.report.plan.agents.find(a=>a.id===planTask()?.agent); }
 function agentName(agent) {return agent?acAgentName(agent,snapshot?.report?.plan?.agents||[]):acMessage("room.agent");}
@@ -138,6 +138,7 @@ function selectCoordinator() {
 function changeTab(tab) {
   activeTab=tab;for(const el of document.querySelectorAll('[data-tab]')){const active=el.dataset.tab===tab;el.classList.toggle('active',active);el.setAttribute('aria-selected',String(active));}
   for(const name of ['activity','review','logs','knowledge'])$(name+'-view').hidden=name!==tab;
+  if(tab==='activity')activityTimelineShown();
   if(tab==='logs'){formatRawLog($('stdout'));formatRawLog($('stderr'));}
 }
 function setOptions(select,values,current,stamp) {
@@ -212,7 +213,16 @@ function judgmentLabel(j) {
   const label = JUDGMENT_LABELS[j.kind + ':' + j.judgment];
   return label ? label() : acMessage("room.judgment_other", { value1: j.kind, value2: j.judgment });
 }
-async function loadTask() {if(!snapshot||roomStopped)return;if(coordinatorView){try{const data=await request({kind:'coordinator'});if(!roomStopped)renderCoordinator(data);}catch(e){notice(e.message,true);}return;}const index=selected;try{const data=await request({kind:'task',index});if(!roomStopped&&index===selected)renderTask(data);}catch(e){notice(e.message,true);}}
+async function loadTask() {
+  if(!snapshot||roomStopped)return;
+  const run=snapshot.run_dir, index=selected, coordinator=coordinatorView;
+  try {
+    const data=await request(coordinator?{kind:'coordinator'}:{kind:'task',index});
+    if(roomStopped||snapshot?.run_dir!==run||coordinatorView!==coordinator)return;
+    if(coordinator)renderCoordinator(data);
+    else if(index===selected)renderTask(data);
+  } catch(e){notice(e.message,true);}
+}
 async function act(action,revision=snapshot?.revision,wait,onTimeout,onAccepted) {
   if(roomStopped)return false;
   if(globalThis.acGoalReadOnly?.blocks(snapshot,{kind:'action',action})){notice(globalThis.acGoalReadOnly.reason,true);return false;}try{const accepted=await request({kind:'action',revision,action},false,wait);onAccepted?.(accepted);if(action.kind!=='quota')notice(()=>(accepted.message||acMessage("room.accepted_waiting_for_the_coordinator", {value1:pretty(accepted.kind)})));await poll();return true;}catch(e){if(e.transport)onTimeout?.();if(action.kind!=='quota'||e.message===acMessage('native.repository_action_finishing'))notice(e.message,true);await poll();return false;}
@@ -283,6 +293,6 @@ const roomShortcut=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!e.isComposin
 document.addEventListener('keydown',roomShortcut);
 // DD-71: 1 s while the run or an action is active, 5 s when idle, paused while hidden.
 let roomTimer=null,roomStopped=false;function roomSchedule(){clearTimeout(roomTimer);if(roomStopped||document.hidden)return;const fast=snapshot?.job?.state==='running'||['running','ready','waiting_availability'].includes(snapshot?.report?.state);roomTimer=setTimeout(async()=>{await poll(true);roomSchedule();},fast?1000:5000);}
-const roomVisibility=()=>{if(document.hidden)clearTimeout(roomTimer);else if(!roomStopped)poll(true).then(roomSchedule);};document.addEventListener('visibilitychange',roomVisibility);
+const roomVisibility=()=>{activityScheduleSeen();if(document.hidden)clearTimeout(roomTimer);else if(!roomStopped)poll(true).then(roomSchedule);};document.addEventListener('visibilitychange',roomVisibility);
 const roomLanguage=()=>{if(!roomStopped&&snapshot){sessionStamp='';renderSnapshot();loadTask();if(review&&activeTab==='review')loadReview();}};document.addEventListener('ac-language-change',roomLanguage);
-poll(true).then(roomSchedule);window.stopRoom=()=>{roomStopped=true;clearTimeout(roomTimer);document.removeEventListener('visibilitychange',roomVisibility);document.removeEventListener('keydown',roomShortcut);document.removeEventListener('ac-language-change',roomLanguage);};
+activityTimelineOpened();poll(true).then(roomSchedule);window.stopRoom=()=>{roomStopped=true;clearTimeout(activitySeenTimer);clearTimeout(roomTimer);document.removeEventListener('visibilitychange',roomVisibility);document.removeEventListener('keydown',roomShortcut);document.removeEventListener('ac-language-change',roomLanguage);};

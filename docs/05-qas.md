@@ -721,6 +721,7 @@ Trace: R-166 → BG-121 → SF-153 → UC-156 → FR-151/NFR-60 → QAS-162 → 
 
 ### QAS-163 Every judgment is listed
 Given recorded tool decisions, reviews, test-command replacements, time-out resumes, recoveries, hand-offs and lessons, each appears once in order with its kind, judgment and task; unknown records are ignored; the snapshot count matches the list; the task view lists only its own task's judgments.
+When a new report and events arrive while the operator is reading an older entry, the report updates in place, the timeline preserves its scroll position, and the unread jump exposes the new entries. Verify folded reports and this behavior in English and Korean at 840 and 1280 px. (GitHub #1124)
 Trace: R-167 → BG-122 → SF-154 → UC-157 → FR-152/NFR-61 → QAS-163 → DDR-28 → DD-177. GitHub #149, user, 2026-10-22.
 
 ### QAS-164 The launch gate blocks before anything is created

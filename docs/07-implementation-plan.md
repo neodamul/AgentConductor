@@ -4433,6 +4433,15 @@ Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the origin
 - [x] Verify: exercise running, failed, waiting for availability, and review-ready states in both locales and both reference widths.
 - [ ] Release integration: add the verified change to the 0.2.25 batch.
 
+## #1124 Pin coordinator reports in Room Activity
+
+- [x] Plan: trace DD-117 and DD-177 from stored workflow and judgment records to the activity view; adopt the approved report mock.
+- [x] Task: retain report history and arrival timestamps; pin and fold the report, and separate the scrollable chronological log.
+- [x] Verify: reproduce and validate new/seen, scrolled, and folded states in English and Korean; compare approved styles at both viewport widths and themes.
+- [x] Complete: prepare the locally verified issue branch for the 0.2.25 release batch.
+
+Local evidence: 32 Rust tests, four browser regression scripts, 28 approved-style comparisons, and Clippy with warnings denied.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.

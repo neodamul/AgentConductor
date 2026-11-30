@@ -60,6 +60,8 @@ pub struct TestReport {
     /// GitHub #730: how long the integration test ran, shown on the verify card.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub duration_ms: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub finished_ms: Option<u128>,
     /// SHA-256 of the evidence-bound coordinator acceptance for a zero-exit Red wrapper.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub red_review_sha256: Option<String>,

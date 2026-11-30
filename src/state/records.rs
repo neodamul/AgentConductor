@@ -102,7 +102,7 @@ impl Store {
         let mut query = self
             .0
             .prepare(
-                "SELECT a.seq,a.event,a.payload,COALESCE(m.content,'') FROM audit a \
+                "SELECT a.seq,a.event,a.payload,COALESCE(m.content,''),t.at FROM audit a LEFT JOIN audit_times t ON t.seq=a.seq \
                  LEFT JOIN memory_outbox m ON m.id=a.seq WHERE a.event<>'intermediate' \
                  ORDER BY a.seq DESC LIMIT ?1",
             )
@@ -114,16 +114,17 @@ impl Store {
                     r.get::<_, String>(1)?,
                     r.get::<_, String>(2)?,
                     r.get::<_, String>(3)?,
+                    r.get::<_, Option<i64>>(4)?,
                 ))
             })
             .map_err(|e| e.to_string())?;
         let mut result = Vec::new();
         for row in rows {
-            let (seq, event, payload, summary) = row.map_err(|e| e.to_string())?;
+            let (seq, event, payload, summary, at) = row.map_err(|e| e.to_string())?;
             let payload: serde_json::Value =
                 serde_json::from_str(&payload).unwrap_or(serde_json::Value::Null);
             result.push(
-                serde_json::json!({"seq":seq,"event":event,"summary":summary,"payload":payload}),
+                serde_json::json!({"seq":seq,"event":event,"summary":summary,"payload":payload,"at":at}),
             );
         }
         result.reverse();
@@ -135,7 +136,7 @@ impl Store {
     pub fn audit_of(&self, kinds: &[&str], limit: usize) -> Result<Vec<serde_json::Value>, String> {
         let marks = vec!["?"; kinds.len()].join(",");
         let sql = format!(
-            "SELECT a.seq,a.event,a.payload,COALESCE(m.content,'') FROM audit a \
+            "SELECT a.seq,a.event,a.payload,COALESCE(m.content,''),t.at FROM audit a LEFT JOIN audit_times t ON t.seq=a.seq \
              LEFT JOIN memory_outbox m ON m.id=a.seq WHERE a.event IN ({marks}) \
              ORDER BY a.seq DESC LIMIT {limit}"
         );
@@ -147,15 +148,16 @@ impl Store {
                     r.get::<_, String>(1)?,
                     r.get::<_, String>(2)?,
                     r.get::<_, String>(3)?,
+                    r.get::<_, Option<i64>>(4)?,
                 ))
             })
             .map_err(|e| e.to_string())?;
         let mut result = Vec::new();
         for row in rows {
-            let (seq, event, payload, summary) = row.map_err(|e| e.to_string())?;
+            let (seq, event, payload, summary, at) = row.map_err(|e| e.to_string())?;
             let payload = serde_json::from_str(&payload).unwrap_or(serde_json::Value::Null);
             result.push(
-                serde_json::json!({"seq":seq,"event":event,"summary":summary,"payload":payload}),
+                serde_json::json!({"seq":seq,"event":event,"summary":summary,"payload":payload,"at":at}),
             );
         }
         result.reverse();

@@ -34,7 +34,7 @@
         const timeout = new Promise(resolve => { timer = setTimeout(() => resolve({}), 5000); });
         const result = await Promise.race([send({kind:'render_markdown', texts:batch}).catch(() => ({})), timeout]);
         clearTimeout(timer);
-        const scroller = document.getElementById('activity')?.parentElement;
+        const scroller = document.getElementById('activity');
         const atBottom = scroller && scroller.scrollHeight - scroller.scrollTop - scroller.clientHeight < 70;
         for (const [index, text] of batch.entries()) {
           const html = result.html?.[index] ?? null;

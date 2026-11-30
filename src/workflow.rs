@@ -153,7 +153,7 @@ fn save(store: &mut Store, dir: &Path, report: &Report) -> Result<(), String> {
             .count(),
         report.tasks.iter().filter(|t| t.status == "failed").count()
     );
-    store.record("workflow", &value, &summary)?;
+    store.record_workflow(&value, &summary)?;
     availability_timer::record_timer(store, dir, report, (now() / 1000) as i64)?;
     fs::write(
         dir.join("report.json"),

@@ -200,6 +200,17 @@ async fn a_repaired_run_lists_its_judgments_everywhere() {
         rows.len()
     );
     let task = ask(json!({"kind":"task","index":0}));
+    let task_reports = task["reports"].as_array().unwrap();
+    assert!(
+        task_reports
+            .iter()
+            .any(|row| row["kind"] == "review" && row["at"].is_number())
+    );
+    assert!(
+        task_reports
+            .iter()
+            .any(|row| row["kind"] == "error" && row["at"].is_number())
+    );
     let own = task["coordinator_decisions"].as_array().unwrap();
     assert!(!own.is_empty() && own.iter().all(|d| d["task"] == "one.txt"));
     std::fs::remove_dir_all(root).unwrap();
