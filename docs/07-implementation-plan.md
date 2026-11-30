@@ -4418,6 +4418,14 @@ Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the origin
 - [x] Verify: exercise both transfer paths, localized Activity, and legacy records with no cause.
 - [x] Complete: publish the issue-linked change for 0.2.25.
 
+## #1123 Default new Claude profiles to native callbacks
+
+- [x] Plan: follow DD-131 from registration through the full-access initialization check.
+- [x] Task: default new standard Claude profiles to pinned callbacks, preserve saved explicit modes, and open the affected agent from a policy denial.
+- [x] Verify: reproduce the prior default. Check both stored modes, the pre-prompt denial, and the registration and recovery controls.
+- [x] Complete: prepare the locally verified issue patch for 0.2.25.
+- [ ] Release integration: submit it with the grouped release candidate.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.

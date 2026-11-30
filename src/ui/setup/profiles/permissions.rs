@@ -1,8 +1,7 @@
 use super::*;
 
 pub(crate) fn derive_permission(profile: &mut AgentProfile) {
-    // DD-131: the standard Claude and Codex invocations run with full access by default;
-    // a profile still on the earlier sandboxed template is raised to it.
+    // DD-131: keep explicitly selected full access; new standard Claude profiles use the pinned callback.
     let program = crate::executable::program_name(&profile.executable);
     let known = matches!(
         (profile.parser, program.as_str()),
@@ -10,18 +9,27 @@ pub(crate) fn derive_permission(profile: &mut AgentProfile) {
     );
     if known
         && profile.parser == crate::protocol::Provider::Claude
-        && profile.permission_mode == "native_callback"
+        && matches!(
+            profile.permission_mode.as_str(),
+            "native_callback" | "unverified"
+        )
     {
         let Ok(template) = crate::adapters::invocation(profile.parser, None, "{task_file}") else {
             return;
         };
         let pinned = template.args;
         if profile.args == pinned
-            || crate::adapters::full_access_args(profile.parser).as_ref() == Some(&profile.args)
+            || (profile.permission_mode == "native_callback"
+                && crate::adapters::full_access_args(profile.parser).as_ref()
+                    == Some(&profile.args))
         {
             profile.args = pinned;
+            profile.permission_mode = "native_callback".into();
+            return;
         }
-        return;
+        if profile.permission_mode == "native_callback" {
+            return;
+        }
     }
     if known && let Some(full) = crate::adapters::full_access_args(profile.parser) {
         let sandboxed = crate::adapters::invocation(profile.parser, None, "{task_file}")

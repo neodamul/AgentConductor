@@ -23,10 +23,12 @@ function wireVerifyFooter() { $('verify-stop').onclick = () => $('stop').click()
 function renderDeniedFooter(waiting) {
   const t = task(), on = !coordinatorView && !waiting && t?.status === 'permission_denied';
   $('denied-footer').hidden = !on;
+  $('denied-edit-agent').hidden = !(on && t.error?.startsWith('Claude permission policy:') && window.acEditPolicyAgent);
   $('denied-resume').disabled = $('resume').disabled;
   return on;
 }
 function wireDeniedFooter() {
+  $('denied-edit-agent').onclick = () => window.acEditPolicyAgent?.(planTask()?.agent);
   $('denied-resume').onclick = () => $('resume').click();
   $('denied-reassign').onclick = () => { inspectorState.open = true; paintInspector(); const s = $('agent-select'); (window.acChoices && acChoices.buttonFor(s) || s).focus(); };
 }

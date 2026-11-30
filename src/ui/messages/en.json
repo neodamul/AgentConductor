@@ -406,6 +406,7 @@
   "room.available": "Available {value1}",
   "room.back_to_workspace": "Back to workspace",
   "room.blocked": "Blocked",
+  "room.edit_policy_agent": "Edit agent settings",
   "room.permission_denied": "Permission denied",
   "room.branch": "Branch: ",
   "room.brief_team": "Brief team",
