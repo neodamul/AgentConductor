@@ -4418,6 +4418,21 @@ Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the origin
 - [x] Verify: exercise both transfer paths, localized Activity, and legacy records with no cause.
 - [x] Complete: publish the issue-linked change for 0.2.25.
 
+## #1123 Default new Claude profiles to native callbacks
+
+- [x] Plan: follow DD-131 from registration through the full-access initialization check.
+- [x] Task: default new standard Claude profiles to pinned callbacks, preserve saved explicit modes, and open the affected agent from a policy denial.
+- [x] Verify: reproduce the prior default. Check both stored modes, the pre-prompt denial, and the registration and recovery controls.
+- [x] Complete: prepare the locally verified issue patch for 0.2.25.
+- [ ] Release integration: submit it with the grouped release candidate.
+
+## #1122 Explain the verification handoff
+
+- [x] Plan: trace DD-62 and DD-71 from the last completed task through verification and candidate review.
+- [x] Task: follow the Verify step and explain work in progress, elapsed time, and the next operator action.
+- [x] Verify: exercise running, failed, waiting for availability, and review-ready states in both locales and both reference widths.
+- [ ] Release integration: add the verified change to the 0.2.25 batch.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.
@@ -4448,6 +4463,13 @@ Version 0.2.23 ships #1102 (see CHANGELOG). The current application UI sample re
 - [x] Verify: pass real-lock regressions, browser busy/released checks, local packaging contracts, and Clippy.
 - [x] Complete: publish the issue-linked branch to the 0.2.24 integration batch.
 - [ ] Release integration: run grouped CI and close #1107 after merge.
+
+## #1130 Keep exact automatic merge consent after an accepting review
+
+- [x] Plan: trace DD-62 and DD-177. Follow the saved Plan opt-in through first-Phase execution, review, and the next planning job.
+- [x] Task: keep the exact consent when a completed review accepts the verified work. Record automatic merge, next-Phase planning, and stop reasons in Activity.
+- [x] Verify: reproduce an accepting review blocking automatic merge. Check opt-in and opt-out, a failed verification, and the existing exact-evidence and fallback gates.
+- [x] Complete: publish the issue-linked patch for 0.2.25.
 
 ## #1118 Team briefing Markdown
 
