@@ -921,6 +921,8 @@ visible. The startup snapshot carries icon data URLs only when the request sets
 changes; other snapshots omit them. Rejected: server push, which would add a channel and
 a resident listener for little gain at these intervals.
 
+The startup and Room requests kick one coalesced, on-demand worker per workspace. The worker copies saved settings, observes completed jobs and prepares eligible phase transitions outside the settings mutex. Before publishing a result it checks that saved state still matches and that Goal deletion is idle. A changed workspace discards the observation so a later refresh can recompute it. Settings writes, ownership, guarded launches and workflow approval rules retain their existing serialization. Ordinary refresh can build its snapshot while observation is in progress. No new dependency, daemon, or configuration knob is required. See QAS-58 and DD-86.
+
 ### DD-70 Plan-aware quota groups
 
 Preserve optional provider plan_type in snapshots and views; old persisted records deserialize as unknown. Codex planType comes from rate-limit metadata. Claude terminal parsing accepts an explicit Enterprise plan header; other accounts stay unknown rather than inferred. Enterprise primary/five_hour and secondary/seven_day receive Current/Total tooltip aliases. Render percentages alone as one slash-separated line; keep all period labels in the tooltip. Other labels derive from reported window minutes, with source labels retained when no duration is known. Order windows by duration, retain unknown values and model-specific windows, and keep raw metadata in the tooltip. A sibling quota-controls group combines badges and refresh beside the selection button, avoiding nested buttons and detached icon spacing.
@@ -1830,7 +1832,3 @@ DD amendment (#957): Step 6 reuses the result dialog's `.file-diff-toggle`/`.fil
 ## #1102 Reference-aware Goal history
 
 Extend DD-61, DD-92, DD-159 and DD-222: append a reference suffix to new Goal slugs and preserve it during English-name adoption and collision handling. Cap new folder names at 96 ASCII characters. For longer reference sets, keep complete IDs that fit plus a stable fingerprint, and retain the full reference set in Goal history. Keep existing folders as-is and derive reference metadata from saved Goal text. Filter and sort the local snapshot in the shared Goal list, ten rows per page.
-
-### DD-71 amendment (#1114): Background startup advancement
-
-The startup and Room requests kick one coalesced, on-demand worker per workspace. The worker copies saved settings, observes completed jobs and prepares eligible phase transitions outside the settings mutex. Before publishing a result it checks that saved state still matches and that Goal deletion is idle. A changed workspace discards the observation so a later refresh can recompute it. Settings writes, ownership, guarded launches and workflow approval rules retain their existing serialization. Ordinary refresh can build its snapshot while observation is in progress. No new dependency, daemon, or configuration knob is required. See QAS-58 and DD-86.
