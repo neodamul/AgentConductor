@@ -4442,6 +4442,13 @@ Version 0.2.23 ships #1102 (see CHANGELOG). The current application UI sample re
 - [x] Complete: publish the issue-linked branch to the 0.2.24 integration batch.
 - [ ] Release integration: run grouped CI and close #1107 after merge.
 
+## #1118 Team briefing Markdown
+
+- [x] Plan: reuse the display-only renderer from DD-171 and the existing briefing panel.
+- [x] Task: render free-text session evidence while preserving metadata and the literal fallback.
+- [x] Verify: reproduce raw Markdown, then test both briefing entry points in light and dark at 840 and 1280 pixels, including safe HTML handling and code overflow.
+- [x] Complete: publish the issue-linked change for 0.2.25.
+
 ## #1105 Compact Room header and evidence
 
 - [x] Plan: expose more Room space, preserve Goal actions in the collapsed header, and display Markdown logs without losing line breaks. See [Room behavior](design/approved-goal-ui/behavior.md).

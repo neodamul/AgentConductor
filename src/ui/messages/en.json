@@ -510,7 +510,7 @@
   "room.load_a_candidate_to_review_its_exact_evidence": "Load a candidate to review its exact evidence.",
   "room.local_connection_unavailable": "Local connection unavailable",
   "room.local_workspace": "Local workspace",
-  "room.memory_report": "Memory report ({value1}, {value2}): {value3}",
+  "room.memory_report": "Memory report ({value1}, {value2}):",
   "room.merge": "Merge",
   "room.merge_approved_candidate": "Merge approved candidate",
   "room.merged_this_run_is_complete": "Merged; this run is complete.",
