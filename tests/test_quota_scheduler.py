@@ -13,7 +13,7 @@ class QuotaSchedulerTests(unittest.TestCase):
 const assert=require('node:assert/strict');let mutating=false,maintenance=false,goalChanging=false,planStarting=0,startPending=false;
 const state={metadata_job:{state:'running',kind:'quota:codex'},quota_job:{state:'running',kind:'quota:codex'},quota_refresh_due:{codex:false,claude:true},job:null,config:{repository:'C:/project',profiles:[{id:'codex',parser:'codex'},{id:'claude',parser:'claude'}]}};
 const quotaRefreshed=new Map([['codex',Date.now()]]),addedAgents=new Set();let calls=[];
-const action=p=>calls.push(p),refreshQuota=agent=>action({kind:'quota',agent}),dirty=false,planDirty=false,draft={profiles:[]};
+const action=p=>calls.push(p),background=action,refreshQuota=agent=>action({kind:'quota',agent}),dirty=false,planDirty=false,draft={profiles:[]};
 """+busy+auto+r"""
 assert.equal(busy(),false);autoDiscover();assert.equal(calls.length,0);assert.equal(quotaRefreshed.has('claude'),false);
 state.quota_job.state='completed';state.metadata_job.state='completed';autoDiscover();assert.equal(calls.length,1);assert.equal(calls[0].agent,'claude');
@@ -28,7 +28,14 @@ state.job={state:'running',kind:'plan'};assert.equal(busy(),true);
     def test_rejected_refresh_does_not_advance_the_cooldown(self):
         source = Path("src/ui/startup.js").read_text(encoding="utf-8")
         refresh = re.search(r"async function refreshQuota\(agent\)\{[^\n]+\}", source).group(0)
-        script = "const assert=require('node:assert/strict'),quotaRefreshed=new Map();let workspaceEpoch=0,result=null;const action=async()=>result;"+refresh+"(async()=>{await refreshQuota('claude');assert.equal(quotaRefreshed.has('claude'),false);result={started:true};await refreshQuota('claude');assert.equal(quotaRefreshed.has('claude'),true);})();"
+        script = "const assert=require('node:assert/strict'),quotaRefreshed=new Map();let workspaceEpoch=0,result=null;const background=async()=>result;"+refresh+"(async()=>{await refreshQuota('claude');assert.equal(quotaRefreshed.has('claude'),false);result={started:true};await refreshQuota('claude');assert.equal(quotaRefreshed.has('claude'),true);})();"
+        subprocess.run(["node","-e",js_prelude()+script],check=True)
+
+    def test_background_refresh_never_disables_the_buttons(self):
+        # GitHub #1112: automatic refreshes run beside the operator's buttons and never set `mutating`.
+        source = Path("src/ui/startup.js").read_text(encoding="utf-8")
+        background = re.search(r"async function background\(packet\)\{[^\n]+\}", source).group(0)
+        script = "const assert=require('node:assert/strict');let mutating=false,maintenance=false,seen=[];const state={revision:'r1'};const request=async(p,limit,watched)=>{seen.push([mutating,p.revision,watched]);if(p.fail)throw Error('x');return {ok:true};};"+background+"(async()=>{assert.deepEqual(await background({kind:'quota'}),{ok:true});assert.equal(await background({kind:'quota',fail:true}),null);assert.deepEqual(seen,[[false,'r1',true],[false,'r1',true]]);assert.equal(mutating,false);})().catch(e=>{console.error(e);process.exit(1);});"
         subprocess.run(["node","-e",js_prelude()+script],check=True)
 
 if __name__ == "__main__":
