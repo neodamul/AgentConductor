@@ -40,7 +40,12 @@ pub fn automatic_merge(dir: &Path) -> Result<bool, String> {
 }
 
 pub fn automatic_review_blocked(report: &Report) -> bool {
-    report.review_error.is_some()
+    // A reviewed zero-exit Red result is an exception that still needs human merge approval.
+    report
+        .tests
+        .iter()
+        .any(|test| test.red_review_sha256.is_some())
+        || report.review_error.is_some()
         || report
             .latest_review
             .as_ref()

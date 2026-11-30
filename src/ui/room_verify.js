@@ -24,13 +24,23 @@ function renderVerificationHandoff(s) {
   const r=s.report, v=s.verification, time=v?.started_ms||
     Math.max(0,...r.tasks.map(t=>Number(t.finished_ms)||0));
   const active=v?.stage==='test'?acMessage('room.phase_handoff_integration'):acMessage('room.phase_handoff_verifying');
-  AC_I18N.text($('phase-handoff-title'),acMessage('room.phase_handoff_'+kind,
+  const labels = {
+    running:['room.phase_handoff_running','room.phase_handoff_running_detail'],
+    failed:['room.phase_handoff_failed','room.phase_handoff_failed_detail','room.phase_handoff_failed_action'],
+    tools:['room.phase_handoff_tools','room.phase_handoff_tools_detail','room.phase_handoff_tools_action'],
+    quota:['room.phase_handoff_quota','room.phase_handoff_quota_detail','room.phase_handoff_quota_action'],
+    waiting:['room.phase_handoff_waiting','room.phase_handoff_waiting_detail','room.phase_handoff_waiting_action'],
+    merging:['room.phase_handoff_merging','room.phase_handoff_merging_detail'],
+    review:['room.phase_handoff_review','room.phase_handoff_review_detail','room.phase_handoff_review_action'],
+  };
+  const [title, detail, button] = labels[kind];
+  AC_I18N.text($('phase-handoff-title'),acMessage(title,
     {active,elapsed:time?formatAge(Date.now()-time):acMessage('room.phase_handoff_just_started')}));
-  AC_I18N.text($('phase-handoff-detail'),acMessage('room.phase_handoff_'+kind+'_detail'));
+  AC_I18N.text($('phase-handoff-detail'),acMessage(detail));
   const target={failed:'open-review',tools:'open-tools',waiting:'resume',review:'open-review'}[kind];
-  action.hidden=!target&&kind!=='quota';
+  action.hidden=!button;
   action.disabled=kind==='waiting'&&$('resume').disabled;
-  if(!action.hidden)AC_I18N.text(action,acMessage('room.phase_handoff_'+kind+'_action'));
+  if(button)AC_I18N.text(action,acMessage(button));
   action.onclick=()=>{
     if(target){$(target).click();return;}
     const waiting=r.tasks.findIndex(t=>t.status==='waiting_availability');

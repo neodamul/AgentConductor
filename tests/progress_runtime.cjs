@@ -5,7 +5,8 @@ const grab = (source, head) => { const s = source.indexOf(head); assert.ok(s >= 
 const catalog = JSON.parse(fs.readFileSync('src/ui/messages/en.json', 'utf8'));
 const acMessage = (id, v = {}) => { assert.ok(catalog[id] !== undefined, `${id} is in the catalog`); return catalog[id].replace(/\{(\w+)\}/g, (_, k) => String(v[k])); };
 const context = vm.createContext({ acMessage });
-vm.runInContext(['function formatAge(', 'function pendingReason(', 'function verificationText(', 'function runAttention('].map(h => grab(room, h)).join('') + grab(i18n, 'const AC_STALE=') + grab(startup, 'function startText(') + 'this.AC_STALE=AC_STALE;', context);
+vm.runInContext(['function formatAge(', 'function pendingReason(', 'function verificationText('].map(h => grab(room, h)).join('') +
+  room.slice(room.indexOf('function runAttention('), room.indexOf('let activitySeen')) + grab(i18n, 'const AC_STALE=') + grab(startup, 'function startText(') + 'this.AC_STALE=AC_STALE;', context);
 const call = (fn, ...args) => vm.runInContext(`${fn}(...${JSON.stringify(args)})`, context);
 
 // A pending task says what it waits for.

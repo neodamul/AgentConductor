@@ -126,7 +126,8 @@ function phaseAutomationEntry(row) {
 function activityReports(reports, error, at) {
   const entries = reports || [];
   if (!error || entries.some(report => report.kind !== 'review' && report.text === error)) return entries;
-  return [...entries, {seq:'legacy:'+error, at, kind:'error', text:error}];
+  const kind = 'error';
+  return [...entries, {seq:'legacy:'+error, at, kind, text:error}];
 }
 function renderCoordinator(data) {
   if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);if(reviewMode(r)&&r.candidate&&!review)loadReview(false);
