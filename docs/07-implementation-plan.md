@@ -4523,3 +4523,7 @@ Hotfix 0.2.24.1 ships #1108 (see CHANGELOG). Cargo.toml stays at 0.2.24 and `upd
 - [x] Task: defer automatic next-Phase planning while the previous run or repository is locked, or while progress still identifies the finished Phase.
 - [x] Verify: reproduce the premature transition, then check both boundaries with a real Git repository and lease. Run the Phase, approval, and contention regressions.
 - [x] Complete: publish the issue-linked patch on top of #1117 for the 0.2.25 batch.
+
+## 0.2.25 release preparation
+
+Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #1124, #1125, #1126, #1127, #1130 and #1131 (see CHANGELOG). The hotfix suffix is reset (`update::HOTFIX` is empty). The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals carry the 0.2.25 version.
