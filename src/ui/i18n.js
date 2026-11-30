@@ -83,9 +83,12 @@ const AC_PRESS=(()=>{
   let last=null,lastAt=0;
   // GitHub #856: a visible button that clicks a hidden one (Next → prepare) keeps the mark, so the bar stays where it was pressed.
   document.addEventListener('click',e=>{const b=e.target?.closest?.('button');if(b?.getClientRects().length){last=b;lastAt=Date.now();}},true);
+  // GitHub #1112: a dialog remembers the page button that opened it (none when a native menu did).
+  if(typeof HTMLDialogElement!=='undefined'){const show=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){this.acOpener=Date.now()-lastAt<2000&&!last?.closest('dialog')?last:null;return show.call(this);};}
   function mark(b,on){if(!b?.classList)return;b.classList.toggle('is-busy',!!on);if(on)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');}
   // A press can start several requests; the bar stays until the last one ends (GitHub #856).
-  function track(promise){const b=Date.now()-lastAt<2000?last:null;if(!b)return promise;b.dataset.pending=String((+b.dataset.pending||0)+1);mark(b,true);return Promise.resolve(promise).finally(()=>{const left=(+b.dataset.pending||1)-1;if(left)b.dataset.pending=String(left);else{delete b.dataset.pending;if(!b.dataset.held)mark(b,false);}});}
+  // A dialog button closes its dialog before the request runs; the bar goes to the button that opened it.
+  function track(promise){let b=Date.now()-lastAt<2000?last:null;if(b&&!b.getClientRects().length){const opener=b.closest('dialog')?.acOpener;b=opener?.getClientRects().length?opener:null;}if(!b)return promise;b.dataset.pending=String((+b.dataset.pending||0)+1);mark(b,true);return Promise.resolve(promise).finally(()=>{const left=(+b.dataset.pending||1)-1;if(left)b.dataset.pending=String(left);else{delete b.dataset.pending;if(!b.dataset.held)mark(b,false);}});}
   function hold(b,on){if(!b?.classList)return;if(on){b.dataset.held='1';mark(b,true);}else if(b.dataset.held){delete b.dataset.held;if(!b.dataset.pending)mark(b,false);}}
   return {track,hold};
 })();

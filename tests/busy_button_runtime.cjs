@@ -4,10 +4,12 @@ const source = fs.readFileSync('src/ui/i18n.js', 'utf8');
 const press = source.slice(source.indexOf('const AC_PRESS='));
 let clickHandler = null;
 const document = { addEventListener(kind, handler) { if (kind === 'click') clickHandler = handler; } };
-function button(visible = true) {
+function button(visible = true, dialog = null) {
   const classes = new Set(), attrs = {};
   return {
-    dataset: {}, closest() { return this; }, getClientRects: () => (visible ? [{}] : []),
+    dataset: {}, closest(selector) { return selector === 'dialog' ? dialog : this; },
+    getClientRects() { return (typeof visible === 'function' ? visible() : visible) ? [{}] : []; },
+    show(on) { visible = on; },
     classList: { toggle(c, on) { on ? classes.add(c) : classes.delete(c); }, contains: c => classes.has(c) },
     setAttribute(k, v) { attrs[k] = v; }, removeAttribute(k) { delete attrs[k]; }, attrs,
   };
@@ -48,5 +50,19 @@ const AC_PRESS = vm.runInNewContext(press + ';AC_PRESS', { document, Date, Promi
   assert.ok(regenerate.classList.contains('is-busy'), 'a quick request does not end the bar while another from the same press runs');
   slow(); await first;
   assert.ok(!regenerate.classList.contains('is-busy'), 'the bar ends with the last request');
-  console.log('Busy buttons: request mark, background hold, release and hidden-proxy press passed');
+
+  // GitHub #1112: Report bug… opens a dialog; its zip button closes the dialog before the request runs.
+  const report = button(), dialog = {}, zip = button(true, dialog);
+  clickHandler({ target: report }); dialog.acOpener = report; clickHandler({ target: zip });
+  zip.show(false);
+  let zipped; const bug = AC_PRESS.track(new Promise(resolve => { zipped = resolve; }));
+  assert.ok(report.classList.contains('is-busy') && !zip.classList.contains('is-busy'), 'the dialog opener carries the bar once the dialog closes');
+  zipped(); await bug;
+  assert.ok(!report.classList.contains('is-busy'), 'cleared when the dialog request ends');
+  // A native menu opened the dialog: no page button is marked, the status line names the wait instead.
+  const menuDialog = { acOpener: null }, menuZip = button(true, menuDialog);
+  clickHandler({ target: menuZip }); menuZip.show(false);
+  await AC_PRESS.track(Promise.resolve());
+  assert.ok(!report.classList.contains('is-busy') && !menuZip.classList.contains('is-busy'), 'no stale button is marked');
+  console.log('Busy buttons: request mark, background hold, release, hidden-proxy and dialog-opener press passed');
 })().catch(error => { console.error(error); process.exit(1); });
