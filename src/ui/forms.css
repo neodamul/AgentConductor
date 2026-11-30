@@ -41,3 +41,4 @@
 .goal-row-head>.goal-row-toggle{grid-area:toggle;justify-self:end;margin:0;white-space:nowrap}
 .goal-row-head.one-line{grid-template-columns:minmax(0,max-content) auto minmax(0,1fr) auto auto;grid-template-areas:"slug date . stage toggle"}
 .goal-row-head.one-line>strong{white-space:nowrap;overflow:hidden}
+.goal-list-row{row-gap:4px}.goal-list-row>.goal-trash{grid-column:1;grid-row:1/span 2}.goal-list-row>.goal-row-head{grid-column:2/-1;grid-row:1}.goal-list-row>.goal-row-info{grid-column:2;grid-row:2}.goal-list-row>.goal-row-actions{grid-column:3;grid-row:2}

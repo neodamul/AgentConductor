@@ -94,7 +94,7 @@ window.acGoalRows = (() => {
     actions.append(...ctx.actions);
     const trash = iconButton('goal-trash', TRASH, 'startup.goal_row_trash', s.slug, () => review(ctx, s));
     trash.disabled = ctx.busy(); folder.disabled = ctx.busy();
-    item.classList.add('goal-list-row'); item.replaceChildren(trash, info, actions);
+    item.classList.add('goal-list-row'); item.replaceChildren(trash, head, info, actions); // #1125: the header spans the row up to its right edge
   }
   const pageSize = 10;
   const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
