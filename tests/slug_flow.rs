@@ -87,8 +87,41 @@ fn goal_to_slug_phases_runs_and_rules() {
     let run = Path::new(accepted["run"].as_str().unwrap());
     let report = workflow::load(run).unwrap();
     workflow::approve(run, &report.candidate.unwrap().commit).unwrap();
+    // Reproduce a completed report persisted before the merge's Phase sync and lease release.
+    let link = run.join("slug-phase.json");
+    let launch_link = run.with_extension("slug-phase.json");
+    let hidden = [link, launch_link].map(|path| {
+        let original = std::fs::read(&path).ok();
+        if original.is_some() {
+            std::fs::remove_file(&path).unwrap();
+        }
+        (path, original)
+    });
     workflow::merge(run).unwrap();
+    let finishing = agentconductor::leases::Lease::repository(&repo).unwrap();
+    for (path, original) in hidden {
+        if let Some(original) = original {
+            std::fs::write(path, original).unwrap();
+        }
+    }
+    let assert_next_phase_waits = || {
+        let waiting = std::time::Instant::now() + std::time::Duration::from_millis(500);
+        while std::time::Instant::now() < waiting {
+            let state = snapshot(&startup);
+            assert_eq!(state["proposal"]["phase"], "starting");
+            assert_eq!(state["job"]["kind"], "start");
+            std::thread::sleep(std::time::Duration::from_millis(25));
+        }
+    };
+    // Even without a visible lease, stale progression must not generate the same Phase.
+    drop(finishing);
+    assert_eq!(progress(&tree)["current_phase"], "01-core");
+    assert_next_phase_waits();
+    let finishing = agentconductor::leases::Lease::repository(&repo).unwrap();
+    workflow::sync_phase(run).unwrap();
     assert_eq!(progress(&tree)["current_phase"], "02-docs");
+    assert_next_phase_waits();
+    drop(finishing);
 
     // #943: a merged result now launches a coordinator job for the next Phase.
     // The dedicated phase_replan_runtime tests verify its changed/unchanged output paths.

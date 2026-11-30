@@ -134,23 +134,33 @@ impl Startup {
                 evidence,
             }));
         }
-        if report.state != "completed" || report.error.is_some() {
+        if report.state != "completed"
+            || report.error.is_some()
+            || proposal.run.canonicalize().ok().as_ref() != Some(&run)
+        {
             return Ok(None);
         }
-        let Some(slug) = &proposal.slug else {
+        let (Some(slug), Some(finished_phase)) = (&proposal.slug, &proposal.slug_phase) else {
             return Ok(None);
         };
+        // The report becomes completed before merge finishes Phase sync and releases its leases.
+        if self.ensure_no_live_jobs().is_err()
+            || crate::leases::Lease::held(&run.join("coordinator.lock"))?
+            || self.repository_busy(saved, Some(&report))?
+        {
+            return Ok(None);
+        }
         let root = crate::slugs::root(
             &saved.config.repository,
             &self.broker.dir,
             &saved.config.name,
             slug,
         );
-        if !crate::slug_progress::progress(&root)["current_phase"].is_string() {
-            return Ok(None);
-        }
-        // The previous job must release its workflow/process leases before a new job starts.
-        if self.ensure_no_live_jobs().is_err() {
+        let progress = crate::slug_progress::progress(&root);
+        if progress["current_phase"]
+            .as_str()
+            .is_none_or(|current| current == finished_phase)
+        {
             return Ok(None);
         }
         Ok(Some(PhaseAdvance::Next(self.prepare_next_phase(saved)?)))
