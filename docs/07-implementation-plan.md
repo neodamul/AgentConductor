@@ -4471,3 +4471,10 @@ Hotfix 0.2.24.1 ships #1108 (see CHANGELOG). Cargo.toml stays at 0.2.24 and `upd
 - [x] Verify: pass the local startup, phase, metadata, cache, messenger and Markdown regressions, including a concurrent Save during a blocked observation.
 - [x] Complete: publish the issue-linked changes for the 0.2.25 integration batch.
 - [ ] Release integration: validate the grouped macOS and Windows builds before merging and publishing.
+
+## #1127 Wait for the previous Phase to finish
+
+- [x] Plan: follow DD-62 and DD-71. A completed report can precede Phase progress persistence and repository lease release.
+- [x] Task: defer automatic next-Phase planning while the previous run or repository is locked, or while progress still identifies the finished Phase.
+- [x] Verify: reproduce the premature transition, then check both boundaries with a real Git repository and lease. Run the Phase, approval, and contention regressions.
+- [x] Complete: publish the issue-linked patch on top of #1117 for the 0.2.25 batch.
