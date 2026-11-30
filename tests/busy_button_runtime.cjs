@@ -3,16 +3,25 @@ const vm = require('node:vm'), fs = require('node:fs'), assert = require('node:a
 const source = fs.readFileSync('src/ui/i18n.js', 'utf8');
 const press = source.slice(source.indexOf('const AC_PRESS='));
 let clickHandler = null;
-const document = { addEventListener(kind, handler) { if (kind === 'click') clickHandler = handler; } };
-function button(visible = true) {
+const rootClasses = new Set(), marked = new Set();
+const document = {
+  addEventListener(kind, handler) { if (kind === 'click') clickHandler = handler; },
+  documentElement: { classList: { toggle(c, on) { on ? rootClasses.add(c) : rootClasses.delete(c); } } },
+  querySelector: () => [...marked].find(b => b.classList.contains('is-busy')) || null,
+};
+function button(visible = true, dialog = null) {
   const classes = new Set(), attrs = {};
-  return {
-    dataset: {}, closest() { return this; }, getClientRects: () => (visible ? [{}] : []),
+  const self = {
+    dataset: {}, closest(selector) { return selector === 'dialog' ? dialog : this; },
+    getClientRects() { return (typeof visible === 'function' ? visible() : visible) ? [{}] : []; },
+    show(on) { visible = on; },
     classList: { toggle(c, on) { on ? classes.add(c) : classes.delete(c); }, contains: c => classes.has(c) },
     setAttribute(k, v) { attrs[k] = v; }, removeAttribute(k) { delete attrs[k]; }, attrs,
   };
+  marked.add(self);
+  return self;
 }
-const AC_PRESS = vm.runInNewContext(press + ';AC_PRESS', { document, Date, Promise });
+const { AC_PRESS, AC_WAIT } = vm.runInNewContext(press + ';({AC_PRESS,AC_WAIT})', { document, Date, Promise, acMessage: () => '', AC_ELAPSED: () => '' });
 (async () => {
   const save = button();
   clickHandler({ target: save });
@@ -48,5 +57,31 @@ const AC_PRESS = vm.runInNewContext(press + ';AC_PRESS', { document, Date, Promi
   assert.ok(regenerate.classList.contains('is-busy'), 'a quick request does not end the bar while another from the same press runs');
   slow(); await first;
   assert.ok(!regenerate.classList.contains('is-busy'), 'the bar ends with the last request');
-  console.log('Busy buttons: request mark, background hold, release and hidden-proxy press passed');
+
+  // GitHub #1112: Report bug… opens a dialog; its zip button closes the dialog before the request runs.
+  const report = button(), dialog = {}, zip = button(true, dialog);
+  clickHandler({ target: report }); dialog.acOpener = report; clickHandler({ target: zip });
+  zip.show(false);
+  let zipped; const bug = AC_PRESS.track(new Promise(resolve => { zipped = resolve; }));
+  assert.ok(report.classList.contains('is-busy') && !zip.classList.contains('is-busy'), 'the dialog opener carries the bar once the dialog closes');
+  zipped(); await bug;
+  assert.ok(!report.classList.contains('is-busy'), 'cleared when the dialog request ends');
+  // A native menu opened the dialog: no page button is marked, the status line names the wait instead.
+  const menuDialog = { acOpener: null }, menuZip = button(true, menuDialog);
+  clickHandler({ target: menuZip }); menuZip.show(false);
+  await AC_PRESS.track(Promise.resolve());
+  assert.ok(!report.classList.contains('is-busy') && !menuZip.classList.contains('is-busy'), 'no stale button is marked');
+  // GitHub #1112: the bottom status bar runs while any request or held job is open, with or without a marked button.
+  assert.ok(!rootClasses.has('ac-waiting'), 'idle page shows no bottom bar');
+  let menuDone; const menuRequest = AC_WAIT.watch('report_bug', new Promise(resolve => { menuDone = resolve; }));
+  assert.ok(rootClasses.has('ac-waiting'), 'a request with no pressed button still runs the bottom bar');
+  menuDone(); await menuRequest;
+  assert.ok(!rootClasses.has('ac-waiting'), 'the bottom bar stops when the request ends');
+  const job = button(); AC_PRESS.hold(job, true);
+  assert.ok(rootClasses.has('ac-waiting'), 'a held background job runs the bottom bar');
+  AC_PRESS.hold(job, false);
+  assert.ok(!rootClasses.has('ac-waiting'), 'and stops with it');
+  await AC_WAIT.watch('snapshot', Promise.resolve());
+  assert.ok(!rootClasses.has('ac-waiting'), 'refresh polls never run it');
+  console.log('Busy buttons: request mark, background hold, release, hidden-proxy and dialog-opener press passed');
 })().catch(error => { console.error(error); process.exit(1); });

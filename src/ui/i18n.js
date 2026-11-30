@@ -77,15 +77,21 @@ const AC_STALE=(at,now=Date.now())=>at&&now-at>6000?acMessage('common.no_new_sta
 // A pressed button shows that its work is running (user request 2026-10-14): it keeps its own
 // colors with a moving bar and a progress cursor, so it never looks like a disabled button.
 // GitHub #1038: a click outside a slide-panel dialog (on its backdrop) closes it.
-document.addEventListener('click',e=>{const d=e.target;if(d?.tagName!=='DIALOG'||!d.open||!d.classList.contains('slide-panel'))return;const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close('cancel');});
+// GitHub #1112: only a press that also started on the backdrop closes it; a text selection dragged out of the panel does not.
+let acBackdropDown=null;const acOutside=(d,e)=>{const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;};
+document.addEventListener('mousedown',e=>{acBackdropDown=e.target?.tagName==='DIALOG'&&acOutside(e.target,e)?e.target:null;},true);
+document.addEventListener('click',e=>{const d=e.target;if(d?.tagName!=='DIALOG'||!d.open||!d.classList.contains('slide-panel')||acBackdropDown!==d)return;if(acOutside(d,e))d.close('cancel');});
 // track() covers a request; hold() keeps the mark while a background job started by it runs.
 const AC_PRESS=(()=>{
   let last=null,lastAt=0;
   // GitHub #856: a visible button that clicks a hidden one (Next → prepare) keeps the mark, so the bar stays where it was pressed.
   document.addEventListener('click',e=>{const b=e.target?.closest?.('button');if(b?.getClientRects().length){last=b;lastAt=Date.now();}},true);
-  function mark(b,on){if(!b?.classList)return;b.classList.toggle('is-busy',!!on);if(on)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');}
+  // GitHub #1112: a dialog remembers the page button that opened it (none when a native menu did).
+  if(typeof HTMLDialogElement!=='undefined'){const show=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){this.acOpener=Date.now()-lastAt<2000&&!last?.closest('dialog')?last:null;return show.call(this);};}
+  function mark(b,on){if(!b?.classList)return;b.classList.toggle('is-busy',!!on);if(on)b.setAttribute('aria-busy','true');else b.removeAttribute('aria-busy');acSyncWaiting();}
   // A press can start several requests; the bar stays until the last one ends (GitHub #856).
-  function track(promise){const b=Date.now()-lastAt<2000?last:null;if(!b)return promise;b.dataset.pending=String((+b.dataset.pending||0)+1);mark(b,true);return Promise.resolve(promise).finally(()=>{const left=(+b.dataset.pending||1)-1;if(left)b.dataset.pending=String(left);else{delete b.dataset.pending;if(!b.dataset.held)mark(b,false);}});}
+  // A dialog button closes its dialog before the request runs; the bar goes to the button that opened it.
+  function track(promise){let b=Date.now()-lastAt<2000?last:null;if(b&&!b.getClientRects().length){const opener=b.closest('dialog')?.acOpener;b=opener?.getClientRects().length?opener:null;}if(!b)return promise;b.dataset.pending=String((+b.dataset.pending||0)+1);mark(b,true);return Promise.resolve(promise).finally(()=>{const left=(+b.dataset.pending||1)-1;if(left)b.dataset.pending=String(left);else{delete b.dataset.pending;if(!b.dataset.held)mark(b,false);}});}
   function hold(b,on){if(!b?.classList)return;if(on){b.dataset.held='1';mark(b,true);}else if(b.dataset.held){delete b.dataset.held;if(!b.dataset.pending)mark(b,false);}}
   return {track,hold};
 })();
@@ -94,10 +100,13 @@ const AC_PRESS=(()=>{
 const AC_WAIT=(()=>{
   const quiet=new Set(['render_markdown','snapshot','client_timeout','update_status','check_update','mcp_source_suggestions','chat_history','workspaces','task','coordinator','quota']);
   const open=new Map();let next=0;
-  function watch(kind,promise){if(quiet.has(kind))return promise;const id=++next;open.set(id,{kind,at:Date.now()});return AC_PRESS.track(Promise.resolve(promise).finally(()=>open.delete(id)));}
+  function watch(kind,promise){if(quiet.has(kind))return promise;const id=++next;open.set(id,{kind,at:Date.now()});acSyncWaiting();return AC_PRESS.track(Promise.resolve(promise).finally(()=>open.delete(id))).finally(acSyncWaiting);}
   function text(now=Date.now()){let first=null;for(const w of open.values())if(!first||w.at<first.at)first=w;return first&&now-first.at>=1000?acMessage('common.waiting_reply',{value1:first.kind.replaceAll('_',' '),value2:AC_ELAPSED(first.at,now)}):'';}
-  return {watch,text};
+  return {watch,text,pending:()=>open.size>0};
 })();
+// GitHub #1112: any operator request or held background job also runs a bar along the bottom status bar,
+// so a press is answered even when its button is small, hidden or was a native menu item.
+function acSyncWaiting(){const on=(typeof AC_WAIT!=='undefined'&&AC_WAIT.pending())||!!document.querySelector?.('button.is-busy');document.documentElement?.classList.toggle('ac-waiting',on);}
 
 // GitHub #654 (approved design): the UI shows "Claude Code", "Codex" and "OpenCode"; the profile id (`claude`) stays the internal name.
 // Two profiles of one CLI stay apart as "Claude Code · work".
