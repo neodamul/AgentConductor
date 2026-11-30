@@ -510,7 +510,7 @@
   "room.load_a_candidate_to_review_its_exact_evidence": "후보를 불러와 정확한 증거를 검토하세요.",
   "room.local_connection_unavailable": "로컬 연결을 사용할 수 없음",
   "room.local_workspace": "로컬 워크스페이스",
-  "room.memory_report": "메모리 보고 ({value1}, {value2}): {value3}",
+  "room.memory_report": "메모리 보고 ({value1}, {value2}):",
   "room.merge": "병합",
   "room.merge_approved_candidate": "승인된 후보 병합",
   "room.merged_this_run_is_complete": "병합됨; 실행을 완료했습니다.",
