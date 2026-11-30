@@ -188,8 +188,47 @@ function toolView(request) {
 // GitHub #1011: the inspector folds a long task instruction; another task folds again, and the toggle shows only when text is cut.
 function syncInstructionFold(text){const box=$('task-instruction'),toggle=$('task-instruction-toggle');if(box.dataset.text!==text){box.dataset.text=text;box.classList.add('folded');}const open=!box.classList.contains('folded');toggle.setAttribute('aria-expanded',String(open));toggle.hidden=!open&&box.scrollHeight<=box.clientHeight+1;AC_I18N.bind(toggle.firstElementChild,()=>acMessage(open?'room.goal_collapse':'room.goal_expand'));}
 
+function transferDetail(transfer) {
+  if (!transfer?.from || !transfer?.to) return '';
+  const agents = snapshot?.report?.plan?.agents || [];
+  const name = id => acAgentName(agents.find(profile => profile.id === id), agents) || id;
+  let reason;
+  if (transfer.trigger === 'handoff') {
+    reason = acMessage('room.handoff_checkpoint_completed');
+    if (transfer.handoff_summary) reason += ' · ' + transfer.handoff_summary;
+  } else if (transfer.trigger === 'quota_fallback') {
+    const restriction = transfer.restriction;
+    const text = String(restriction?.reason || '').trim();
+    if (restriction?.source === 'quota_observation' || text === 'room.account_quota_exhausted') {
+      reason = acMessage('room.account_quota_exhausted');
+    } else if (/rate[ _-]?limit|too many requests|\b429\b/i.test(text)) {
+      reason = acMessage('room.handoff_rate_limited');
+    } else if (/unavailable|overloaded|\b503\b/i.test(text)) {
+      reason = acMessage('room.handoff_service_unavailable');
+    } else if (/usage[ _-]+limit|\bquota\b/i.test(text)) {
+      reason = acMessage('room.account_quota_exhausted');
+    } else {
+      reason = text || acMessage('room.handoff_account_restricted');
+    }
+    if (Number.isFinite(restriction?.available_at)) {
+      const at = new Date(restriction.available_at * 1000);
+      if (!Number.isNaN(at.getTime())) {
+        const options = at.toDateString() === new Date().toDateString()
+          ? {timeStyle:'short'} : {dateStyle:'short',timeStyle:'short'};
+        reason += ' ' + acMessage('room.handoff_reset_time', {
+          time: at.toLocaleString(AC_I18N.current(), options),
+        });
+      }
+    }
+  } else {
+    return '';
+  }
+  return name(transfer.from) + ' → ' + name(transfer.to) + ': ' + reason;
+}
+
 function judgmentEntry(j) {
-  const el = event(judgmentLabel(j), (j.task ? j.task + ' · ' : '') + j.detail, ['deny', 'blocked', 'undecided', 'revise', 'escalated'].includes(j.judgment) ? 'warning' : 'status', j.seq, true);
+  const transfer = transferDetail(j.transfer);
+  const el = event(judgmentLabel(j), (j.task ? j.task + ' · ' : '') + (transfer || j.detail), ['deny', 'blocked', 'undecided', 'revise', 'escalated'].includes(j.judgment) ? 'warning' : 'status', j.seq, !transfer);
   // An applied amendment can be undone once; the run stops for an explicit Resume.
   if (j.kind === 'amendment' && j.judgment === 'applied' && !j.undone) {
     const undo = node('button', () => acMessage("room.amendment_undo"), 'small-button');

@@ -160,7 +160,9 @@ pub(super) fn apply(store: &mut Store, report: &mut Report, dir: &Path) -> Resul
                     agent,
                     edit.model.as_deref(),
                     store,
-                    "Operator reassigned a waiting role; target uses a new provider session",
+                    super::assignment::TransferCause::Manual(
+                        "Operator reassigned a waiting role; target uses a new provider session",
+                    ),
                 );
             } else {
                 report.plan = candidate(report, index, &edit)?;

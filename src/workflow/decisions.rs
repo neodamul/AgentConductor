@@ -181,10 +181,13 @@ fn row(record: &Value) -> Option<Value> {
         }
         _ => return None,
     };
-    Some(
-        json!({"seq":record["seq"],"kind":kind,"judgment":judgment,"task":task,"detail":detail,
-        "applied":applied,"summary":record["summary"],"id":p["id"],"undone":false}),
-    )
+    let mut row = json!({"seq":record["seq"],"kind":kind,"judgment":judgment,"task":task,"detail":detail,
+        "applied":applied,"summary":record["summary"],"id":p["id"],"undone":false});
+    if kind == "handoff" && matches!(p["trigger"].as_str(), Some("quota_fallback" | "handoff")) {
+        row["transfer"] = json!({"from":p["from"],"to":p["to"],"trigger":p["trigger"],
+            "restriction":p["restriction"],"handoff_summary":p["handoff_summary"]});
+    }
+    Some(row)
 }
 
 /// Every judgment of the run, oldest first.
