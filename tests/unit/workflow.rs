@@ -85,6 +85,19 @@ fn a_restricted_first_role_with_a_due_fallback_moves_before_later_roles_start() 
     let mut store = crate::state::Store::open(run.join("state.sqlite")).unwrap();
     let changed =
         super::assignment::apply_fallbacks_at(&mut report, &run, &mut store, now + 60).unwrap();
+    let records = store.audit_of(&["handoff"], 10).unwrap();
+    let recorded = &records[0]["payload"];
+    assert_eq!(recorded["trigger"], "quota_fallback");
+    assert_eq!(recorded["from"], "paid");
+    assert_eq!(recorded["to"], "company");
+    assert_eq!(recorded["restriction"]["reason"], "quota");
+    assert_eq!(recorded["restriction"]["source"], "fixture");
+    assert_eq!(recorded["restriction"]["available_at"], now + 15 * 3600);
+    let decisions = super::decisions::list(&run).unwrap();
+    assert_eq!(
+        decisions[0]["transfer"]["restriction"],
+        recorded["restriction"]
+    );
     assert!(
         changed,
         "the due fallback is applied while nothing has started"

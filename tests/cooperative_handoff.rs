@@ -131,6 +131,20 @@ fn completed_handoff_moves_to_the_reviewed_fallback_without_a_competing_writer()
         "the reviewed target continues from the relinquished partial work"
     );
     assert!(report.tests.iter().all(|t| t.exit_code == Some(0)));
+    let records = store.audit_of(&["handoff"], 10).unwrap();
+    let recorded = &records[0]["payload"];
+    assert_eq!(recorded["trigger"], "handoff");
+    assert_eq!(recorded["from"], "company");
+    assert_eq!(recorded["to"], "mock");
+    assert_eq!(recorded["handoff_summary"], "Safe checkpoint reached");
+    assert!(recorded["restriction"].is_null());
+    let judgments = workflow::decisions::list(&run).unwrap();
+    let handoff = judgments.iter().find(|j| j["kind"] == "handoff").unwrap();
+    assert_eq!(
+        handoff["transfer"]["handoff_summary"],
+        "Safe checkpoint reached"
+    );
+    drop(store);
     assert!(workflow::merge(&run).is_err(), "merge still needs approval");
     std::fs::remove_dir_all(root).unwrap();
 }

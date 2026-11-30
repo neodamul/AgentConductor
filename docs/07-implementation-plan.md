@@ -4411,6 +4411,13 @@ Version 0.2.20 ships #1092 and #1093 (see CHANGELOG). The current application UI
 Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the original reviewer instruction for ordinary integration failures. The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals describe failed task verification and coordinator review of zero-exit Red tests.
 
 
+## #1119 Fallback reasons in Activity
+
+- [x] Plan: extend DD-43 and DD-177 audit evidence with the source, target, and reason without changing transfer policy.
+- [x] Task: project quota evidence and completed checkpoint acknowledgment into the task and coordinator Activity feeds.
+- [x] Verify: exercise both transfer paths, localized Activity, and legacy records with no cause.
+- [x] Complete: publish the issue-linked change for 0.2.25.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.

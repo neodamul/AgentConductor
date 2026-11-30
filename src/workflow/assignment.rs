@@ -1,5 +1,7 @@
 use super::*;
+mod cause;
 mod fallback;
+pub(super) use cause::TransferCause;
 use fallback::unrestricted_fallback;
 
 #[path = "active_feedback.rs"]
@@ -50,7 +52,7 @@ pub fn reassign(dir: &Path, id: &str, agent: &str, model: Option<&str>) -> Resul
         agent,
         model,
         &mut store,
-        "Human reassigned a role; target uses a new provider session",
+        TransferCause::Manual("Human reassigned a role; target uses a new provider session"),
     )?;
     save(&mut store, dir, &report)
 }
@@ -62,7 +64,7 @@ pub(super) fn transfer_role(
     agent: &str,
     model: Option<&str>,
     store: &mut Store,
-    note: &str,
+    cause: TransferCause<'_>,
 ) -> Result<(), String> {
     let id = report.tasks[index].id.clone();
     let old_agent = report.plan.tasks[index].agent.clone();
@@ -107,7 +109,7 @@ pub(super) fn transfer_role(
         .unwrap_or_default();
     let text = format!("{text}{section}");
     fs::write(&handoff, &text).map_err(|e| e.to_string())?;
-    store.record("handoff",&serde_json::json!({"task":id,"from":old_agent,"to":agent,"previous_session":task.session_id,"evidence":task.artifacts,"handoff":handoff}),note)?;
+    cause.record(store, serde_json::json!({"task":id,"from":old_agent,"to":agent,"previous_session":task.session_id,"evidence":task.artifacts,"handoff":handoff}))?;
     report.plan.tasks[index].agent = agent.into();
     // The reviewed first-hop override is consumed; the target now uses its own chain.
     if old_agent != agent {
@@ -215,11 +217,9 @@ pub(super) fn apply_fallbacks_at(
             continue;
         };
         report.tasks[index].status = "waiting_availability".into();
-        report.tasks[index].restriction = Some(restriction);
-        if !super::availability_timer::fallback_due(
-            report.tasks[index].restriction.as_ref().unwrap(),
-            current,
-        ) {
+        let due = super::availability_timer::fallback_due(&restriction, current);
+        report.tasks[index].restriction = Some(restriction.clone());
+        if !due {
             continue;
         }
         if let Some(target) = unrestricted_fallback(report, index)? {
@@ -231,7 +231,7 @@ pub(super) fn apply_fallbacks_at(
                 &target.agent,
                 target.model.as_deref(),
                 store,
-                "Reviewed fallback transferred a restricted role; target uses a new provider session",
+                TransferCause::Quota(&restriction),
             )?;
             fallback_effort(report, index, target.effort);
             super::auto_merge::carry_fallback_consent(dir, &previous, &report.plan, store)?;
@@ -273,6 +273,7 @@ pub(super) fn apply_handoffs(
         }
         if let Some(target) = unrestricted_fallback(report, index)? {
             let previous = report.plan.clone();
+            let summary = cause::completed_summary(store, report, index);
             transfer_role(
                 report,
                 dir,
@@ -280,7 +281,7 @@ pub(super) fn apply_handoffs(
                 &target.agent,
                 target.model.as_deref(),
                 store,
-                "Completed checkpoint handoff transferred to the reviewed fallback; target uses a new provider session",
+                TransferCause::Handoff(summary),
             )?;
             fallback_effort(report, index, target.effort);
             super::auto_merge::carry_fallback_consent(dir, &previous, &report.plan, store)?;
