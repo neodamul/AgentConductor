@@ -1,5 +1,7 @@
 use std::path::Path;
 
+mod link;
+
 pub(super) fn escape(value: &str) -> String {
     value
         .replace('&', "&amp;")
@@ -50,10 +52,9 @@ pub(super) fn inline(value: &str, directory: Option<&Path>) -> Result<String, St
             };
             if bracket > 0
                 && let Some(label_end) = rest[bracket..].find("](")
-                && let Some(url_end) = rest[bracket + label_end + 2..].find(')')
+                && let Some((url, remaining)) = link::target(&rest[bracket + label_end + 2..])
             {
                 let label = &rest[bracket..bracket + label_end];
-                let url = &rest[bracket + label_end + 2..bracket + label_end + 2 + url_end];
                 if image && let Some(directory) = directory {
                     let root = directory.canonicalize().map_err(|e| e.to_string())?;
                     let assets = root
@@ -97,7 +98,7 @@ pub(super) fn inline(value: &str, directory: Option<&Path>) -> Result<String, St
                 } else {
                     out.push_str(&escape(label));
                 }
-                rest = &rest[bracket + label_end + 2 + url_end + 1..];
+                rest = remaining;
             } else {
                 let ch = rest.chars().next().expect("nonempty");
                 out.push_str(&escape(&ch.to_string()));

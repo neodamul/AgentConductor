@@ -74,3 +74,30 @@ fn native_room_formats_a_bounded_batch_of_narrative_text() {
     drop(room);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn chat_links_handle_balanced_paths_and_optional_titles() {
+    for (source, url) in [
+        (
+            r#"[docs](https://example.test "Guide")"#,
+            "https://example.test",
+        ),
+        (
+            "[docs](https://example.test/f(a(b))) after",
+            "https://example.test/f(a(b))",
+        ),
+        (
+            "[docs](<https://example.test/a(b)> 'Guide (v2)')",
+            "https://example.test/a(b)",
+        ),
+    ] {
+        let html = render_chat(source);
+        assert!(html.contains(&format!("href=\"{url}\">docs</a>")), "{html}");
+        assert!(!html.contains("</a>)"), "{html}");
+    }
+    assert_eq!(
+        render_chat("[label](unsupported:a(b)) after"),
+        "<p>label after</p>"
+    );
+    assert!(!render_chat("[label](https://example.test invalid)").contains("href="));
+}
