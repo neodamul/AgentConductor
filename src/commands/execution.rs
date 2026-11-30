@@ -134,6 +134,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
                 let report = runtime.block_on(workflow::repair(Path::new(dir), 1800, report))?;
                 if let [_, root, phase] = rest {
                     workflow::link_phase(Path::new(dir), Path::new(root), phase)?;
+                    workflow::record_phase_verification_stop(Path::new(dir), &report);
                 }
                 print_report(&report)?;
                 workflow::ensure_availability_watcher(

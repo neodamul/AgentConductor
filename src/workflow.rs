@@ -260,7 +260,10 @@ pub use phase_link::*;
 pub mod blockers;
 
 mod auto_merge;
-pub use auto_merge::{automatic_merge, set_auto_merge};
+pub use auto_merge::{
+    automatic_merge, automatic_review_blocked, record_phase_automation,
+    record_phase_verification_stop, set_auto_merge,
+};
 mod automatic;
 pub use automatic::*;
 mod repair;

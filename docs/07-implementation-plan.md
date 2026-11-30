@@ -4449,6 +4449,13 @@ Version 0.2.23 ships #1102 (see CHANGELOG). The current application UI sample re
 - [x] Complete: publish the issue-linked branch to the 0.2.24 integration batch.
 - [ ] Release integration: run grouped CI and close #1107 after merge.
 
+## #1130 Keep exact automatic merge consent after an accepting review
+
+- [x] Plan: trace DD-62 and DD-177. Follow the saved Plan opt-in through first-Phase execution, review, and the next planning job.
+- [x] Task: keep the exact consent when a completed review accepts the verified work. Record automatic merge, next-Phase planning, and stop reasons in Activity.
+- [x] Verify: reproduce an accepting review blocking automatic merge. Check opt-in and opt-out, a failed verification, and the existing exact-evidence and fallback gates.
+- [x] Complete: publish the issue-linked patch for 0.2.25.
+
 ## #1118 Team briefing Markdown
 
 - [x] Plan: reuse the display-only renderer from DD-171 and the existing briefing panel.
