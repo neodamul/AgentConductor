@@ -132,7 +132,15 @@ impl Startup {
         {
             eprintln!("Metadata cache cleanup deferred: {error}");
         }
-        settlement.and(phase).and(metadata)
+        if let Ok(Some((run, next))) = &phase {
+            workflow::record_phase_automation(
+                run,
+                "planning_next",
+                Some(next),
+                "Previous Phase merged and released the repository",
+            );
+        }
+        settlement.and(phase.map(|_| ())).and(metadata)
     }
 }
 

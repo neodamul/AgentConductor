@@ -61,8 +61,19 @@ async fn automatic_merge_is_default_off_and_never_bypasses_stop_or_evidence() {
     incomplete.tests.clear();
     persist(&dir, &incomplete);
     assert!(workflow::automatic_merge(&dir).is_err());
-    persist(&dir, &report);
-    assert!(workflow::automatic_merge(&dir).unwrap());
+    let mut accepted = report.clone();
+    accepted.review_round = 1;
+    accepted.latest_review = Some(agentconductor::coordinator::ReviewProposal {
+        verdict: agentconductor::coordinator::Verdict::Accept,
+        summary: "Reviewed and accepted the verified candidate".into(),
+        evidence: vec!["verification".into()],
+        revisions: vec![],
+    });
+    persist(&dir, &accepted);
+    assert!(
+        workflow::automatic_merge(&dir).unwrap(),
+        "an accepting review and exact consent remain valid"
+    );
     assert_eq!(workflow::load(&dir).unwrap().state, "completed");
     let store = agentconductor::state::Store::open(dir.join("state.sqlite")).unwrap();
     assert_eq!(store.document("approval").unwrap()["automatic"], true);

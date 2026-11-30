@@ -117,10 +117,17 @@ function finalRow(final) {
 function boardCounts(tasks) { const n = s => tasks.filter(t => t.status === s).length; return { total: tasks.length, completed: n('completed'), running: n('running'), failed: n('failed') + n('verification_failed'), pending: n('pending') }; }
 function shownHistory(rows) { return rows.filter(h => h.event !== 'workflow'); }
 function boardNode(r) { const statuses=r.tasks.map(t=>roomTaskStatus(r,t)); const c = boardCounts(statuses.map(status=>({status}))), box = node('section', undefined, 'coord-board'); box.append(node('p', () => acMessage("room.board_summary", { value1: statusLabel(r.state), value2: c.completed, value3: c.total, value4: c.running, value5: c.failed, value6: c.pending }), 'coord-board-summary')); r.tasks.forEach((t, i) => { const act = activityLines(snapshot.activity?.[t.id], Date.now() - activityAt).join(' · ') || pendingReason(r, i, Date.now()); box.append(node('p', () => [t.id, r.plan.tasks[i]?.agent, taskStatusLabel(statuses[i]), act].filter(Boolean).join(' · '), 'coord-board-task')); }); return box; }
+function phaseAutomationEntry(row) {
+  const {step,phase,reason,at_ms}=row.payload;
+  const title=acMessage(step==='merged'?'room.phase_automation_merged':
+    step==='planning_next'?'room.phase_automation_planning':'room.phase_automation_paused',{phase});
+  const when=Number.isFinite(at_ms)?new Date(at_ms).toLocaleTimeString(AC_I18N.current()):'';
+  return event(title,[when,reason].filter(Boolean).join(' · '),step==='paused'?'warning':'status',row.seq);
+}
 function renderCoordinator(data) {
   if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);if(reviewMode(r)&&r.candidate&&!review)loadReview(false);
   const timeline=[event(acMessage("room.coordinator"),acMessage("room.runs_every_task_test_on_the_combined_result"),'plan')];
-  const judged=new Map((data.judgments||[]).map(j=>[j.seq,j]));timeline.push(boardNode(r));for(const h of shownHistory(data.history||[])){if(h.event==='tool_orchestrator_decision'){timeline.push(decisionEntry(h.payload));continue;}if(judged.has(h.seq)){timeline.push(judgmentEntry(judged.get(h.seq)));continue;}const bad=/fail|error|reject|interrupt/i.test(h.event+' '+h.summary);timeline.push(event(statusLabel(h.event),h.summary||'',bad?'error':'status',h.seq));}
+  const judged=new Map((data.judgments||[]).map(j=>[j.seq,j]));timeline.push(boardNode(r));for(const h of shownHistory(data.history||[])){if(h.event==='phase_automation'){timeline.push(phaseAutomationEntry(h));continue;}if(h.event==='tool_orchestrator_decision'){timeline.push(decisionEntry(h.payload));continue;}if(judged.has(h.seq)){timeline.push(judgmentEntry(judged.get(h.seq)));continue;}const bad=/fail|error|reject|interrupt/i.test(h.event+' '+h.summary);timeline.push(event(statusLabel(h.event),h.summary||'',bad?'error':'status',h.seq));}
   for(const t of r.tests){const ok=(t.passed??(t.exit_code===0&&!t.timed_out));timeline.push(event(ok?acMessage("room.integration_test_passed"):acMessage("room.integration_test_failed"),acMessage("room.exit_df653f", {value1:t.task,value2:t.exit_code??'?',value3:t.timed_out?acMessage("common.timed_out"):'',value4:t.output?'\n'+clipLines(t.output,12):''}),ok?'result':'error'));}
   if(r.error)timeline.push(event(acMessage("room.run_error"),r.error,'error'));
   const activity=$('activity'),nearBottom=activity.parentElement.scrollHeight-activity.parentElement.scrollTop-activity.parentElement.clientHeight<70;
