@@ -877,6 +877,7 @@
   "startup.in_progress": "in progress",
   "startup.in_progress_a0dd34": "{value1} in progress…",
   "startup.in_the_project": "In the project:",
+  "startup.phase_in_progress": "In progress",
   "startup.in_verification": "In verification",
   "startup.include_the_goal_text_in_messages": "Include the goal text in messages",
   "startup.individual_allocation": "Individual allocation",
