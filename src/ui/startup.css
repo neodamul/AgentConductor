@@ -90,7 +90,7 @@ details.startup-task>summary.task-summary{list-style:none;cursor:pointer;display
 .plan-phase.done>summary strong{color:var(--ok)}.plan-phase.next>summary strong{color:var(--info)}
 .plan-phase-brief{margin:8px 0 6px 30px;font-size:12px;line-height:1.6;white-space:pre-wrap;color:var(--ink)}
 .plan-phase-tasks{margin:4px 0 4px 30px;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px;font-size:12px}
-.plan-phase-tasks li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
+.plan-phase-tasks>li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
 .plan-phase-tasks .task-title{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .plan-phase-tasks .task-title code{font-weight:700;margin-right:6px}
 .plan-phase-tasks .task-agent{color:var(--soft);white-space:nowrap}

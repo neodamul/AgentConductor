@@ -36,7 +36,7 @@ window.acRail=(()=>{
      const box=tree.closest('#rail-outline-body');for(const other of box.querySelectorAll('.outline-task'))other.setAttribute('aria-pressed',String(other===b));for(const [i,t]of [...box.querySelectorAll('.phase-tree')].entries())t.open=i===phaseIndex;
      document.dispatchEvent(new CustomEvent('ac-plan-phase',{detail:{phase:phaseIndex,task:task.id}}));
      if(editable){const card=document.querySelectorAll('#start-tasks details.startup-task')[index];if(card){card.open=true;card.scrollIntoView({block:'nearest'});}}
-     else{const li=[...document.querySelectorAll('#start-plan-phases .plan-phase-tasks li')].find(x=>x.querySelector('code')?.textContent===task.id);if(li){if(li.querySelector('.task-detail')?.hidden)li.click();li.scrollIntoView({block:'nearest'});li.classList.add('picked');setTimeout(()=>li.classList.remove('picked'),1600);}}
+     else{const li=[...document.querySelectorAll('#start-plan-phases .plan-phase-tasks>li')].find(x=>x.querySelector('code')?.textContent===task.id);if(li){if(li.querySelector('.task-detail')?.hidden)li.click();li.scrollIntoView({block:'nearest'});li.classList.add('picked');setTimeout(()=>li.classList.remove('picked'),1600);}}
     };
     return b;};
    // GitHub #736: a phased Goal lists every Phase with its own tasks; the Phase under review holds the editable plan.

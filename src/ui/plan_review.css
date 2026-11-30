@@ -37,7 +37,7 @@
 #start-panel-review:not(.plan-stale) :is(#start-plan-done-note,#start-plan-result){display:none}
 /* #944 filters task-ID-only briefs before rendering; meaningful history stays readable. */
 #start-plan-phases .plan-phase-tasks{list-style:none;padding:0;margin:8px 0 4px}
-#start-plan-phases .plan-phase-tasks li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;background:var(--surface);font-size:13px}
+#start-plan-phases .plan-phase-tasks>li{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0;background:var(--surface);font-size:13px}
 #start-plan-phases .plan-phase-tasks .task-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #start-plan-phases .plan-phase-tasks .task-title code{color:var(--soft);font-weight:600;margin-right:8px}
 #start-plan-phases .plan-phase-tasks .task-agent{color:var(--soft);font-size:12px}
@@ -50,17 +50,19 @@
 #start-plan-phases .plan-phase>summary strong{color:var(--ink);font-weight:650}
 #start-plan-phases .plan-phase>summary .plan-tag{margin-left:auto}
 #start-plan-phases .plan-phase-list{counter-reset:plan-task}
-#start-plan-phases .plan-phase-tasks li{counter-increment:plan-task;display:grid;grid-template-columns:28px minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto auto;align-items:center;gap:14px;padding:11px 12px;cursor:pointer}
+#start-plan-phases .plan-phase-tasks>li{counter-increment:plan-task;display:grid;grid-template-columns:28px minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto auto;align-items:center;gap:14px;padding:11px 12px;cursor:pointer}
 #start-plan-phases .plan-phase-tasks .task-toggle{font-size:12px;color:var(--soft);white-space:nowrap}
 #start-plan-phases .plan-phase-tasks .task-detail{grid-column:2 / -1;border-top:1px solid var(--line);padding-top:8px;cursor:auto}
 #start-plan-phases .plan-phase-tasks .task-detail[hidden]{display:none}
 #start-plan-phases .plan-phase-tasks .task-prompt{white-space:pre-wrap;margin:0 0 6px;font-size:12.5px;line-height:1.6}
-#start-plan-phases .plan-phase-tasks li::before{content:counter(plan-task);display:flex;align-items:center;justify-content:center;width:26px;height:24px;border-radius:5px;background:var(--fill);font-size:12px;font-weight:650;color:var(--ink)}
+/* GitHub #1131: a rendered Markdown prompt keeps normal white space; its own lists are not task rows. */
+#start-plan-phases .plan-phase-tasks .task-prompt[data-rendered]{white-space:normal}
+#start-plan-phases .plan-phase-tasks>li::before{content:counter(plan-task);display:flex;align-items:center;justify-content:center;width:26px;height:24px;border-radius:5px;background:var(--fill);font-size:12px;font-weight:650;color:var(--ink)}
 #start-plan-phases .plan-phase-tasks .task-title{font-weight:650;color:var(--ink)}
 #start-plan-phases .plan-phase-tasks .task-title code{display:none}
 #start-plan-phases .plan-phase-tasks :is(.task-agent,.task-check){font-size:12.5px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #start-plan-phases .plan-phase-head{display:flex;align-items:center;gap:10px;margin:0 0 6px}
-#start-plan-phases :is(.plan-phase,.plan-phase-tasks li).picked{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+#start-plan-phases :is(.plan-phase,.plan-phase-tasks>li).picked{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 
 /* Keep Workspace actions fixed while long Goal content scrolls. */
 .startup-main>.workspace-config-card:not([hidden]){overflow:hidden}
