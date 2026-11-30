@@ -66,7 +66,7 @@ function renderSnapshot() {
   AC_I18N.bind($('merge'),()=>(r.direct_workspace?acMessage("room.accept_changes"):r.folder?acMessage("room.apply_changes"):acMessage("room.merge")));
   AC_I18N.bind($('candidate-note'),()=>(r.direct_workspace?(r.state==='completed'?acMessage("room.accepted_complete"):r.state==='approved'?acMessage("room.approved_accept_changes"):acMessage("room.review_diff_and_tests_before_approval")):r.folder?(r.state==='completed'?acMessage("room.changes_applied_this_run_is_complete"):r.state==='approved'?acMessage("room.approved_applying_changes_remains_a_separate_action"):acMessage("room.review_diff_and_tests_before_approval")):r.state==='completed'?acMessage("room.merged_this_run_is_complete"):r.state==='approved'?acMessage("room.approved_merging_remains_a_separate_action"):review&&!currentReview?acMessage("room.state_changed_inspect_the_latest_evidence"):acMessage("room.review_diff_and_tests_before_approval")));
   for(const id of ['approve','merge'])AC_I18N.bind($(id),()=>locking?acMessage('native.repository_action_finishing'):'','title');
-  renderReviewFooter(r);renderVerifyFooter(r);renderGoalInfo(r);renderRunRecovery(r);renderQuota(a);renderTools();{const g=document.querySelector('.gates-nav');$('open-review').hidden=!['waiting_approval','approved','completed','rejected'].includes(r.state);$('open-tools').hidden=Number($('tool-count').textContent)===0;g.hidden=[...g.querySelectorAll('button')].every(b=>b.hidden);}acStatusRepository.render($('connection').parentElement,window.acRepositoryIdentity);AC_I18N.bind($('connection'),()=>((typeof AC_WAIT!=='undefined'&&AC_WAIT.text())||acMessage("room.connected_local_run")));
+  renderReviewFooter(r);renderVerifyFooter(r);renderVerificationHandoff(snapshot);renderGoalInfo(r);renderRunRecovery(r);renderQuota(a);renderTools();{const g=document.querySelector('.gates-nav');$('open-review').hidden=!['waiting_approval','approved','completed','rejected'].includes(r.state);$('open-tools').hidden=Number($('tool-count').textContent)===0;g.hidden=[...g.querySelectorAll('button')].every(b=>b.hidden);}acStatusRepository.render($('connection').parentElement,window.acRepositoryIdentity);AC_I18N.bind($('connection'),()=>((typeof AC_WAIT!=='undefined'&&AC_WAIT.text())||acMessage("room.connected_local_run")));
   globalThis.acGoalReadOnly?.room(snapshot);
 }
 function toolLine(name,input){const i=input&&typeof input==='object'?input:{};const arg=i.command??i.file_path??i.filePath??i.path??i.pattern??i.url??i.query??'';return `● ${name}(${String(arg).split('\n')[0].slice(0,200)})`+(i.description&&i.command?`\n  ${i.description}`:'');}
@@ -117,28 +117,70 @@ function finalRow(final) {
 function boardCounts(tasks) { const n = s => tasks.filter(t => t.status === s).length; return { total: tasks.length, completed: n('completed'), running: n('running'), failed: n('failed') + n('verification_failed'), pending: n('pending') }; }
 function shownHistory(rows) { return rows.filter(h => h.event !== 'workflow'); }
 function boardNode(r) { const statuses=r.tasks.map(t=>roomTaskStatus(r,t)); const c = boardCounts(statuses.map(status=>({status}))), box = node('section', undefined, 'coord-board'); box.append(node('p', () => acMessage("room.board_summary", { value1: statusLabel(r.state), value2: c.completed, value3: c.total, value4: c.running, value5: c.failed, value6: c.pending }), 'coord-board-summary')); r.tasks.forEach((t, i) => { const act = activityLines(snapshot.activity?.[t.id], Date.now() - activityAt).join(' · ') || pendingReason(r, i, Date.now()); box.append(node('p', () => [t.id, r.plan.tasks[i]?.agent, taskStatusLabel(statuses[i]), act].filter(Boolean).join(' · '), 'coord-board-task')); }); return box; }
+function phaseAutomationEntry(row) {
+  const {step,phase,reason}=row.payload;
+  const title=acMessage(step==='merged'?'room.phase_automation_merged':
+    step==='planning_next'?'room.phase_automation_planning':'room.phase_automation_paused',{phase});
+  return event(title,reason||'',step==='paused'?'warning':'status');
+}
+function activityReports(reports, error, at) {
+  const entries = reports || [];
+  if (!error || entries.some(report => report.kind !== 'review' && report.text === error)) return entries;
+  const kind = 'error';
+  return [...entries, {seq:'legacy:'+error, at, kind, text:error}];
+}
 function renderCoordinator(data) {
   if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);if(reviewMode(r)&&r.candidate&&!review)loadReview(false);
-  const timeline=[event(acMessage("room.coordinator"),acMessage("room.runs_every_task_test_on_the_combined_result"),'plan')];
-  const judged=new Map((data.judgments||[]).map(j=>[j.seq,j]));timeline.push(boardNode(r));for(const h of shownHistory(data.history||[])){if(h.event==='tool_orchestrator_decision'){timeline.push(decisionEntry(h.payload));continue;}if(judged.has(h.seq)){timeline.push(judgmentEntry(judged.get(h.seq)));continue;}const bad=/fail|error|reject|interrupt/i.test(h.event+' '+h.summary);timeline.push(event(statusLabel(h.event),h.summary||'',bad?'error':'status',h.seq));}
-  for(const t of r.tests){const ok=(t.passed??(t.exit_code===0&&!t.timed_out));timeline.push(event(ok?acMessage("room.integration_test_passed"):acMessage("room.integration_test_failed"),acMessage("room.exit_df653f", {value1:t.task,value2:t.exit_code??'?',value3:t.timed_out?acMessage("common.timed_out"):'',value4:t.output?'\n'+clipLines(t.output,12):''}),ok?'result':'error'));}
-  if(r.error)timeline.push(event(acMessage("room.run_error"),r.error,'error'));
-  const activity=$('activity'),nearBottom=activity.parentElement.scrollHeight-activity.parentElement.scrollTop-activity.parentElement.clientHeight<70;
-  AC_I18N.replace(activity,...timeline);if(nearBottom)activity.parentElement.scrollTop=activity.parentElement.scrollHeight;
+  const reports = activityReports(data.reports, r.error);
+  renderActivityTimeline('coordinator', [data.history,data.judgments,r.state,r.tasks,r.tests], reports, () => {
+    const timeline = [
+      activityRow('coordinator',undefined,event(acMessage("room.coordinator"),acMessage("room.runs_every_task_test_on_the_combined_result"),'plan')),
+      activityRow('board',undefined,boardNode(r)),
+    ];
+    const judged = new Map((data.judgments||[]).map(j=>[j.seq,j]));
+    for (const h of shownHistory(data.history||[])) {
+      if (h.event === 'coordinator_report') continue;
+      const judgment = judged.get(h.seq);
+      const bad = /fail|error|reject|interrupt/i.test(h.event+' '+h.summary);
+      const entry = h.event === 'phase_automation' ? phaseAutomationEntry(h)
+        : h.event === 'tool_orchestrator_decision' ? decisionEntry(h.payload)
+        : judgment ? judgmentEntry(judgment) : event(statusLabel(h.event),h.summary||'',bad?'error':'status');
+      timeline.push(activityRow('audit:'+h.seq,h.at||h.payload?.at_ms||h.payload?.decided_ms,entry,!!judgment));
+    }
+    r.tests.forEach((t,i) => {
+      const ok = t.passed??(t.exit_code===0&&!t.timed_out);
+      const entry = event(ok?acMessage("room.integration_test_passed"):acMessage("room.integration_test_failed"),
+        acMessage("room.exit_df653f", {value1:t.task,value2:t.exit_code??'?',value3:t.timed_out?acMessage("common.timed_out"):'',
+          value4:t.output?'\n'+clipLines(t.output,12):''}),ok?'result':'error');
+      timeline.push(activityRow('test:'+i+':'+t.task,t.finished_ms,entry));
+    });
+    return timeline;
+  });
   renderRawLog($('stdout'),data.stdout,'room.no_verification_output_yet');renderRawLog($('stderr'),data.stderr,'room.no_errors_logged');
   AC_I18N.replace($('lessons'),node('p',()=>(acMessage("room.lessons_belong_to_tasks_select_a_task_to")),'empty'));
   globalThis.acGoalReadOnly?.room(snapshot);
 }
 function renderTask(data) {
   const t=task(),p=planTask();if(!t||data.task.id!==t.id)return;
-  const started=Number.isFinite(t.started_ms)&&t.started_ms>0?new Date(t.started_ms).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false}):undefined;const timeline=[event(acMessage("room.assigned_task"),p.prompt,'plan',started,true)];if(t.feedback)timeline.push(event(acMessage("room.you_latest_review"),t.feedback,'',undefined,true));
-  for(const x of collapseThinking(data.events)){if(x.thinking){const t=x.thinking;timeline.push(event(acMessage("room.thinking_updates",{value1:t.count}),acMessage("room.thinking_quiet"),'muted',t.first===t.last?t.first:`${t.first}–${t.last}`));}else for(const y of transcript(x.event))timeline.push(event(y.label,y.text,y.cls,x.event.at?new Date(x.event.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}):x.event.seq,y.markdown));}
-  for(const d of data.decisions||[])timeline.push(decisionEntry(d));
-  for(const d of data.coordinator_decisions||[])if(d.kind!=='tool')timeline.push(judgmentEntry(d));
-  if(t.error)timeline.push(event(acMessage("room.coordinator_report"),t.error,'error'));
-  if(!data.events.length)timeline.push(node('p',()=>(acMessage("room.no_provider_events_have_been_reported_yet")),'empty'));
-  const activity=$('activity'),nearBottom=activity.parentElement.scrollHeight-activity.parentElement.scrollTop-activity.parentElement.clientHeight<70;
-  AC_I18N.replace(activity,...timeline);if(nearBottom)activity.parentElement.scrollTop=activity.parentElement.scrollHeight;
+  const reports = activityReports(data.reports,t.error,t.finished_ms);
+  renderActivityTimeline('task:'+t.id, [t.attempt,t.started_ms,t.feedback,data.feedback_at,p.prompt,data.events,data.decisions,data.coordinator_decisions], reports, () => {
+    const timeline = [activityRow('assignment',t.started_ms,event(acMessage("room.assigned_task"),p.prompt,'plan',undefined,true))];
+    if(t.feedback)timeline.push(activityRow('feedback:'+t.feedback,data.feedback_at,event(acMessage("room.you_latest_review"),t.feedback,'',undefined,true)));
+    const provider = 'provider:'+t.attempt+':';
+    for (const x of collapseThinking(data.events)) {
+      if (x.thinking) {
+        const {count,last,at} = x.thinking;
+        timeline.push(activityRow(provider+last+':thinking',at,event(acMessage("room.thinking_updates",{value1:count}),acMessage("room.thinking_quiet"),'muted')));
+      } else {
+        const e = x.event;
+        transcript(e).forEach((entry,i) => timeline.push(activityRow(provider+e.seq+':'+i,e.at,event(entry.label,entry.text,entry.cls,undefined,entry.markdown))));
+      }
+    }
+    for (const d of data.decisions||[])timeline.push(activityRow('tool:'+(d.seq??d.decided_ms),d.at||d.decided_ms,decisionEntry(d),true));
+    for (const d of data.coordinator_decisions||[])if(d.kind!=='tool')timeline.push(activityRow('audit:'+d.seq,d.at,judgmentEntry(d),true));
+    if(!data.events.length)timeline.push(activityRow('empty',undefined,node('p',()=>acMessage("room.no_provider_events_have_been_reported_yet"),'empty')));
+    return timeline;
+  });
   renderRawLog($('stdout'),data.stdout,'room.no_output_yet');renderRawLog($('stderr'),data.stderr,'room.no_errors_logged');
   const notes=data.knowledge.filter(k=>k.task===t.id);const steps=(data.step_lessons||[]).map(l=>{const el=node('article',undefined,'lesson');el.append(node('h3',()=>(acMessage("room.step_lesson_for",{value1:l.task}))),narrative(l.cause,'small muted'),narrative(l.response));return el;});AC_I18N.replace($('lessons'),...steps,...(notes.length?notes.map(k=>{const el=node('article',undefined,'lesson');el.append(node('h3',k.lesson.context),node('span',()=>(acMessage("room.confidence", {value1:pretty(k.status),value2:k.lesson.confidence})),'status-pill'),narrative(k.lesson.response),node('pre',k.lesson.sources.map(s=>s.path+'\n'+s.sha256).join('\n')),node('p',()=>(acMessage("room.revalidate")+k.lesson.revalidate),'small muted'));return el;}):(steps.length?[]:[node('p',()=>(acMessage("room.no_reviewed_lessons_for_this_task_draft_observations")),'empty')])));
   const u=data.usage;AC_I18N.bind($('tokens'),()=>(u&&typeof u.input_tokens==='number'?acMessage("room.in_out", {value1:u.input_tokens.toLocaleString(),value2:(u.output_tokens||0).toLocaleString()}):acMessage("room.not_reported")));
@@ -240,8 +282,7 @@ function judgmentEntry(j) {
 function decisionEntry(d) {
   let input={};try{input=JSON.parse(d.input);}catch{}
   const label=d.allow===true?acMessage("room.coordinator_allowed"):d.allow===false?acMessage("room.coordinator_denied"):acMessage("room.coordinator_could_not_decide");
-  const when=d.decided_ms?new Date(d.decided_ms).toLocaleTimeString()+' · ':'';
-  return event(label,`${when}${toolLine(d.tool,input)}\n${d.reason||d.error||''}`,d.allow===true?'status':'warning');
+  return event(label,`${toolLine(d.tool,input)}\n${d.reason||d.error||''}`,d.allow===true?'status':'warning');
 }
 function narrative(text, cls='') { return window.acMarkdown.set(node('div', undefined, cls), text); }
 function event(label,text,cls='',seq,markdown=false) {

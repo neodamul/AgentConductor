@@ -80,7 +80,7 @@ $('scope-task').onchange = scopeFillTask; $('scope-paths').oninput = $('scope-te
 // The watched session finished (#109): follow the run to the next running session, or to the integration entry when the run awaits a decision.
 // GitHub #688: entering a review state (also on the first snapshot of a run already waiting) opens the Integration verification entry, whichever task was shown.
 // GitHub #735: a finished run opens on the coordinator's result card, like the review states.
-function followTarget(prev, next, selectedId, onCoordinator) { if (onCoordinator) return null; if(isFailedVerification(next.report)&&prev?.report.state!=='failed')return {coordinator:true}; const review = ['waiting_approval', 'approved', 'rejected', 'completed']; if (review.includes(next.report.state) && (!prev || prev.report.state !== next.report.state)) return { coordinator: true }; if (!prev) return null; const was = prev.report.tasks.find(t => t.id === selectedId), now = next.report.tasks.find(t => t.id === selectedId); if (!was || was.status !== 'running' || !now || now.status === 'running') return null; const active = next.report.tasks.find(t => ['running', 'waiting_tool_approval'].includes(t.status)); if (active) return { id: active.id }; return review.includes(next.report.state) ? { coordinator: true } : null; }
+function followTarget(prev, next, selectedId, onCoordinator) { if (onCoordinator) return null; if(isVerifying(next.report)&&(!prev||!isVerifying(prev.report)))return {coordinator:true}; if(isFailedVerification(next.report)&&prev?.report.state!=='failed')return {coordinator:true}; const review = ['waiting_approval', 'approved', 'rejected', 'completed']; if (review.includes(next.report.state) && (!prev || prev.report.state !== next.report.state)) return { coordinator: true }; if (!prev) return null; const was = prev.report.tasks.find(t => t.id === selectedId), now = next.report.tasks.find(t => t.id === selectedId); if (!was || was.status !== 'running' || !now || now.status === 'running') return null; const active = next.report.tasks.find(t => ['running', 'waiting_tool_approval'].includes(t.status)); if (active) return { id: active.id }; return review.includes(next.report.state) ? { coordinator: true } : null; }
 function followProgress(prev) { const target = followTarget(prev, snapshot, task()?.id, coordinatorView); if (!target) return; if (target.coordinator) selectCoordinator(); else selectTask(snapshot.report.tasks.findIndex(t => t.id === target.id)); }
 function formatAge(ms) { const s = Math.max(0, Math.floor(ms / 1000)); if (s < 60) return s + 's'; const m = Math.floor(s / 60); if (m < 60) return m + 'm ' + String(s % 60).padStart(2, '0') + 's'; return Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; }
 // Facts only (#100): the tool in progress, the age of the last output and the process state; silence is never called thinking or failure.
@@ -88,7 +88,11 @@ function activityLines(a, extraMs = 0) { if (!a) return []; const lines = []; if
 // GitHub #273 (DD-208): what a pending task waits for, the integration step in progress, and a stop or a lost run process.
 function pendingReason(r, i, now) { const t = r.tasks[i], p = r.plan.tasks[i]; if (t?.status !== 'pending') return ''; const waits = (p.depends_on || []).filter(id => r.tasks.find(x => x.id === id)?.status !== 'completed'); if (waits.length) return acMessage("room.pending_dependencies", { value1: waits.join(', ') }); if (t.timeouts > 0 && t.retry_not_before * 1000 > now) return acMessage("room.pending_retry", { value1: formatAge(t.retry_not_before * 1000 - now) }); const a = r.plan.agents.find(x => x.id === p.agent); if (a && r.account_restrictions?.[a.quota_group || a.executable]) return acMessage("room.pending_account"); const active = r.tasks.filter((x, j) => x.status === 'running' && r.plan.tasks[j].agent === p.agent).length; if (a?.max_sessions && active >= a.max_sessions) return acMessage("room.pending_session_limit", { value1: a.max_sessions }); return ''; }
 function verificationText(v, now) { if (!v) return ''; if (v.stage !== 'test') return acMessage("room.verification_preparing"); const out = v.output || {}; return acMessage("room.verification_test", { value1: v.index + 1, value2: v.total, value3: v.task, value4: formatAge(now - v.started_ms) }) + ' · ' + (out.updated_ms ? acMessage("room.activity_last_output", { value1: formatAge(now - out.updated_ms) }) : acMessage("room.activity_no_output")); }
-function runAttention(s) { if (s?.report?.state !== 'running') return ''; if (s.stopping) return acMessage("room.stopping_run"); if (s.runner === 'absent' && s.job?.state !== 'running') return acMessage("room.runner_absent"); return ''; }
+function runAttention(s) {
+  if(s?.phase_automation_pause?.reason && !['running','completed'].includes(s.report?.state)){
+    return acMessage('room.phase_automation_pause_banner',{reason:s.phase_automation_pause.reason});
+  }
+  if (s?.report?.state !== 'running') return ''; if (s.stopping) return acMessage("room.stopping_run"); if (s.runner === 'absent' && s.job?.state !== 'running') return acMessage("room.runner_absent"); return ''; }
 let activitySeen = null, activityAt = 0, lastSnapshotAt = 0, connectionWaited = false;
 function renderActivity() { const el = $('task-activity'); if (!el) return; const a = snapshot?.activity?.[task()?.id]; if (snapshot !== activitySeen) { activitySeen = snapshot; activityAt = Date.now(); } const lines = coordinatorView ? [] : a ? activityLines(a, Date.now() - activityAt) : [pendingReason(snapshot.report, selected, Date.now())].filter(Boolean); const text = lines.join(' · '); el.style.visibility = text ? 'visible' : 'hidden'; if (el.textContent !== text) { el.textContent = text; el.title = text; } renderLive(); }
 // Live facts are redrawn every second from recorded times, so a slow reply never freezes them; the age of the last snapshot is said after 5 s.
@@ -102,7 +106,7 @@ function renderLive() {
   const stale = AC_STALE(lastSnapshotAt, now), waiting = AC_WAIT.text(now); if (stale || waiting) AC_I18N.bind($('connection'), () => stale ? acMessage("room.local_connection_unavailable") : waiting); else if (connectionWaited && !pollFailures) AC_I18N.bind($('connection'), () => acMessage("room.connected_local_run")); connectionWaited = !!(stale || waiting); $('connection').classList.toggle('stale', !!stale);
   const box=$('run-attention'),attention=runAttention(snapshot)||stale;AC_I18N.text(box,attention);box.hidden=!attention;renderRunContext();
 }
-setInterval(() => { if (!document.hidden && !roomStopped) renderActivity(); }, 1000);
+setInterval(() => { if (!document.hidden && !roomStopped) { renderActivity(); if (activityCurrent?.report && activeTab === 'activity') activityRefreshReportTime(activityCurrent.report); } }, 1000);
 function planTask() { return snapshot?.report.plan.tasks[selected]; }
 function profile() { return snapshot?.report.plan.agents.find(a=>a.id===planTask()?.agent); }
 function agentName(agent) {return agent?acAgentName(agent,snapshot?.report?.plan?.agents||[]):acMessage("room.agent");}
@@ -134,6 +138,7 @@ function selectCoordinator() {
 function changeTab(tab) {
   activeTab=tab;for(const el of document.querySelectorAll('[data-tab]')){const active=el.dataset.tab===tab;el.classList.toggle('active',active);el.setAttribute('aria-selected',String(active));}
   for(const name of ['activity','review','logs','knowledge'])$(name+'-view').hidden=name!==tab;
+  if(tab==='activity')activityTimelineShown();
   if(tab==='logs'){formatRawLog($('stdout'));formatRawLog($('stderr'));}
 }
 function setOptions(select,values,current,stamp) {
@@ -208,7 +213,16 @@ function judgmentLabel(j) {
   const label = JUDGMENT_LABELS[j.kind + ':' + j.judgment];
   return label ? label() : acMessage("room.judgment_other", { value1: j.kind, value2: j.judgment });
 }
-async function loadTask() {if(!snapshot||roomStopped)return;if(coordinatorView){try{const data=await request({kind:'coordinator'});if(!roomStopped)renderCoordinator(data);}catch(e){notice(e.message,true);}return;}const index=selected;try{const data=await request({kind:'task',index});if(!roomStopped&&index===selected)renderTask(data);}catch(e){notice(e.message,true);}}
+async function loadTask() {
+  if(!snapshot||roomStopped)return;
+  const run=snapshot.run_dir, index=selected, coordinator=coordinatorView;
+  try {
+    const data=await request(coordinator?{kind:'coordinator'}:{kind:'task',index});
+    if(roomStopped||snapshot?.run_dir!==run||coordinatorView!==coordinator)return;
+    if(coordinator)renderCoordinator(data);
+    else if(index===selected)renderTask(data);
+  } catch(e){notice(e.message,true);}
+}
 async function act(action,revision=snapshot?.revision,wait,onTimeout,onAccepted) {
   if(roomStopped)return false;
   if(globalThis.acGoalReadOnly?.blocks(snapshot,{kind:'action',action})){notice(globalThis.acGoalReadOnly.reason,true);return false;}try{const accepted=await request({kind:'action',revision,action},false,wait);onAccepted?.(accepted);if(action.kind!=='quota')notice(()=>(accepted.message||acMessage("room.accepted_waiting_for_the_coordinator", {value1:pretty(accepted.kind)})));await poll();return true;}catch(e){if(e.transport)onTimeout?.();if(action.kind!=='quota'||e.message===acMessage('native.repository_action_finishing'))notice(e.message,true);await poll();return false;}
@@ -279,6 +293,6 @@ const roomShortcut=e=>{if((e.metaKey||e.ctrlKey)&&e.key==='Enter'&&!e.isComposin
 document.addEventListener('keydown',roomShortcut);
 // DD-71: 1 s while the run or an action is active, 5 s when idle, paused while hidden.
 let roomTimer=null,roomStopped=false;function roomSchedule(){clearTimeout(roomTimer);if(roomStopped||document.hidden)return;const fast=snapshot?.job?.state==='running'||['running','ready','waiting_availability'].includes(snapshot?.report?.state);roomTimer=setTimeout(async()=>{await poll(true);roomSchedule();},fast?1000:5000);}
-const roomVisibility=()=>{if(document.hidden)clearTimeout(roomTimer);else if(!roomStopped)poll(true).then(roomSchedule);};document.addEventListener('visibilitychange',roomVisibility);
+const roomVisibility=()=>{activityScheduleSeen();if(document.hidden)clearTimeout(roomTimer);else if(!roomStopped)poll(true).then(roomSchedule);};document.addEventListener('visibilitychange',roomVisibility);
 const roomLanguage=()=>{if(!roomStopped&&snapshot){sessionStamp='';renderSnapshot();loadTask();if(review&&activeTab==='review')loadReview();}};document.addEventListener('ac-language-change',roomLanguage);
-poll(true).then(roomSchedule);window.stopRoom=()=>{roomStopped=true;clearTimeout(roomTimer);document.removeEventListener('visibilitychange',roomVisibility);document.removeEventListener('keydown',roomShortcut);document.removeEventListener('ac-language-change',roomLanguage);};
+activityTimelineOpened();poll(true).then(roomSchedule);window.stopRoom=()=>{roomStopped=true;clearTimeout(activitySeenTimer);clearTimeout(roomTimer);document.removeEventListener('visibilitychange',roomVisibility);document.removeEventListener('keydown',roomShortcut);document.removeEventListener('ac-language-change',roomLanguage);};

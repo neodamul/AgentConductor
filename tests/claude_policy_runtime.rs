@@ -67,6 +67,11 @@ async fn actual_workers_block_policy_denials_preserve_partial_work_and_cancel_la
                 assert!(!workflow::repairable(&report));
             }
             if mode == "default" {
+                let message = report.tasks[0].error.as_deref().unwrap();
+                assert!(
+                    message.contains("agent policy") && message.contains("native_callback"),
+                    "{message}"
+                );
                 assert!(
                     !marker.exists(),
                     "mismatched permission must not consume a user generation request"

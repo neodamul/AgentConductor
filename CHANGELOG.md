@@ -4,6 +4,21 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.25
+
+- Every slow press is answered: a bar runs along the bottom status bar while an operator request or job is open, a press inside a dialog marks the button that opened it, and agent card buttons no longer stay disabled after a slow action (#1112).
+- Automatic quota and model refreshes run beside the buttons and never disable them; startup state advances outside foreground requests, so a press no longer waits behind a poll (#1112, #1114).
+- Text is easier to select and copy: only the drag handle reorders agent cards, a selection dragged out of a slide panel keeps it open, and a notice stays while it is hovered or selected (#1112).
+- The Room Activity tab pins a foldable coordinator report above a separate, timestamped Activity log that marks new entries (#1124).
+- Activity names both agents and the reason when a task falls back to another agent or hands off (#1119).
+- Between the last Task and Review and merge, the Room shows what is running, the elapsed time and what comes next (#1122).
+- Auto-merge chosen at planning merges a verified Phase and starts planning the next one, logging each automatic step and stopping with a reason when it cannot continue (#1130).
+- Next-Phase planning waits until the finished run releases the repository (#1127).
+- New Claude Code agents default to the Claude permission callback, which works under organization policies that disallow bypassing permissions (#1123).
+- Goal list rows show the slug and date on the left and the status tag and Expand/Collapse on the right; a long slug uses two lines. A running Phase is tagged In progress (#1125, #1126).
+- The Team briefing renders Markdown, chat links with parentheses or titles render correctly, and Markdown lists in a Phase task prompt are no longer drawn as task rows (#1118, #1115, #1131).
+- The LICENSE names the copyright holder in English (#1110).
+
 ## v0.2.24.1
 
 - Approve, Merge, planning and the coordinator no longer fail with "Another action is still finishing in this project" when they start at the instant the Room checks whether the project is busy; a lock held only for that check is waited out briefly (#1108).

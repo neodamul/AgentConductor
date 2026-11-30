@@ -181,7 +181,7 @@ fn row(record: &Value) -> Option<Value> {
         }
         _ => return None,
     };
-    let mut row = json!({"seq":record["seq"],"kind":kind,"judgment":judgment,"task":task,"detail":detail,
+    let mut row = json!({"seq":record["seq"],"at":record["at"],"kind":kind,"judgment":judgment,"task":task,"detail":detail,
         "applied":applied,"summary":record["summary"],"id":p["id"],"undone":false});
     if kind == "handoff" && matches!(p["trigger"].as_str(), Some("quota_fallback" | "handoff")) {
         row["transfer"] = json!({"from":p["from"],"to":p["to"],"trigger":p["trigger"],

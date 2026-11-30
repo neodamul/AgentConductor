@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Activity · Coordinator report</title>
+<style>
+:root{--bg:#f2f2f6;--surface:#ffffff;--surface-2:#ebebf0;--fill:#e6e6ec;--line:#dcdce2;--line-strong:#c4c4cc;--ink:#1c1c1e;--soft:#606067;--accent:#0a66d8;--accent-ink:#ffffff;--accent-soft:#e3edfb;--accent-text:#0a56b8;--ok:#1f7a3a;--ok-bg:#e3f3e8;--warn:#9a5a00;--warn-bg:#fff1dc;--err:#c4312a;--err-bg:#fdecea;--info:#2b5fa8;--info-bg:#e4ecf8;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;font-size:16px;color:var(--ink);background:var(--surface-2)}
+:root[data-theme="dark"]{--bg:#141a19;--surface:#1a2220;--surface-2:#111716;--fill:#222c29;--line:#2a3431;--line-strong:#3a4844;--ink:#dde6e1;--soft:#8e9c96;--accent:#8cc9a8;--accent-ink:#0f1a15;--accent-soft:#23382e;--accent-text:#a9dcc1;--ok:#8cc9a8;--ok-bg:#1f3328;--warn:#e2c06a;--warn-bg:#3a2f1c;--err:#e07a6a;--err-bg:#3a2220;--info:#8fbfdc;--info-bg:#1c2a33;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--surface-2);color:var(--ink)}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:4px 10px}
+code,.mono{font-family:Menlo,Consolas,monospace}
+/* preview controls (outside the app frame) */
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;font-size:12px;color:var(--soft)}
+.controls button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.controls .sep{width:1px;height:18px;background:var(--line);margin:0 4px}
+/* app frame */
+.frame{max-width:1100px;margin:0 auto 24px;padding:0 16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px 22px 16px;display:flex;flex-direction:column;height:760px}
+.crumb{font-size:12px;color:var(--soft)}
+.title-row{display:flex;justify-content:space-between;align-items:center;margin:4px 0 2px}
+.title-row h2{font-size:20px;margin:0}
+.pill{font-size:11px;padding:2px 8px;border-radius:9px;background:var(--accent-soft);color:var(--accent-text);font-weight:600}
+.meta{font-size:12px;color:var(--soft)}
+.tabs{display:flex;gap:4px;margin:12px 0 0;border-bottom:1px solid var(--line)}
+.tabs span{font-size:12px;padding:6px 12px;border-radius:6px 6px 0 0;color:var(--soft);background:var(--fill)}
+.tabs span.on{background:var(--surface);color:var(--ink);font-weight:650;border:1px solid var(--line);border-bottom-color:var(--surface);margin-bottom:-1px}
+
+/* ── Coordinator report: pinned above the timeline, never scrolls with it ── */
+.report{margin:14px 0 0;border:1px solid var(--line);border-left:4px solid var(--info);border-radius:10px;background:var(--info-bg);padding:12px 14px 10px;position:relative}
+.report.sev-error{border-left-color:var(--err);background:var(--err-bg)}
+.report.is-new{box-shadow:0 0 0 3px color-mix(in srgb,var(--info) 22%,transparent)}
+.report.sev-error.is-new{box-shadow:0 0 0 3px color-mix(in srgb,var(--err) 20%,transparent)}
+.report-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.report-avatar{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--surface);color:var(--info);border:1px solid var(--line)}
+.sev-error .report-avatar{color:var(--err)}
+.report-title{font-size:13px;font-weight:700}
+.report-kind{font-size:11px;font-weight:650;padding:1px 7px;border-radius:8px;background:var(--surface);color:var(--err);border:1px solid color-mix(in srgb,var(--err) 35%,var(--line))}
+.badge-new{font-size:11px;font-weight:700;padding:1px 8px;border-radius:8px;background:var(--accent);color:var(--accent-ink)}
+.report-time{margin-left:auto;font-size:12px;color:var(--soft);white-space:nowrap}
+.report-time b{color:var(--ink);font-weight:650}
+.report-toggle{border:1px solid var(--line);background:var(--surface);padding:3px 7px;margin:-3px 0;color:var(--soft);font-size:14px;line-height:1;border-radius:6px}
+.report-toggle:hover{background:color-mix(in srgb,var(--soft) 14%,transparent)}
+.report-toggle span{display:inline-block;transition:transform .15s}
+.report.collapsed .report-toggle span{transform:rotate(-90deg)}
+.report-line{display:none;font-size:13px;color:var(--ink);margin:6px 0 0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.report.collapsed{padding-bottom:10px}
+.report.collapsed .report-line{display:block}
+.report.collapsed .report-body,.report.collapsed .report-foot,.report.collapsed .report-history{display:none}
+.report-body{font-size:14px;line-height:1.6;margin:8px 0 0}
+.report-body p{margin:0 0 4px}.report-body ul{margin:4px 0 6px;padding-left:20px}
+.report-body code{font-size:12px;background:var(--surface);padding:1px 4px;border-radius:4px}
+.report-foot{display:flex;align-items:center;gap:10px;margin-top:8px;padding-top:8px;border-top:1px dashed color-mix(in srgb,var(--soft) 35%,transparent);font-size:12px;color:var(--soft)}
+.report-foot button{font-size:12px;padding:2px 8px;background:transparent}
+.report-history{margin-top:8px;display:none}
+.report-history.open{display:block}
+.report-history article{display:flex;gap:10px;font-size:12px;color:var(--soft);padding:5px 0;border-top:1px solid color-mix(in srgb,var(--soft) 18%,transparent)}
+.report-history time{font-family:Menlo,Consolas,monospace;white-space:nowrap}
+
+/* ── Timeline: its own scroll region with a labelled header ── */
+.timeline-head{display:flex;align-items:baseline;gap:8px;margin:16px 0 0;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.timeline-head h3{font-size:13px;margin:0}
+.timeline-head small{font-size:12px;color:var(--soft)}
+.timeline-head .count{margin-left:auto;font-size:12px;color:var(--soft)}
+.timeline-wrap{position:relative;flex:1;min-height:0}
+.timeline{height:100%;overflow:auto;padding:6px 2px 10px}
+.ev{display:grid;grid-template-columns:76px 1fr;gap:10px;padding:8px 8px;border-radius:8px}
+.ev time{font-family:Menlo,Consolas,monospace;font-size:12px;color:var(--soft);padding-top:1px}
+.ev time small{display:block;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-size:10px;margin-top:2px}
+.ev-head{font-size:13px;font-weight:650;color:var(--soft)}
+.ev-text{font-size:14px;line-height:1.6;margin:4px 0 0;overflow-wrap:anywhere}
+.ev.status .ev-head{color:var(--info)}.ev.ok .ev-head{color:var(--ok)}.ev.warning .ev-head{color:var(--warn)}.ev.error .ev-head{color:var(--err)}
+.ev.judgment{border-left:2px solid var(--info);border-radius:0 8px 8px 0;padding-left:10px}
+.ev .who{font-weight:400;color:var(--soft);font-size:12px;margin-left:6px}
+.ev.fresh{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+.ev.fresh time{color:var(--accent-text);font-weight:650}
+.new-divider{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:11px;font-weight:700;color:var(--accent-text)}
+.new-divider::before,.new-divider::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.jump{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:var(--accent);color:var(--accent-ink);border:0;border-radius:16px;padding:6px 14px;font-size:12px;font-weight:650;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none}
+.jump.show{display:block}
+.composer{border-top:1px solid var(--line);padding-top:10px;margin-top:6px;font-size:12px;color:var(--soft)}
+.composer .box{margin-top:6px;border:1px solid var(--line);border-radius:8px;padding:10px;color:var(--soft);font-size:13px}
+@media (max-width:640px){.panel{height:auto;min-height:760px}.report-time{margin-left:0;width:100%}.ev{grid-template-columns:62px 1fr}}
+</style>
+</head>
+<body>
+<div class="controls" role="toolbar" aria-label="Preview">
+  <span>테마</span><button data-theme-set="light" aria-pressed="true">Light</button><button data-theme-set="dark" aria-pressed="false">Dark</button>
+  <span class="sep"></span>
+  <span>상태</span>
+  <button data-state="new" aria-pressed="true">새 보고 도착</button>
+  <button data-state="seen" aria-pressed="false">보고 확인 후 8분</button>
+  <button data-state="scrolled" aria-pressed="false">위로 스크롤한 채 새 항목</button>
+  <span class="sep"></span>
+  <span>보고</span><button data-fold="open" aria-pressed="true">펼침</button><button data-fold="closed" aria-pressed="false">접힘</button>
+</div>
+
+<div class="frame">
+<section class="panel" aria-label="작업">
+  <div class="crumb">4단계 · 실행 · 작업 · 선택한 작업</div>
+  <div class="title-row"><h2>Write the parser</h2><span class="pill">실행 중</span></div>
+  <div class="meta">Codex · task-1 · src/a</div>
+  <nav class="tabs"><span class="on">활동</span><span>변경과 테스트</span><span>원본 로그</span><span>교훈</span></nav>
+
+  <!-- Coordinator report: pinned, distinct, timestamped -->
+  <article id="report" class="report sev-error is-new" aria-live="polite" aria-labelledby="report-title">
+    <div class="report-head">
+      <span class="report-avatar" aria-hidden="true">C</span>
+      <span class="report-title" id="report-title">코디네이터 보고</span>
+      <span class="report-kind">검증 실패</span>
+      <span class="badge-new" id="badge-new">새 보고</span>
+      <span class="report-time"><b class="mono" id="report-clock">12:41:07</b> · <span id="report-ago">방금</span></span>
+      <button type="button" class="report-toggle" id="report-toggle" aria-expanded="true" aria-controls="report-content" title="코디네이터 보고 접기"><span aria-hidden="true">▾</span></button>
+    </div>
+    <p class="report-line"><code>task-1</code> 검증에서 테스트 2건이 실패했습니다. Codex에 수정 지시를 보냈습니다.</p>
+    <div id="report-content">
+    <div class="report-body">
+      <p><code>task-1</code> 검증에서 테스트 2건이 실패했습니다.</p>
+      <ul>
+        <li><code>parser::rejects_trailing_comma</code> — 오류 대신 빈 목록을 반환</li>
+        <li><code>parser::keeps_order</code> — 3번째 항목 순서가 바뀜</li>
+      </ul>
+      <p>Codex에 수정 지시를 보냈습니다. 재시도 1/3.</p>
+    </div>
+    <div class="report-foot">
+      <button type="button" id="history-toggle" aria-expanded="false" aria-controls="report-history">이전 보고 2건 ▾</button>
+      <span>12:20 · 12:05</span>
+    </div>
+    <div class="report-history" id="report-history">
+      <article><time>12:20:44</time><span>계획 검토 완료 — 작업 3개를 Codex·Claude Code에 배정했습니다.</span></article>
+      <article><time>12:05:12</time><span>Goal을 읽고 단계 1개로 나눴습니다.</span></article>
+    </div>
+    </div>
+  </article>
+
+  <!-- Timeline: separate, labelled, own scroll -->
+  <div class="timeline-head"><h3>활동 기록</h3><small>시간순 · 최신 항목이 아래</small><span class="count" id="count">14건</span></div>
+  <div class="timeline-wrap">
+    <div class="timeline" id="timeline" tabindex="0" aria-label="활동 기록"></div>
+    <button class="jump" id="jump" type="button">새 항목 3개 ↓</button>
+  </div>
+
+  <div class="composer">지시<div class="box">변경을 요청하거나, 예외 상황을 지적하거나, 작업 방향을 바꾸세요…</div></div>
+</section>
+</div>
+
+<script>
+const rows=[
+ ['12:26:03','배정된 작업','Write the parser','status'],
+ ['12:26:40','읽는 중','src/parser/mod.rs · src/parser/tests.rs',''],
+ ['12:28:12','편집','src/parser/mod.rs (+42 −7)',''],
+ ['12:30:55','명령 실행','cargo test parser',''],
+ ['12:31:20','테스트 결과','11 passed, 2 failed','warning'],
+ ['12:33:02','편집','src/parser/mod.rs (+9 −3)',''],
+ ['12:35:47','명령 실행','cargo test parser',''],
+ ['12:36:10','테스트 결과','13 passed','ok'],
+ ['12:36:31','작업 보고','파서 구현과 테스트 13건을 마쳤습니다.','ok'],
+ ['12:38:02','검증 시작','통합 테스트를 실행합니다.','status'],
+ ['12:40:51','코디네이터 판단','재시도 — 실패 2건을 근거로 수정 지시','judgment'],
+ ['12:41:07','검증 실패','parser::rejects_trailing_comma, parser::keeps_order','error'],
+ ['12:41:15','지시 수신','실패한 테스트 2건을 고쳐 주세요.','status'],
+ ['12:41:22','읽는 중','src/parser/mod.rs',''],
+];
+const tl=document.getElementById('timeline');
+function render(state){
+  const freshFrom=state==='seen'?rows.length:rows.length-3;
+  tl.replaceChildren();
+  rows.forEach(([t,head,text,cls],i)=>{
+    if(i===freshFrom){const d=document.createElement('div');d.className='new-divider';d.textContent='여기부터 새 항목';tl.append(d);}
+    const a=document.createElement('article');a.className='ev '+cls+(i>=freshFrom?' fresh':'');
+    const ago=state==='seen'?(rows.length-i>3?'':'8분 전'):(i>=freshFrom?'방금':'');
+    a.innerHTML=`<time title="2026-11-30 ${t}">${t}${ago?`<small>${ago}</small>`:''}</time><div><div class="ev-head">${head}${cls==='judgment'?'<span class="who">코디네이터</span>':''}</div><p class="ev-text">${text}</p></div>`;
+    tl.append(a);
+  });
+  const rep=document.getElementById('report');
+  rep.classList.toggle('is-new',state!=='seen');
+  document.getElementById('badge-new').hidden=state==='seen';
+  document.getElementById('report-ago').textContent=state==='seen'?'8분 전':'방금';
+  document.getElementById('jump').classList.toggle('show',state==='scrolled');
+  requestAnimationFrame(()=>{tl.scrollTop=state==='scrolled'?0:tl.scrollHeight;});
+  document.querySelectorAll('[data-state]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.state===state)));
+}
+document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>render(b.dataset.state));
+document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.themeSet;document.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
+document.getElementById('history-toggle').onclick=e=>{const h=document.getElementById('report-history'),open=!h.classList.contains('open');h.classList.toggle('open',open);e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.textContent=open?'이전 보고 접기 ▴':'이전 보고 2건 ▾';};
+document.getElementById('jump').onclick=()=>{tl.scrollTop=tl.scrollHeight;document.getElementById('jump').classList.remove('show');};
+function fold(closed){const r=document.getElementById('report'),t=document.getElementById('report-toggle');r.classList.toggle('collapsed',closed);t.setAttribute('aria-expanded',String(!closed));t.title=closed?'코디네이터 보고 펼치기':'코디네이터 보고 접기';document.querySelectorAll('[data-fold]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fold==='closed')===closed)));}
+// The folded state is remembered per Goal; a new report keeps it folded and shows its first line with the badge.
+document.getElementById('report-toggle').onclick=()=>fold(!document.getElementById('report').classList.contains('collapsed'));
+document.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>fold(b.dataset.fold==='closed'));
+render('new');
+</script>
+</body>
+</html>

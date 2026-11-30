@@ -180,6 +180,12 @@ pub(in crate::workflow) async fn worker(
     match result {
         Ok(()) => report.status = "completed".into(),
         Err(e) => {
+            let prefix = crate::protocol::claude_permissions::POLICY_ERROR;
+            let e = if let Some(detail) = e.strip_prefix(prefix) {
+                format!("{prefix}agent {}: {detail}", agent.id)
+            } else {
+                e
+            };
             report.status = if stopped || stop_file.exists() {
                 "stopped"
             } else if relinquished {

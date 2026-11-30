@@ -58,7 +58,7 @@ fn now_ms() -> u64 {
 
 /// Fourth version part of a hotfix release (0.2.24.1); Cargo versions have only three parts.
 /// Reset to "" when Cargo.toml moves to the next patch version.
-const HOTFIX: &str = "1";
+const HOTFIX: &str = "";
 
 /// The published release version without a company suffix, for example `0.2.24.1`.
 pub fn release() -> String {

@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 
 const SQLITE_BUSY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
 
+mod activity;
 mod memory;
 mod records;
 pub(crate) use records::record_transaction;
@@ -37,6 +38,10 @@ impl Store {
             CREATE TABLE IF NOT EXISTS task_event_times(task TEXT NOT NULL, attempt INTEGER NOT NULL, seq INTEGER NOT NULL,
                 at INTEGER NOT NULL, PRIMARY KEY(task,attempt,seq));
             CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY AUTOINCREMENT, event TEXT NOT NULL, payload TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS audit_times(seq INTEGER PRIMARY KEY REFERENCES audit(seq) ON DELETE CASCADE, at INTEGER NOT NULL);
+            CREATE TRIGGER IF NOT EXISTS audit_arrival_time AFTER INSERT ON audit BEGIN
+                INSERT INTO audit_times VALUES(new.seq,CAST(unixepoch('subsec')*1000 AS INTEGER));
+            END;
             CREATE TABLE IF NOT EXISTS memory_outbox(id INTEGER PRIMARY KEY, content TEXT NOT NULL, delivered INTEGER NOT NULL DEFAULT 0);
             CREATE VIRTUAL TABLE IF NOT EXISTS memory_search USING fts5(memory_id UNINDEXED, content);").map_err(|e| e.to_string())?;
         Ok(Self(db))

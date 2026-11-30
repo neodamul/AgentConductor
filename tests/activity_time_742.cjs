@@ -23,7 +23,7 @@ const { findChrome, launch } = require('./design_parity/cdp.cjs');
       document.querySelectorAll('#start-step-tabs [role=tab]')[3].click();
       for (let n=0;n<200 && !document.querySelector('#activity .event.plan .event-seq');n++) await new Promise(r=>setTimeout(r,50));
       return { text: document.querySelector('#activity .event.plan .event-seq')?.textContent,
-        expected: new Date(1700000000000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false}) };
+        expected: new Date(1700000000000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}) };
     })()`);
     assert.equal(result.text, result.expected, 'assigned task must show its actual start time');
     const missing = await browser.eval(`(async () => {
@@ -31,7 +31,7 @@ const { findChrome, launch } = require('./design_parity/cdp.cjs');
       document.dispatchEvent(new Event('visibilitychange'));
       for (let n=0;n<200;n++) {
         const text = document.querySelector('#activity .event.plan .event-seq')?.textContent;
-        if (text === '') return true;
+        if (text === '—') return true;
         await new Promise(r=>setTimeout(r,50));
       }
       return false;

@@ -1,6 +1,6 @@
 # AgentConductor User Manual
 
-Version **0.2.24.1** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
+Version **0.2.25** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
 
 ## Part 1 — Desktop application
 
@@ -14,7 +14,7 @@ There is no model API key registration or local UI web server.
 Download your platform archive and `SHA256SUMS` from GitHub Releases. Verify the archive,
 extract it and open `AgentConductor.app` or `agentconductor.exe`.
 Packages include the standalone executable, both manuals, screenshots, dependency licenses and SBOM.
-The app version is beside the title. Version 0.2.24.1 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
+The app version is beside the title. Version 0.2.25 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
 
 ### 1.1a Application updates
 
@@ -98,8 +98,8 @@ An assignment to a missing agent is highlighted and prevents planning until corr
 Use **+ Add** for Claude, Codex, OpenCode or Custom. **Edit** uses a pencil; Remove uses a trash icon.
 - Executables are found asynchronously; **Browse…** selects a file when discovery fails.
 - Arguments are a JSON array. The CLI keeps its existing authentication.
-- Capabilities follow the executable and invocation rather than a permission dropdown. Standard Claude and Codex profiles request full access by default. Claude must confirm its effective permission mode before a worker receives its task; organization policy can reject bypass permissions. **Models** refreshes this evidence asynchronously without a generation request.
-- For Claude, **Advanced CLI permissions and read-only arguments** offers **Use native permission callbacks**. Enable it and save the profile to use reviewed tool approvals instead of bypass permissions. This never changes organization policy. Permission denials block completion even if the CLI exits successfully; partial files and local logs remain available for review or explicit reassignment. During read-only planning, a denied source probe can be recovered by successful allowed snapshot reads followed by a valid plan. Unresolved planning denials remain errors; they are not a worker tool-approval request.
+- Capabilities follow the executable and invocation rather than a permission dropdown. New Claude profiles use native permission callbacks by default. Standard Codex profiles still request full access. Claude must confirm its effective permission mode before a worker receives its task; organization policy can reject bypass permissions. **Models** refreshes this evidence asynchronously without a generation request.
+- For Claude, **Advanced CLI permissions and read-only arguments** offers **Use native permission callbacks**. Existing full-access profiles keep their setting. If the organization rejects bypass permissions, use **Edit agent settings** on the task, enable callbacks, and save. This never changes organization policy. Permission denials block completion even if the CLI exits successfully; partial files and local logs remain available for review or explicit reassignment. During read-only planning, a denied source probe can be recovered by successful allowed snapshot reads followed by a valid plan. Unresolved planning denials remain errors; they are not a worker tool-approval request.
   Changed/custom executables do not inherit that capability. Custom CLIs handle their own tool approval by default; explicitly read-only or external-sandbox profiles keep those restrictions.
 - Each profile supports up to three sessions and a quota group for a shared account.
 - Set a fallback and its model. Mutual fallbacks are allowed; the engine stops after trying each agent once.
@@ -198,6 +198,8 @@ Switch freely between Workspace and Agent Room during a run. The room retains li
 
 Select a task for **Activity**, **Changes & tests**, **Raw logs** or **Lessons**. The task details column on the right folds with the `›` button and the choice is remembered; when the run needs your decision it opens by itself with the candidate review on top, and if you fold it again a blinking dot on the strip reminds you until you decide. Select the coordinator in the execution list to send it feedback: the box names the coordinator as the recipient, keeps its own draft, and the request goes to the coordinator's workflow, not to a development task. The coordinator investigates with the run's evidence and answers in the judgment list (the request is listed as queued, processing, then answered or failed); it revises a task or amends the plan only when the evidence shows work must change, and a question about coordination never restarts finished tasks. The box is off while the run is executing or stopped. Every judgment the coordinator makes (tool decisions, review verdicts, replaced test commands, automatic resumes, recoveries, hand-offs, lessons) is listed in the coordinator view and in the activity of the task it concerns, and the coordinator row shows how many there are; nothing is hidden and it cannot be turned off. **Lessons** also lists what earlier steps taught the run (a coordinator revision, a replaced test command, an approved scope change); every later task receives the same lessons as evidence in its prompt, and they are queued for agentmemory.
 Activity displays messages, tool lines and result summaries; raw JSON remains in Raw logs. While a task runs, a line under its header shows the tool in progress with its elapsed time, the age of the last output and whether the agent process is present. It reports elapsed time only: silence is never labelled thinking or failure. Running tasks pulse their agent icon unless reduced motion is set.
+Coordinator reports stay above the scrolling Activity log. Fold the card or open **Earlier reports** to review the history. New entries display their arrival time and an unread marker. If you are reading older entries, use **New ↓** to jump to the latest rows.
+
 Thinking sections can be folded; silence/stall warnings report observation limits rather than prove failure.
 The coordinator is a selectable entry after tasks, showing integration steps, decisions and test output. When the session you are watching finishes, the selection moves to the next running session, or to the coordinator entry when the run waits for your approval; a finished session you selected yourself stays selected.
 

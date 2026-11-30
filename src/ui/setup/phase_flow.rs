@@ -163,15 +163,18 @@ impl Startup {
         {
             return Ok(None);
         }
-        Ok(Some(PhaseAdvance::Next(self.prepare_next_phase(saved)?)))
+        Ok(Some(PhaseAdvance::Next {
+            run,
+            next: self.prepare_next_phase(saved)?,
+        }))
     }
     pub(super) fn apply_phase(
         &self,
         saved: &mut Saved,
         phase: Option<PhaseAdvance>,
-    ) -> Result<(), String> {
+    ) -> Result<Option<(PathBuf, String)>, String> {
         if self.broker.dir.join("phase-chain.stop").exists() {
-            return Ok(());
+            return Ok(None);
         }
         match phase {
             Some(PhaseAdvance::Merge {
@@ -186,12 +189,14 @@ impl Startup {
                     vec!["phase-auto-merge".into(), run.to_string_lossy().into()],
                 )?;
             }
-            Some(PhaseAdvance::Next(next)) => {
+            Some(PhaseAdvance::Next { run, next }) => {
+                let phase = next.phase.clone();
                 self.apply_next_phase(saved, next)?;
+                return Ok(saved.config.auto_merge.then_some((run, phase)));
             }
             None => (),
         }
-        Ok(())
+        Ok(None)
     }
     pub(crate) fn automatic_phase_job(&self) -> Option<serde_json::Value> {
         let saved = self.saved.try_lock().ok()?;
@@ -236,5 +241,8 @@ pub(super) enum PhaseAdvance {
         attempted: PathBuf,
         evidence: serde_json::Value,
     },
-    Next(super::next_phase::NextPhase),
+    Next {
+        run: PathBuf,
+        next: super::next_phase::NextPhase,
+    },
 }

@@ -14,11 +14,13 @@ use std::{
 const HTML: &str = include_str!("ui/room.html");
 const CSS: &str = concat!(
     include_str!("ui/room.css"),
+    include_str!("ui/room_timeline.css"),
     "\n",
     include_str!("ui/markdown.css")
 );
 const JS: &str = concat!(
     include_str!("ui/room_activity.js"),
+    include_str!("ui/room_timeline.js"),
     include_str!("ui/room_result.js"),
     include_str!("ui/room_rail.js"),
     include_str!("ui/room_review.js"),

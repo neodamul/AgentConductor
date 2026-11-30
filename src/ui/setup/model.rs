@@ -120,7 +120,12 @@ pub fn defaults() -> Result<Config, String> {
             parser: provider,
             input_mode: invocation.input,
             environment: Default::default(),
-            permission_mode: "unverified".into(),
+            permission_mode: if provider == crate::protocol::Provider::Claude {
+                "native_callback"
+            } else {
+                "unverified"
+            }
+            .into(),
             catalog: None,
             model_discovery: None,
             execution_options: vec![],

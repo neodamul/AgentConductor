@@ -1,7 +1,7 @@
 // GitHub #414: compare the app UI with the approved design mock (docs/design/approved-goal-ui/preview.html)
 // at the same viewport, element by element: geometry and computed style within a pixel tolerance, plus the
 // share of differing pixels in the element's screenshot crop. Usage:
-//   [PARITY_THEME=dark] [PARITY_WIDTH=840] node tests/design_parity/parity.cjs [--out dir] [--only name] | --probe mock|app <selector> [url-suffix]
+//   [PARITY_THEME=dark] [PARITY_WIDTH=840] node tests/design_parity/parity.cjs [--out dir] [--only name|prefix*] | --probe mock|app <selector> [url-suffix]
 // (--probe app honours PROBE_SETUP / PROBE_RUN: simulator state to set, and a script to run, before measuring)
 // Exit 0 = all within tolerance, 1 = a difference, 77 = skipped (no Chrome). Spec: spec.cjs.
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -34,9 +34,10 @@ const MEASURE = (sel, index, props, mark, rel, hover = false) => `(() => { const
 
 async function visit(browser, side, spec) {
   if (side === 'mock') {
-    await browser.goto('about:blank'); await browser.goto(MOCK + (spec.url || '?theme=light#0').replace('theme=light', 'theme=' + THEME));
+    const source = spec.file ? pathToFileURL(path.join(repo, spec.file)).href : MOCK;
+    await browser.goto('about:blank'); await browser.goto(source + (spec.url || '?theme=light#0').replace('theme=light', 'theme=' + THEME));
     // The preview canvas has padding and a frame border; compare the same native client width.
-    await browser.eval(`(() => { const frame=document.querySelector('.win'); if(!frame)throw Error('reference window missing');
+    if (!spec.file) await browser.eval(`(() => { const frame=document.querySelector('.win'); if(!frame)throw Error('reference window missing');
       frame.style.maxWidth='none'; frame.style.width=(innerWidth+frame.offsetWidth-frame.clientWidth)+'px';
       if(frame.clientWidth!==innerWidth)throw Error('reference client width does not match viewport'); })()`);
   } else {
@@ -60,7 +61,10 @@ async function visit(browser, side, spec) {
       console.log(JSON.stringify(await browser.eval(`[...document.querySelectorAll(${JSON.stringify(argv[2])})].slice(0, 6).map(e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return { cls: String(e.className.baseVal ?? e.className), w: r.width, h: r.height, x: r.left, y: r.top, bw: c.borderTopWidth, bc: c.borderTopColor, pad: c.paddingTop, rad: c.borderTopLeftRadius }; })`), null, 1));
       return;
     }
-    const failures = [], specs = require('./spec.cjs').filter(x => (!flag('--only') || x.name === flag('--only')) && (!x.widths || x.widths.includes(WIDTH))), ran = specs.length;
+    const only = flag('--only');
+    const includes = name => !only || (only.endsWith('*') ? name.startsWith(only.slice(0,-1)) : name === only);
+    const failures = [], specs = require('./spec.cjs').filter(x => includes(x.name) && (!x.widths || x.widths.includes(WIDTH))), ran = specs.length;
+    if (!ran) throw Error('No design parity entries matched');
     // Measure grouped by page state so each state is loaded once (the run is dominated by page loads).
     const viewport = x => Array.isArray(x.viewport) ? x.viewport : [x.viewport?.width || WIDTH, x.viewport?.height || 960];
     const key = (side, x) => JSON.stringify([side, viewport(x), x[side].url || '', x[side].setup || '', x[side].run || '']);

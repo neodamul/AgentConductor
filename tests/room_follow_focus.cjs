@@ -1,11 +1,13 @@
 // GitHub #109: the selected session follows the run when the one being watched finishes.
 const fs = require('node:fs'), vm = require('node:vm'), assert = require('node:assert/strict');
 const source = (fs.readFileSync('src/ui/room.js', 'utf8') + fs.readFileSync('src/ui/room_render.js', 'utf8') + fs.readFileSync('src/ui/room_verify.js','utf8'));
-const start = source.indexOf('function followTarget(');
-assert.ok(start >= 0, 'room.js defines followTarget');
-const context = vm.createContext({isFailedVerification:r=>r.state==='failed'&&r.tasks.every(t=>t.status==='completed')&&(r.tests||[]).some(t=>t.exit_code!==0||t.timed_out),});
-vm.runInContext(source.slice(start, source.indexOf('\n', start)), context);
-const snap = (state, statuses) => ({ report: { state, tasks: statuses.map(([id, status]) => ({ id, status })) } });
+const context = vm.createContext({});
+for (const name of ['isVerifying', 'isFailedVerification', 'followTarget']) {
+  const start = source.indexOf('function ' + name + '(');
+  assert.ok(start >= 0, name + ' exists');
+  vm.runInContext(source.slice(start, source.indexOf('\n', start)), context);
+}
+const snap = (state, statuses) => ({ report: { state, tests: [], tasks: statuses.map(([id, status]) => ({ id, status })) } });
 const follow = (prev, next, id, onCoordinator = false) => JSON.parse(vm.runInContext(`JSON.stringify(followTarget(${JSON.stringify(prev)}, ${JSON.stringify(next)}, ${JSON.stringify(id)}, ${onCoordinator}))`, context));
 const a = [['a', 'running'], ['b', 'pending']];
 assert.deepEqual(follow(snap('running', a), snap('running', [['a', 'completed'], ['b', 'running']]), 'a'), { id: 'b' }, 'moves to the next running session');
@@ -20,4 +22,6 @@ assert.deepEqual(follow(snap('running', a), snap('running', [['a', 'failed'], ['
 assert.deepEqual(follow(snap('running', [['a', 'completed'], ['b', 'running']]), snap('waiting_approval', [['a', 'completed'], ['b', 'completed']]), 'a'), { coordinator: true }, 'a finished task being reviewed does not keep the rail');
 assert.deepEqual(follow(null, snap('waiting_approval', [['a', 'completed'], ['b', 'completed']]), 'a'), { coordinator: true }, 'opening a run that already waits for approval lands on the integration entry');
 assert.equal(follow(snap('waiting_approval', [['a', 'completed']]), snap('waiting_approval', [['a', 'completed']]), 'a'), null, 'the operator stays on the task they picked afterwards');
+assert.deepEqual(follow(snap('running', a), snap('running', [['a','completed'],['b','completed']]), 'a'),
+  {coordinator:true}, 'opens the coordinator when integration starts');
 console.log('follow focus ok');

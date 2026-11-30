@@ -101,7 +101,7 @@ impl Startup {
 
 pub(super) struct NextPhase {
     slug: String,
-    phase: String,
+    pub(super) phase: String,
     plan: Plan,
     step: PhaseStep,
 }

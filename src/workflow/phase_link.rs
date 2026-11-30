@@ -94,6 +94,7 @@ pub fn phase_status(dir: &Path) -> Option<serde_json::Value> {
         description = description.chars().take(200).collect::<String>() + "…";
     }
     Some(serde_json::json!({
+        "goal_root": root,
         "slug": root.file_name().map(|n| n.to_string_lossy().into_owned()),
         "description": description,
         "phase": phase,

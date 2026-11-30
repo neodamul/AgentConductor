@@ -615,6 +615,7 @@ Trace: R-166 → BG-121 → SF-153 → UC-156 → FR-151/NFR-60 → QAS-162 → 
 
 ### SF-154 Decision record
 Build one list of coordinator judgments from the run's audit records, return it with the coordinator view and per task, and count it in the snapshot.
+Room Activity separates coordinator reports and report history from timestamped judgments and provider events. (GitHub #1124)
 Trace: R-167 → BG-122 → SF-154 → UC-157 → FR-152/NFR-61 → QAS-163 → DDR-28 → DD-177. GitHub #149, user, 2026-10-22.
 
 ### SF-155 Launch gate with typed violations

@@ -10,5 +10,6 @@ module.exports=[
   ...require('./review_file_spec.cjs'),
   ...require('./frame_spec.cjs'),
   ...require('./workflow_spec.cjs'),
+  ...require('./coordinator_activity_spec.cjs'),
   ...require('./controls_spec.cjs'),
 ];

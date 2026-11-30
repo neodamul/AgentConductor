@@ -101,3 +101,76 @@ fn state_survives_reopening_database() {
     drop(db);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn new_audit_rows_have_a_stable_arrival_time_after_reopening() {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!("ac-audit-{}-{stamp}.sqlite", std::process::id()));
+    let mut db = Store::open(&path).unwrap();
+    db.record("handoff", &serde_json::json!({"task":"task"}), "handoff")
+        .unwrap();
+    let history = db.history(1).unwrap();
+    let at = history[0]["at"].as_u64().expect("audit timestamp");
+    assert!(at > 1_700_000_000_000);
+    drop(db);
+    let db = Store::open(&path).unwrap();
+    assert_eq!(db.audit_of(&["handoff"], 1).unwrap()[0]["at"], at);
+    drop(db);
+    std::fs::remove_file(path).unwrap();
+}
+
+#[test]
+fn workflow_error_reports_are_historical_without_repeating_unchanged_snapshots() {
+    let mut db = Store::open(":memory:").unwrap();
+    for (attempt, error) in [
+        (1, "first failure"),
+        (1, "first failure"),
+        (2, "second failure"),
+    ] {
+        db.record_workflow(
+            &serde_json::json!({"tasks":[{"id":"task","attempt":attempt,"error":error}]}),
+            "workflow",
+        )
+        .unwrap();
+    }
+    let reports = db.audit_of(&["coordinator_report"], 10).unwrap();
+    assert_eq!(reports.len(), 2);
+    assert_eq!(reports[0]["payload"]["text"], "first failure");
+    assert_eq!(reports[1]["payload"]["text"], "second failure");
+    assert!(reports.iter().all(|report| report["at"].is_number()));
+    assert!(
+        db.pending_memory()
+            .unwrap()
+            .iter()
+            .all(|(_, summary)| !summary.contains("failure"))
+    );
+}
+
+#[test]
+fn older_audit_rows_keep_unknown_arrival_times_after_migration() {
+    let stamp = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_nanos();
+    let path = std::env::temp_dir().join(format!(
+        "ac-old-audit-{}-{stamp}.sqlite",
+        std::process::id()
+    ));
+    let old = rusqlite::Connection::open(&path).unwrap();
+    old.execute_batch(
+        "CREATE TABLE audit(seq INTEGER PRIMARY KEY AUTOINCREMENT,event TEXT NOT NULL,payload TEXT NOT NULL);
+         INSERT INTO audit(event,payload) VALUES('handoff','{}');",
+    ).unwrap();
+    drop(old);
+    let mut db = Store::open(&path).unwrap();
+    db.record("handoff", &serde_json::json!({}), "new handoff")
+        .unwrap();
+    let history = db.history(2).unwrap();
+    assert!(history[0]["at"].is_null());
+    assert!(history[1]["at"].is_number());
+    drop(db);
+    std::fs::remove_file(path).unwrap();
+}
