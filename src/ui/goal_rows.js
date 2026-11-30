@@ -47,14 +47,15 @@ window.acGoalRows = (() => {
     const phaseResults = r.phase_results?.length > 1 ? r.phase_results : null;
     acResultView.show({ summary: r.report.latest_review?.summary, goal: r.goal || r.report.plan?.goal || s.slug, branch: r.report.branch, repo: r.report.repo, commit: r.evidence?.report?.candidate?.commit, diff: r.evidence?.diff, tests: r.evidence?.test_output, details: r.details, phaseResults });
   }
-  // One line only when the slug fits beside the date, tag and toggle; re-checked when a row's width changes.
+  // One line only when the slug fits beside the date, tag and toggle; re-checked on the next frame after a row's width
+  // changes, so the layout switch never runs inside the observer callback (no ResizeObserver loop error).
   function fit(head) {
     const slug = head.querySelector('strong'); if (!slug || !head.clientWidth) return;
     head.classList.add('one-line');
     if (slug.scrollWidth > slug.clientWidth + 1) head.classList.remove('one-line');
   }
   const widths = new WeakMap();
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => { for (const e of entries) { const w = Math.round(e.contentRect.width); if (widths.get(e.target) !== w) { widths.set(e.target, w); fit(e.target); } } }) : null;
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => { for (const e of entries) { const w = Math.round(e.contentRect.width); if (widths.get(e.target) !== w) { widths.set(e.target, w); requestAnimationFrame(() => fit(e.target)); } } }) : null;
   // item: the row built by startup.js; ctx: { request, revision, poll, notice, busy, actions: [existing row buttons] }.
   function decorate(item, s, ctx) {
     const info = document.createElement('div'); info.className = 'goal-row-info'; info.append(...item.childNodes);
