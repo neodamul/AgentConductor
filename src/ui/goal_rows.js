@@ -47,9 +47,20 @@ window.acGoalRows = (() => {
     const phaseResults = r.phase_results?.length > 1 ? r.phase_results : null;
     acResultView.show({ summary: r.report.latest_review?.summary, goal: r.goal || r.report.plan?.goal || s.slug, branch: r.report.branch, repo: r.report.repo, commit: r.evidence?.report?.candidate?.commit, diff: r.evidence?.diff, tests: r.evidence?.test_output, details: r.details, phaseResults });
   }
+  // One line only when the slug fits beside the date, tag and toggle; re-checked on the next frame after a row's width
+  // changes, so the layout switch never runs inside the observer callback (no ResizeObserver loop error).
+  function fit(head) {
+    const slug = head.querySelector('strong'); if (!slug || !head.clientWidth) return;
+    head.classList.add('one-line');
+    if (slug.scrollWidth > slug.clientWidth + 1) head.classList.remove('one-line');
+  }
+  const widths = new WeakMap();
+  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => { for (const e of entries) { const w = Math.round(e.contentRect.width); if (widths.get(e.target) !== w) { widths.set(e.target, w); requestAnimationFrame(() => fit(e.target)); } } }) : null;
   // item: the row built by startup.js; ctx: { request, revision, poll, notice, busy, actions: [existing row buttons] }.
   function decorate(item, s, ctx) {
     const info = document.createElement('div'); info.className = 'goal-row-info'; info.append(...item.childNodes);
+    // GitHub #1125: slug and date left, status tag and Expand/Collapse right; a 2x2 grid when the slug does not fit one line.
+    const head = info.firstElementChild; head.classList.add('goal-row-head');
     // GitHub #753: the goal text keeps its line breaks, shows two lines and expands on demand.
     const text = info.querySelector('.small.muted');
     if (text && text.textContent.trim()) {
@@ -57,13 +68,13 @@ window.acGoalRows = (() => {
       const label = () => acMessage(toggle.getAttribute('aria-expanded') === 'true' ? 'startup.goal_row_collapse' : 'startup.goal_row_expand');
       text.classList.add('goal-row-text'); AC_I18N.bind(toggle, label);
       toggle.onclick = () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); text.classList.toggle('open', open); AC_I18N.bind(toggle, label); };
-      text.before(toggle); // GitHub #1022: above the text, so Collapse stays where Expand was.
+      head.append(toggle); // GitHub #1022/#1125: in the header row, so Collapse stays where Expand was.
     }
     if (s.references?.length) {
       const refs = document.createElement('span');
       refs.className = 'small muted goal-reference-ids';
       refs.textContent = s.references.map(r => (r.kind === 'jira' ? 'Jira' : 'Confluence') + ': ' + r.id).join(' · ');
-      info.firstElementChild.after(refs);
+      head.after(refs);
     }
     if (createdMs(s) !== undefined) {
       const date = new Date(s.created_ms);
@@ -71,8 +82,9 @@ window.acGoalRows = (() => {
       time.className = 'small muted goal-created';
       time.dateTime = date.toISOString();
       AC_I18N.bind(time, () => date.toLocaleDateString(AC_I18N.current()));
-      info.firstElementChild.after(time);
+      head.querySelector('strong').after(time);
     }
+    observer?.observe(head); requestAnimationFrame(() => fit(head));
     const actions = document.createElement('div'); actions.className = 'goal-row-actions';
     const folder = iconButton('goal-folder', FOLDER, 'startup.goal_row_folder', s.slug, () => ctx.request({ kind: 'goal_folder', slug: s.slug, open: true }).catch(e => ctx.notice(e.message, true)));
     actions.append(folder);
@@ -83,7 +95,7 @@ window.acGoalRows = (() => {
     actions.append(...ctx.actions);
     const trash = iconButton('goal-trash', TRASH, 'startup.goal_row_trash', s.slug, () => review(ctx, s));
     trash.disabled = ctx.busy(); folder.disabled = ctx.busy();
-    item.classList.add('goal-list-row'); item.replaceChildren(trash, info, actions);
+    item.classList.add('goal-list-row'); item.replaceChildren(trash, head, info, actions); // #1125: the header spans the row up to its right edge
   }
   const pageSize = 10;
   const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });

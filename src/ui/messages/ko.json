@@ -877,6 +877,7 @@
   "startup.in_progress": "진행 중",
   "startup.in_progress_a0dd34": "{value1} 진행 중…",
   "startup.in_the_project": "프로젝트에서:",
+  "startup.phase_in_progress": "진행 중",
   "startup.in_verification": "검증 중",
   "startup.include_the_goal_text_in_messages": "메시지에 목표 내용 포함",
   "startup.individual_allocation": "개인 할당량",
