@@ -9,16 +9,23 @@ use serde::{Deserialize, Serialize};
 use std::{
     fs,
     path::{Path, PathBuf},
-    sync::Mutex,
+    sync::{Arc, Mutex},
 };
 
 /// Local startup state. Only explicit native requests launch a trusted CLI child.
 pub struct Startup {
+    state: Arc<StartupState>,
+    advance_worker: Option<advance::Worker>,
+}
+
+#[doc(hidden)]
+pub struct StartupState {
     broker: Controller,
     quota_broker: Controller,
     /// GitHub #261: logs of the chat worker, apart from the planning slot.
     chat_broker: Controller,
     saved: Mutex<Saved>,
+    advance_error: Mutex<Option<(String, String)>>,
     /// DD-230: the messenger conversation worker state (no resident thread).
     talk: talk::Talk,
     goal_deletion: Mutex<()>,
@@ -30,7 +37,10 @@ mod model;
 pub use model::Config;
 pub(super) use model::{Proposal, Saved, StoredJob, defaults};
 
+mod advance;
+mod advance_cleanup;
 mod launch;
+mod next_phase;
 mod phase_flow;
 mod settle;
 mod storage;
@@ -101,26 +111,30 @@ impl Startup {
             write(&settings, &saved)?;
         }
         let startup = Self {
-            quota_broker: Controller {
-                dir: root.join("quota-jobs"),
-                exe: exe.canonicalize().map_err(|e| e.to_string())?,
-                job: Mutex::new(None),
-            },
-            chat_broker: Controller {
-                dir: root.join("chat-jobs"),
-                exe: exe.canonicalize().map_err(|e| e.to_string())?,
-                job: Mutex::new(None),
-            },
-            broker: Controller {
-                dir: root,
-                exe: exe.canonicalize().map_err(|e| e.to_string())?,
-                job: Mutex::new(None),
-            },
-            saved: Mutex::new(saved),
-            talk: Default::default(),
-            goal_deletion: Mutex::new(()),
-            heads: Default::default(),
-            _lease: lease,
+            state: Arc::new(StartupState {
+                quota_broker: Controller {
+                    dir: root.join("quota-jobs"),
+                    exe: exe.canonicalize().map_err(|e| e.to_string())?,
+                    job: Mutex::new(None),
+                },
+                chat_broker: Controller {
+                    dir: root.join("chat-jobs"),
+                    exe: exe.canonicalize().map_err(|e| e.to_string())?,
+                    job: Mutex::new(None),
+                },
+                broker: Controller {
+                    dir: root,
+                    exe: exe.canonicalize().map_err(|e| e.to_string())?,
+                    job: Mutex::new(None),
+                },
+                saved: Mutex::new(saved),
+                advance_error: Mutex::new(None),
+                talk: Default::default(),
+                goal_deletion: Mutex::new(()),
+                heads: Default::default(),
+                _lease: lease,
+            }),
+            advance_worker: Some(Default::default()),
         };
         if let Ok(saved) = startup.saved.lock() {
             let _ = startup.clear_cache(&saved, None, 8);
@@ -138,15 +152,6 @@ impl Startup {
         jobs::state(&self.chat_broker, &s.chat_job)
     }
 
-    pub(crate) fn poll_job(&self) -> Result<(), String> {
-        let job = self.broker.poll()?;
-        if let Ok(mut saved) = self.saved.try_lock() {
-            self.settle(&mut saved, &job)?;
-            self.phase_tick(&mut saved, &job)?;
-        }
-        self.chat_broker.poll()?;
-        self.quota_broker.poll().map(|_| ())
-    }
     pub(crate) fn root(&self) -> &Path {
         &self.broker.dir
     }

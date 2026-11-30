@@ -921,6 +921,8 @@ visible. The startup snapshot carries icon data URLs only when the request sets
 changes; other snapshots omit them. Rejected: server push, which would add a channel and
 a resident listener for little gain at these intervals.
 
+The startup and Room requests kick one coalesced, on-demand worker per workspace. The worker copies saved settings, observes completed jobs and prepares eligible phase transitions outside the settings mutex. Before publishing a result it checks that saved state still matches and that Goal deletion is idle. A changed workspace discards the observation so a later refresh can recompute it. Settings writes, ownership, guarded launches and workflow approval rules retain their existing serialization. Ordinary refresh can build its snapshot while observation is in progress. No new dependency, daemon, or configuration knob is required. See QAS-58 and DD-86.
+
 ### DD-70 Plan-aware quota groups
 
 Preserve optional provider plan_type in snapshots and views; old persisted records deserialize as unknown. Codex planType comes from rate-limit metadata. Claude terminal parsing accepts an explicit Enterprise plan header; other accounts stay unknown rather than inferred. Enterprise primary/five_hour and secondary/seven_day receive Current/Total tooltip aliases. Render percentages alone as one slash-separated line; keep all period labels in the tooltip. Other labels derive from reported window minutes, with source labels retained when no duration is known. Order windows by duration, retain unknown values and model-specific windows, and keep raw metadata in the tooltip. A sibling quota-controls group combines badges and refresh beside the selection button, avoiding nested buttons and detached icon spacing.

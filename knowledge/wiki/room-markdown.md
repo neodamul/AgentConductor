@@ -19,3 +19,7 @@ until the underlying text changes.
 The Room starts with the run status in the title row. Expanding restores the full
 Goal and the run information row. The stepper, selected task, and Goal actions remain
 available while switching between those states.
+
+## Markdown link boundaries (#1115)
+
+Scan balanced parentheses in a destination before recognizing the link's closing delimiter. Parse optional quoted or parenthesized titles separately, so a title cannot become part of the URL. The existing URL allowlist still controls what becomes interactive. A rejected link renders as its label, and malformed Markdown remains escaped text.

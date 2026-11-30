@@ -191,63 +191,6 @@ impl Startup {
 }
 
 impl Startup {
-    /// #943: subsequent Phases are re-planned from completed outcomes.
-    pub(super) fn next_phase(&self, saved: &mut Saved) -> Result<serde_json::Value, String> {
-        let slug = saved
-            .config
-            .active_slug
-            .clone()
-            .ok_or(crate::ui::messages::text("native.no_active_slug"))?;
-        let root = crate::slugs::root(
-            &saved.config.repository,
-            &self.broker.dir,
-            &saved.config.name,
-            &slug,
-        );
-        let phase = crate::slug_progress::progress(&root)["current_phase"]
-            .as_str()
-            .map(str::to_owned)
-            .ok_or(crate::ui::messages::text(
-                "native.every_phase_of_this_slug_is_completed",
-            ))?;
-        let base = Plan {
-            goal: saved.config.goal.clone(),
-            agents: saved.config.profiles.clone(),
-            tasks: vec![],
-            workspace_mode: saved.config.workspace_mode,
-        };
-        let plan = crate::phases::run_plan(&root, &phase, &base)?;
-        if self.phase_requires_replan(&root, &phase)? {
-            return self.launch_phase_replan(saved, &root, &phase, plan);
-        }
-        let repo = self.execution_repository(saved)?;
-        repo.clean()?;
-        let directory = self
-            .broker
-            .dir
-            .join(format!("plan-{}", crate::native_guard::session_id()?));
-        fs::create_dir(&directory).map_err(|e| e.to_string())?;
-        write(&directory.join("plan.json"), &plan)?;
-        write(&directory.join("review.json"), &plan)?;
-        let mut next = saved.clone();
-        next.proposal = Some(Proposal {
-            workspace: Some(repo.root.clone()),
-            directory,
-            repository_base: repo.head()?,
-            run: self
-                .broker
-                .dir
-                .join(format!("run-{}", crate::native_guard::session_id()?)),
-            phase: "ready".into(),
-            slug: Some(slug),
-            slug_phase: Some(phase.clone()),
-        });
-        next.job = None;
-        self.store(&next)?;
-        *saved = next;
-        Ok(serde_json::json!({"phase":phase}))
-    }
-
     /// DD-65: workspace override (None clears it) or the global rules file.
     pub(super) fn save_plan_rules(
         &self,

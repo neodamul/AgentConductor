@@ -13,6 +13,7 @@ impl Startup {
         if let Request::OpenChatLink { url } = &request {
             return super::super::open_content_link(url);
         }
+        self.request_advance();
         let waiting = std::time::Instant::now();
         let mut saved = self
             .saved
@@ -82,24 +83,17 @@ impl Startup {
         if let Request::CacheClear { digest } = &request {
             return self.clear_cache(&saved, Some(digest), 0);
         }
-        let stepping = std::time::Instant::now();
-        let metadata_job = self.metadata_tick(&mut saved)?;
-        self.talk_tick(&mut saved);
-        let job = self.job(&saved)?;
-        self.settle(&mut saved, &job)?;
-        self.phase_tick(&mut saved, &job)?;
-        let job = self.job(&saved)?;
-        crate::ui::diagnostics::step("advance", stepping.elapsed());
         if let Request::Snapshot {
             icons,
             mcp_result,
             quota_refresh_last,
         } = request
         {
-            // GitHub #234: the lock covers advancing the state only; the answer is built from a copy, so the
-            // periodic snapshot never keeps a chat or an action waiting while it reads files.
+            // Build the snapshot from a copy. Advancing startup state uses a separate worker.
             let view = saved.clone();
             drop(saved);
+            let job = self.present_job(&view, self.job(&view)?);
+            let metadata_job = self.present_metadata(&view)?;
             let building = std::time::Instant::now();
             let answer = self.snapshot_state(
                 &view,
@@ -168,7 +162,7 @@ impl Startup {
             drop(saved);
             return self.delete_goal(&mut view, slug, goal, root);
         }
-        if job["state"] == "running" {
+        if self.job(&saved)?["state"] == "running" {
             return Err(crate::ui::messages::text("native.startup_operation_still_running").into());
         }
         self.ensure_no_live_jobs()?;

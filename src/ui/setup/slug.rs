@@ -86,6 +86,7 @@ pub(super) fn adopt_planned_slug(
     config: &mut Config,
     broker: &Path,
     p: &mut Proposal,
+    exclude: Option<&Path>,
 ) -> Result<(), String> {
     let Some(old) = p.slug.clone().filter(|v| crate::slugs::is_placeholder(v)) else {
         return Ok(());
@@ -112,8 +113,8 @@ pub(super) fn adopt_planned_slug(
         return Ok(());
     }
     // The renamed goal folder sits in the project root and stays out of Git status.
-    if let Ok(repo) = crate::git::Repository::open(&config.repository) {
-        let _ = crate::slugs::exclude_from_git(&repo, &new);
+    if let Some(exclude) = exclude {
+        let _ = crate::slugs::write_git_exclude(exclude, &new);
     }
     for entry in config.slugs.iter_mut().filter(|v| v.slug == old) {
         entry.slug = new.clone();

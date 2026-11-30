@@ -21,7 +21,7 @@ fn seconds() -> u64 {
 }
 
 impl Startup {
-    pub(super) fn talk_tick(&self, saved: &mut Saved) {
+    pub(super) fn talk_tick(&self, saved: &mut Saved, chat: Result<serde_json::Value, String>) {
         let settings = saved.config.messenger.clone();
         if !(settings.enabled && settings.conversation)
             || self.talk.busy.swap(true, Ordering::SeqCst)
@@ -35,9 +35,7 @@ impl Startup {
         );
         let busy = self.talk.busy.clone();
         let mut inbox = talk::load(&root);
-        let running = self
-            .chat_job(saved)
-            .is_ok_and(|job| job["state"] == "running");
+        let running = chat.is_ok_and(|job| job["state"] == "running");
         // The thread posts, then lets the next tick go on.
         let post = |texts: Vec<String>| {
             let (root, settings, name, busy) =

@@ -4477,3 +4477,11 @@ Version 0.2.24 ships #1105 and #1107 (see CHANGELOG). The current application UI
 ## 0.2.24.1 release preparation
 
 Hotfix 0.2.24.1 ships #1108 (see CHANGELOG). Cargo.toml stays at 0.2.24 and `update::HOTFIX` supplies the fourth part. The current application UI sample renders were recaptured with scripts/capture_docs.cjs.
+
+## 0.2.25 startup responsiveness and Markdown links
+
+- [x] Plan: trace #1114 from NFR-05 and QAS-58 to DD-71 and DD-86. Keep desktop controls usable during background updates. Preserve link safety under DD-171 for #1115.
+- [x] Task: reproduce foreground lock contention and incorrect Markdown link boundaries. Move slow startup observations into a coalesced worker and apply results only to the state they observed. Parse a link destination and optional title separately.
+- [x] Verify: pass the local startup, phase, metadata, cache, messenger and Markdown regressions, including a concurrent Save during a blocked observation.
+- [x] Complete: publish the issue-linked changes for the 0.2.25 integration batch.
+- [ ] Release integration: validate the grouped macOS and Windows builds before merging and publishing.

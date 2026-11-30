@@ -7,9 +7,9 @@ use std::{
 };
 
 #[derive(Serialize)]
-struct Entry {
-    path: PathBuf,
-    bytes: u64,
+pub(super) struct Entry {
+    pub(super) path: PathBuf,
+    pub(super) bytes: u64,
     modified: u128,
     fingerprint: String,
 }
@@ -184,6 +184,35 @@ fn inventory(root: &Path, protected: &[PathBuf]) -> Result<(Vec<Entry>, usize), 
     entries.sort_by(|a, b| b.modified.cmp(&a.modified).then(a.path.cmp(&b.path)));
     Ok((entries, skipped))
 }
+pub(super) fn automatic_candidates(
+    root: &Path,
+    protected: &[PathBuf],
+) -> Result<Vec<Entry>, String> {
+    let (entries, _) = inventory(root, protected)?;
+    entries
+        .into_iter()
+        .skip(8)
+        .take(16)
+        .map(|entry| {
+            verify(&entry.path, &entry.fingerprint)?;
+            Ok(entry)
+        })
+        .collect()
+}
+
+fn verify(path: &Path, expected: &str) -> Result<(), String> {
+    let mut rows = Vec::new();
+    tree(path, &mut rows, &mut 10_000usize)?;
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    if crate::workflow::digest(&serde_json::to_vec(&rows).map_err(|e| e.to_string())?) != expected {
+        return Err(crate::ui::messages::text(
+            "native.cache_changed_while_clearing_remaining_cache_retained",
+        )
+        .into());
+    }
+    Ok(())
+}
+
 pub(super) fn preview(root: &Path, protected: &[PathBuf]) -> Result<serde_json::Value, String> {
     let (entries, skipped) = inventory(root, protected)?;
     let digest = crate::workflow::digest(&serde_json::to_vec(&entries).map_err(|e| e.to_string())?);
@@ -217,17 +246,12 @@ pub(super) fn clear(
                 .as_str()
                 .ok_or(crate::ui::messages::text("native.invalid_cache_path"))?,
         );
-        let mut rows = Vec::new();
-        tree(path, &mut rows, &mut 10_000usize)?;
-        rows.sort_by(|a, b| a.0.cmp(&b.0));
-        if crate::workflow::digest(&serde_json::to_vec(&rows).map_err(|e| e.to_string())?)
-            != item["fingerprint"]
-        {
-            return Err(crate::ui::messages::text(
-                "native.cache_changed_while_clearing_remaining_cache_retained",
-            )
-            .into());
-        }
+        verify(
+            path,
+            item["fingerprint"]
+                .as_str()
+                .ok_or("missing cache fingerprint")?,
+        )?;
         crate::workflow::release_run_worktrees(path);
         fs::remove_dir_all(path).map_err(|e| e.to_string())?;
         removed += 1;

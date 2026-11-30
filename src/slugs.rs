@@ -170,11 +170,18 @@ pub fn create_tree(root: &Path) -> Result<(), String> {
 /// Keeps a goal folder (and the former `.agentconductor/`) out of Git status, candidates
 /// and merges. Slug characters are `[a-z0-9_]`, so the pattern needs no escaping.
 pub fn exclude_from_git(repo: &crate::git::Repository, slug: &str) -> Result<(), String> {
-    validate(slug)?;
+    write_git_exclude(&git_exclude_path(repo)?, slug)
+}
+
+pub(crate) fn git_exclude_path(repo: &crate::git::Repository) -> Result<PathBuf, String> {
     let relative = String::from_utf8(repo.command(&["rev-parse", "--git-path", "info/exclude"])?)
         .map_err(|_| "non-UTF-8 exclude path")?;
-    let path = repo.root.join(relative.trim());
-    let mut text = fs::read_to_string(&path).unwrap_or_default();
+    Ok(repo.root.join(relative.trim()))
+}
+
+pub(crate) fn write_git_exclude(path: &Path, slug: &str) -> Result<(), String> {
+    validate(slug)?;
+    let mut text = fs::read_to_string(path).unwrap_or_default();
     let mut changed = false;
     for (line, note) in [
         (format!("/{slug}/"), "AgentConductor goal folder"),
@@ -194,7 +201,7 @@ pub fn exclude_from_git(repo: &crate::git::Repository, slug: &str) -> Result<(),
     if changed {
         fs::create_dir_all(path.parent().ok_or("invalid exclude path")?)
             .map_err(|e| e.to_string())?;
-        fs::write(&path, text).map_err(|e| e.to_string())?;
+        fs::write(path, text).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
