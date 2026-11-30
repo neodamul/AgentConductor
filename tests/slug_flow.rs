@@ -92,8 +92,18 @@ fn goal_to_slug_phases_runs_and_rules() {
 
     // #943: a merged result now launches a coordinator job for the next Phase.
     // The dedicated phase_replan_runtime tests verify its changed/unchanged output paths.
-    let next = snapshot(&startup);
-    assert_eq!(next["job"]["kind"], "plan");
+    let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    let next = loop {
+        let state = snapshot(&startup);
+        if state["job"]["kind"] == "plan" {
+            break state;
+        }
+        assert!(
+            std::time::Instant::now() < deadline,
+            "next phase was not scheduled: {state}"
+        );
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    };
     assert_eq!(next["proposal"]["slug_phase"], "02-docs");
     startup.dispatch(b"{\"kind\":\"stop_planning\"}").unwrap();
     let stopped = settle(&startup);

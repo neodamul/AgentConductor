@@ -108,7 +108,7 @@ impl Startup {
 }
 
 impl Startup {
-    fn cache_protected(&self, saved: &Saved) -> Result<Vec<PathBuf>, String> {
+    pub(super) fn cache_protected(&self, saved: &Saved) -> Result<Vec<PathBuf>, String> {
         let mut keep = Vec::new();
         if let Some(job) = &saved.quota_job {
             keep.push(

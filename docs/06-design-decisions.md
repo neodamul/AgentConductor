@@ -1830,3 +1830,7 @@ DD amendment (#957): Step 6 reuses the result dialog's `.file-diff-toggle`/`.fil
 ## #1102 Reference-aware Goal history
 
 Extend DD-61, DD-92, DD-159 and DD-222: append a reference suffix to new Goal slugs and preserve it during English-name adoption and collision handling. Cap new folder names at 96 ASCII characters. For longer reference sets, keep complete IDs that fit plus a stable fingerprint, and retain the full reference set in Goal history. Keep existing folders as-is and derive reference metadata from saved Goal text. Filter and sort the local snapshot in the shared Goal list, ten rows per page.
+
+### DD-71 amendment (#1114): Background startup advancement
+
+The startup and Room requests kick one coalesced, on-demand worker per workspace. The worker copies saved settings, observes completed jobs and prepares eligible phase transitions outside the settings mutex. Before publishing a result it checks that saved state still matches and that Goal deletion is idle. A changed workspace discards the observation so a later refresh can recompute it. Settings writes, ownership, guarded launches and workflow approval rules retain their existing serialization. Ordinary refresh can build its snapshot while observation is in progress. No new dependency, daemon, or configuration knob is required. See QAS-58 and DD-86.

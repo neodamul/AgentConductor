@@ -44,7 +44,7 @@ impl Room {
             {
                 startup.pause_phase_chain(reason)?;
             }
-            startup.poll_job()?;
+            startup.request_advance();
         }
         match request {
             Request::Briefing {} => unreachable!("briefing returned before polling mutations"),

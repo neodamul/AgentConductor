@@ -1,4 +1,4 @@
-//! #943: use existing background jobs; no additional polling loop or resident worker.
+//! #943 and #1114: prepare automatic phase actions before committing their state changes.
 use super::*;
 
 impl Startup {
@@ -15,6 +15,7 @@ impl Startup {
         root: &Path,
         phase: &str,
         original: Plan,
+        rules: String,
     ) -> Result<serde_json::Value, String> {
         if let Some(p) = &saved.proposal
             && p.slug_phase.as_deref() == Some(phase)
@@ -42,10 +43,7 @@ impl Startup {
             repository: saved.config.repository.clone(),
             directory: directory.clone(),
             roles: saved.config.roles.clone(),
-            rules: crate::plan_rules::for_repository(
-                saved.config.plan_rules.as_deref(),
-                &saved.config.repository,
-            )?,
+            rules,
         };
         let input = directory.with_extension("replan-input.json");
         write(&input, &request)?;
@@ -96,28 +94,25 @@ impl Startup {
         self.start_plan_as(saved, digest, self.revision(saved)?, true)?;
         Ok(())
     }
-    pub(super) fn phase_tick(
+    pub(super) fn observe_phase(
         &self,
-        saved: &mut Saved,
+        saved: &Saved,
         job: &serde_json::Value,
-    ) -> Result<(), String> {
-        if job["state"] == "running"
-            || self.broker.poll()?["state"] == "running"
-            || self.broker.dir.join("phase-chain.stop").exists()
-        {
-            return Ok(());
+    ) -> Result<Option<PhaseAdvance>, String> {
+        if job["state"] == "running" || self.broker.dir.join("phase-chain.stop").exists() {
+            return Ok(None);
         }
         let Some(proposal) = &saved.proposal else {
-            return Ok(());
+            return Ok(None);
         };
         if proposal.phase != "starting" || proposal.slug_phase.is_none() {
-            return Ok(());
+            return Ok(None);
         }
         let Some(run) = self.last_run(saved) else {
-            return Ok(());
+            return Ok(None);
         };
         let Ok(report) = workflow::load(&run) else {
-            return Ok(());
+            return Ok(None);
         };
         if report.state == "waiting_approval" && saved.config.auto_merge {
             let attempted = run.with_extension("auto-merge-attempt.json");
@@ -126,28 +121,24 @@ impl Startup {
                 .ok()
                 .is_some_and(|last| last["revision"] == revision)
             {
-                return Ok(());
+                return Ok(None);
             }
             let Ok(lease) = crate::leases::Lease::acquire(&run.join("coordinator.lock")) else {
-                return Ok(());
+                return Ok(None);
             };
             drop(lease);
-            write(
-                &attempted,
-                &serde_json::json!({"candidate":report.candidate,"revision":revision,"attempted":true}),
-            )?;
-            self.launch(
-                saved,
-                "automatic_merge",
-                vec!["phase-auto-merge".into(), run.to_string_lossy().into()],
-            )?;
-            return Ok(());
+            let evidence = serde_json::json!({"candidate":report.candidate,"revision":revision,"attempted":true});
+            return Ok(Some(PhaseAdvance::Merge {
+                run,
+                attempted,
+                evidence,
+            }));
         }
         if report.state != "completed" || report.error.is_some() {
-            return Ok(());
+            return Ok(None);
         }
         let Some(slug) = &proposal.slug else {
-            return Ok(());
+            return Ok(None);
         };
         let root = crate::slugs::root(
             &saved.config.repository,
@@ -156,13 +147,40 @@ impl Startup {
             slug,
         );
         if !crate::slug_progress::progress(&root)["current_phase"].is_string() {
-            return Ok(());
+            return Ok(None);
         }
         // The previous job must release its workflow/process leases before a new job starts.
         if self.ensure_no_live_jobs().is_err() {
+            return Ok(None);
+        }
+        Ok(Some(PhaseAdvance::Next(self.prepare_next_phase(saved)?)))
+    }
+    pub(super) fn apply_phase(
+        &self,
+        saved: &mut Saved,
+        phase: Option<PhaseAdvance>,
+    ) -> Result<(), String> {
+        if self.broker.dir.join("phase-chain.stop").exists() {
             return Ok(());
         }
-        self.next_phase(saved)?;
+        match phase {
+            Some(PhaseAdvance::Merge {
+                run,
+                attempted,
+                evidence,
+            }) => {
+                write(&attempted, &evidence)?;
+                self.launch(
+                    saved,
+                    "automatic_merge",
+                    vec!["phase-auto-merge".into(), run.to_string_lossy().into()],
+                )?;
+            }
+            Some(PhaseAdvance::Next(next)) => {
+                self.apply_next_phase(saved, next)?;
+            }
+            None => (),
+        }
         Ok(())
     }
     pub(crate) fn automatic_phase_job(&self) -> Option<serde_json::Value> {
@@ -200,4 +218,13 @@ impl Startup {
         self.stop_planning(&mut saved)?;
         Ok(())
     }
+}
+
+pub(super) enum PhaseAdvance {
+    Merge {
+        run: PathBuf,
+        attempted: PathBuf,
+        evidence: serde_json::Value,
+    },
+    Next(super::next_phase::NextPhase),
 }

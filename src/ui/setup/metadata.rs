@@ -40,7 +40,7 @@ impl Startup {
             _ => return Err(crate::ui::messages::text("native.unknown_metadata_query").into()),
         }
         let operation = format!("{kind}:{agent}");
-        let job = self.quota_job(saved)?;
+        let job = self.present_metadata(saved)?;
         if job["state"] == "running" {
             if job["kind"] == operation {
                 return Err(
@@ -152,126 +152,85 @@ impl Startup {
         self.store(saved)?;
         Ok(result)
     }
-    pub(super) fn metadata_tick(&self, saved: &mut Saved) -> Result<serde_json::Value, String> {
-        let live = self
-            .quota_broker
-            .job
-            .lock()
-            .map(|slot| slot.as_ref().is_some_and(|j| !j.finished))
-            .unwrap_or(true);
-        if !live
-            && saved.metadata_queue.is_empty()
-            && let Some(error) = &saved.metadata_error
-            && error["id"].as_str() == saved.metadata_settled.as_deref()
+    pub(super) fn present_metadata(&self, saved: &Saved) -> Result<serde_json::Value, String> {
+        let job = self.quota_job(saved);
+        if let Some(error) = &saved.metadata_error
+            && error["id"].as_str() == saved.quota_job.as_ref().map(|stored| stored.id.as_str())
+            && !job.as_ref().is_ok_and(|job| job["state"] == "running")
         {
             return Ok(error.clone());
         }
-        match self.metadata_step(saved) {
-            Ok(job) => {
-                if job["state"] != "running"
-                    && let Some(error) = &saved.metadata_error
-                    && job["id"] == error["id"]
-                {
-                    return Ok(error.clone());
-                }
-                Ok(job)
-            }
-            Err(error) => {
-                let live = self
-                    .quota_broker
-                    .job
-                    .lock()
-                    .map(|slot| slot.as_ref().is_some_and(|j| !j.finished))
-                    .unwrap_or(true);
-                let id = saved.quota_job.as_ref().map(|j| j.id.clone());
-                let mut failure = serde_json::json!({"id":id,"kind":saved.quota_job.as_ref().map(|j|j.operation.clone()),"state":if live {"running"} else {"failed"},"error":error});
-                if !live {
-                    saved.metadata_settled = id;
-                }
-                saved.metadata_error = Some(failure.clone());
-                let _ = crate::state::Store::open(self.broker.dir.join("state.sqlite")).and_then(
-                    |mut store| {
-                        store.record(
-                            "metadata_failure",
-                            &failure,
-                            crate::ui::messages::text(
-                                "native.metadata_failed_without_blocking_workspace_controls",
-                            ),
-                        )
-                    },
-                );
-                if let Err(error) = self.store(saved) {
-                    failure["error"] = format!(
-                        "{}; cannot persist metadata failure: {error}",
-                        failure["error"]
-                            .as_str()
-                            .unwrap_or(crate::ui::messages::text("native.metadata_failure"))
-                    )
-                    .into();
-                    saved.metadata_error = Some(failure.clone());
-                }
-                Ok(failure)
-            }
+        let mut job = job?;
+        if matches!(
+            job["state"].as_str(),
+            Some("completed" | "failed" | "interrupted")
+        ) && saved
+            .quota_job
+            .as_ref()
+            .is_some_and(|stored| saved.metadata_settled.as_ref() != Some(&stored.id))
+        {
+            job["state"] = "running".into();
         }
+        Ok(job)
     }
-    fn metadata_step(&self, saved: &mut Saved) -> Result<serde_json::Value, String> {
-        let mut job = self.quota_job(saved)?;
-        if job["state"] == "running" {
-            return Ok(job);
+
+    pub(super) fn metadata_tick(
+        &self,
+        saved: &mut Saved,
+        observation: Result<MetadataObservation, String>,
+        audit: &mut Option<MetadataAudit>,
+    ) -> Result<(), String> {
+        if saved.metadata_queue.is_empty()
+            && let Some(error) = &saved.metadata_error
+            && error["id"].as_str() == saved.metadata_settled.as_deref()
+        {
+            return Ok(());
+        }
+        if let Err(error) =
+            observation.and_then(|observed| self.metadata_step(saved, observed, audit))
+        {
+            let live = self
+                .quota_broker
+                .job
+                .lock()
+                .map(|slot| slot.as_ref().is_some_and(|job| !job.finished))
+                .unwrap_or(true);
+            let id = saved.quota_job.as_ref().map(|job| job.id.clone());
+            if !live {
+                saved.metadata_settled = id.clone();
+            }
+            saved.metadata_error = Some(serde_json::json!({
+                "id": id,
+                "kind": saved.quota_job.as_ref().map(|job| job.operation.clone()),
+                "state": if live { "running" } else { "failed" },
+                "error": error,
+            }));
+            *audit = Some(MetadataAudit::Failure(
+                saved.metadata_error.clone().unwrap(),
+            ));
+            self.store(saved)?;
+        }
+        Ok(())
+    }
+
+    fn metadata_step(
+        &self,
+        saved: &mut Saved,
+        observation: MetadataObservation,
+        audit: &mut Option<MetadataAudit>,
+    ) -> Result<(), String> {
+        if observation.job["state"] == "running" {
+            return Ok(());
         }
         if let Some(stored) = saved.quota_job.clone()
             && saved.metadata_settled.as_ref() != Some(&stored.id)
         {
-            if stored.operation.starts_with("catalog:") && job["state"] == "completed" {
-                let observed = saved
-                    .metadata_input
-                    .as_ref()
-                    .ok_or_else(|| {
-                        crate::ui::messages::text("native.model_query_input_missing").to_string()
-                    })
-                    .and_then(|path| read::<Vec<AgentProfile>>(path));
-                match observed {
-                    Ok(profiles) => {
-                        let agent = stored.operation.trim_start_matches("catalog:");
-                        if let Some(current) =
-                            saved.config.profiles.iter_mut().find(|p| p.id == agent)
-                            && let Some(observed) = profiles.iter().find(|p| p.id == agent)
-                            && profiles::execution_view(std::slice::from_ref(current))?
-                                == profiles::execution_view(std::slice::from_ref(observed))?
-                        {
-                            if let Some(catalog) = &observed.catalog {
-                                validate_catalog(catalog)?;
-                            }
-                            if current.parser == crate::protocol::Provider::Claude {
-                                let permission = saved
-                                    .metadata_input
-                                    .as_ref()
-                                    .and_then(|path| path.parent())
-                                    .map(|dir| dir.join("discovery/permission.json"));
-                                if let Some(path) = permission.filter(|p| p.exists()) {
-                                    let evidence: serde_json::Value = read(&path)?;
-                                    crate::state::Store::open(self.broker.dir.join("state.sqlite"))?.record(&format!("claude_permission/{agent}"),&evidence,"Effective Claude permission mode observed without generation")?;
-                                }
-                            }
-                            current.catalog = observed.catalog.clone();
-                        }
-                    }
-                    Err(_) => {
-                        job["state"] = "failed".into();
-                        job["error"] = crate::ui::messages::text(
-                            "native.model_query_result_unavailable_inspect_retained_metadata_logs",
-                        )
-                        .into();
-                    }
-                }
+            if let Some(catalog) = observation.catalog {
+                self.apply_catalog(saved, catalog, audit)?;
             }
             saved.metadata_settled = Some(stored.id);
             saved.metadata_input = None;
             self.store(saved)?;
-            if saved.metadata_queue.is_empty() {
-                let _ = self.clear_cache(saved, None, 8);
-                let _ = self.prune_history(saved);
-            }
         }
         while !saved.metadata_queue.is_empty() {
             let next = saved.metadata_queue.remove(0);
@@ -282,8 +241,12 @@ impl Startup {
             let operation = format!("{}:{}", next.kind, next.agent);
             self.launch_metadata(saved, next)
                 .map_err(|e| format!("{operation} launch failed: {e}"))?;
-            return self.quota_job(saved);
+            break;
         }
-        Ok(job)
+        Ok(())
     }
 }
+
+#[path = "metadata_observation.rs"]
+mod observation;
+pub(super) use observation::{MetadataAudit, MetadataObservation};
