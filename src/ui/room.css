@@ -131,3 +131,11 @@ dialog.quiet-focus :focus-visible{outline:none}
 #run-goal-info[hidden]{display:none}
 .raw-log-records{margin:0;padding:0;border:0;background:none;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
 .raw-log > * + *{margin-top:.65em}
+
+
+.phase-handoff{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:10px 12px;border:1px solid var(--line);border-inline-start:3px solid var(--accent);border-radius:8px;background:var(--surface)}
+.phase-handoff[hidden]{display:none}
+.phase-handoff[data-state="failed"],.phase-handoff[data-state="waiting"]{border-inline-start-color:var(--err)}
+.phase-handoff div{min-width:0;overflow-wrap:anywhere}
+.phase-handoff p{margin:3px 0 0;color:var(--soft)}
+.phase-handoff button{flex:0 0 auto;max-width:45%;white-space:normal}

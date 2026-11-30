@@ -27,7 +27,7 @@ module.exports=[
       ['wait', ' .actions .btn.p', '#verify-wait', ['fontSize', 'paddingTop', 'paddingLeft', 'borderTopLeftRadius'], ['height', 'fontSize', 'paddingTop', 'paddingLeft', 'borderTopLeftRadius']],
     ].map(([name, mock, app, props, keys]) => ({ name: `verify-footer-${name}`, props, keys, pixel: false,
       mock: { url: '?theme=light#6', selector: card + mock }, app: { setup, run, selector: app } }))
-      .concat([{ name: 'verify-no-tabs', assert: "(() => { const c = document.querySelector('#run-screen .room-card'); return c.classList.contains('verifying') && getComputedStyle(c.querySelector('.view-tabs')).display === 'none' && getComputedStyle(c.querySelector('.composer')).display === 'none' && !document.getElementById('verify-footer').hidden && document.getElementById('run-pill').textContent.length > 0; })()", app: { setup, run } }]);
+      .concat([{ name: 'verify-handoff-fits', assert: "(() => { const n = document.getElementById('phase-handoff'); return !n.hidden && n.dataset.state === 'running' && n.scrollWidth <= n.clientWidth + 1; })()", app: { setup, run } }, { name: 'verify-no-tabs', assert: "(() => { const c = document.querySelector('#run-screen .room-card'); return c.classList.contains('verifying') && getComputedStyle(c.querySelector('.view-tabs')).display === 'none' && getComputedStyle(c.querySelector('.composer')).display === 'none' && !document.getElementById('verify-footer').hidden && document.getElementById('run-pill').textContent.length > 0; })()", app: { setup, run } }]);
   })(),
   // GitHub #689: the approval footer and the heading line under the title (mock view #7 = "c").
   ...(() => {

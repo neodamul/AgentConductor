@@ -4426,6 +4426,13 @@ Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the origin
 - [x] Complete: prepare the locally verified issue patch for 0.2.25.
 - [ ] Release integration: submit it with the grouped release candidate.
 
+## #1122 Explain the verification handoff
+
+- [x] Plan: trace DD-62 and DD-71 from the last completed task through verification and candidate review.
+- [x] Task: follow the Verify step and explain work in progress, elapsed time, and the next operator action.
+- [x] Verify: exercise running, failed, waiting for availability, and review-ready states in both locales and both reference widths.
+- [ ] Release integration: add the verified change to the 0.2.25 batch.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.
