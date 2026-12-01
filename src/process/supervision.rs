@@ -53,6 +53,7 @@ pub(super) async fn run_with_control(
         coordinator_pid: std::process::id(),
         pid: None,
         process_group: None,
+        process_created_at: None,
         phase: "launching".into(),
         exit_code: None,
         termination_signal: None,
@@ -108,6 +109,12 @@ pub(super) async fn run_with_control(
         }
     };
     owner.pid = child.id();
+    #[cfg(windows)]
+    {
+        owner.process_created_at = child
+            .raw_handle()
+            .and_then(super::windows_job::creation_time);
+    }
     owner.process_group = Some(group.id());
     owner.phase = "running".into();
     if let Err(error) = record_owner(&spec.log_dir, &owner) {

@@ -32,7 +32,8 @@ fn terminal(path: &Path) -> bool {
     {
         return false;
     }
-    owner.exit_code == Some(0) || owner.ensure_quiescent().is_ok()
+    (owner.exit_code == Some(0) && owner.process_created_at.is_none())
+        || owner.ensure_quiescent_at(path).is_ok()
 }
 fn tree(
     path: &Path,
@@ -153,6 +154,7 @@ fn inventory(root: &Path, protected: &[PathBuf]) -> Result<(Vec<Entry>, usize), 
                         coordinator_pid: o.coordinator_pid,
                         pid: Some(o.coordinator_pid),
                         process_group: i32::try_from(o.coordinator_pid).ok(),
+                        process_created_at: None,
                         phase: "terminal".into(),
                         exit_code: Some(0),
                         termination_signal: None,

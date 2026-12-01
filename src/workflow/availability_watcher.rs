@@ -11,10 +11,18 @@ fn logs(dir: &Path) -> PathBuf {
     dir.join("availability-coordinator/process")
 }
 fn owner() -> process::Ownership {
+    #[cfg(windows)]
+    // SAFETY: GetCurrentProcess returns a valid pseudo-handle that does not need to be closed.
+    let process_created_at = process::windows_job::creation_time(unsafe {
+        windows_sys::Win32::System::Threading::GetCurrentProcess()
+    });
+    #[cfg(unix)]
+    let process_created_at = None;
     process::Ownership {
         coordinator_pid: std::process::id(),
         pid: Some(std::process::id()),
         process_group: Some(std::process::id() as i32),
+        process_created_at,
         phase: "running".into(),
         exit_code: None,
         termination_signal: None,

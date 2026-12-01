@@ -111,6 +111,7 @@ impl Controller {
             coordinator_pid: std::process::id(),
             pid: None,
             process_group: None,
+            process_created_at: None,
             phase: "not_spawned".into(),
             exit_code: None,
             termination_signal: None,
@@ -150,6 +151,12 @@ impl Controller {
             }
         };
         owner.pid = Some(child.id());
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::AsRawHandle;
+            owner.process_created_at =
+                crate::process::windows_job::creation_time(child.as_raw_handle());
+        }
         owner.process_group = Some(child.id() as i32);
         owner.phase = "running".into();
         *slot = Some(Job {

@@ -228,6 +228,13 @@ The Windows CI result above supersedes the older Windows build-failure observati
 - [x] Verify: Windows per-user install-path discovery, Win32 icon extraction and PNG encoding (`tests/windows_icons.rs`, CI 38056051105).
 - [x] Task / Red/Green (Windows CI 38056911056): Start Menu shortcut discovery through `SHGetFileInfoW` for installers that do not use the fixed per-user paths; Store packages fall back to letters.
 
+### Windows PID reuse in retained ownership records (#1143)
+
+- [x] Plan: DD-36 and QAS-18 cover update and Goal deletion when a Windows PID is reused.
+- [x] Task: Preserve legacy ownership compatibility and capture the Windows process creation time from the original handle.
+- [x] Verify: Pass the local ownership regressions and add Windows fixtures for matching identity, a reused PID, and deletion with retained failed records.
+- [ ] Complete: Validate the Windows fixtures in the grouped 0.2.26 release checks before closing the issue.
+
 ### Windows native port (DD-35 … DD-38)
 
 - [x] Plan: R-23/R-24 → BG-10 → SF-20 → UC-17 → NFR-03/NFR-11 → QAS-18 → DDR-03/DDR-08 → DD-35–DD-38.

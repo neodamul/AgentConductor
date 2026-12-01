@@ -207,7 +207,7 @@ impl SessionLease {
                 let ownership: crate::process::Ownership =
                     serde_json::from_slice(&std::fs::read(owner).map_err(|e| e.to_string())?)
                         .map_err(|e| e.to_string())?;
-                ownership.ensure_quiescent()?;
+                ownership.ensure_quiescent_at(owner)?;
             }
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
             Err(e) => return Err(e.to_string()),
