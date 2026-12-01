@@ -4527,3 +4527,10 @@ Hotfix 0.2.24.1 ships #1108 (see CHANGELOG). Cargo.toml stays at 0.2.24 and `upd
 ## 0.2.25 release preparation
 
 Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #1124, #1125, #1126, #1127, #1130 and #1131 (see CHANGELOG). The hotfix suffix is reset (`update::HOTFIX` is empty). The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals carry the 0.2.25 version.
+
+## #1135 Return to Workspace after the last Phase
+
+- [x] Plan: trace R-210 / SF-198 / UC-202 / QAS-209 / DD-222 from Room completion to the saved Goal progress and Workspace stepper.
+- [x] Task: route a completed phased Goal to Workspace on Room exit and preserve Goal list access from the final result.
+- [x] Verify: reproduce the stale Plan, then pass direct Room exit, final result confirmation, and an unfinished Phase in the browser.
+- [x] Complete: prepare the locally verified issue branch for the 0.2.26 release batch.
