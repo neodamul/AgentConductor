@@ -119,3 +119,12 @@ function acAgentName(profile, profiles = []) {
   return profiles.filter(p => acAgentBase(p) === base).length > 1 ? `${base} · ${profile.id}` : base;
 }
 
+
+function acCoordinatorFallbackText(route) {
+  const reason = acMessage(route.reason === 'rate_limit' ? 'room.handoff_rate_limited'
+    : route.reason === 'unavailable' ? 'room.handoff_service_unavailable' : 'room.account_quota_exhausted');
+  const reset = route.available_at ? ' ' + acMessage('room.handoff_reset_time', {
+    time: new Date(route.available_at * 1000).toLocaleString(AC_I18N.current())
+  }) : '';
+  return acMessage('room.coordinator_fallback_detail', {from:route.from,to:route.to,reason}) + reset;
+}

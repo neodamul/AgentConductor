@@ -2219,6 +2219,13 @@ Trace: amends R-126 (see docs/README.md, requirement areas).
 - [x] Requirement chain R-163 to DD-173, red tests, widened repairable, verify.
 - [ ] Follow-up: coordinator decisions while an account is out of quota.
 
+## #1137 Fall back when the coordinator account is restricted
+
+- [x] Plan: extend the existing coordinator invocation and quota decision paths (DD-60, DD-132, DD-171, DD-173). Keep the configured profile, execution plan, and approval authority unchanged.
+- [x] Task: reuse profile fallback policies for planning, chat, review, and verification judgments; report the acting agent and restriction reason.
+- [x] Verify: reproduce the missing planning fallback, then exercise cached and live account restrictions, safe chat arguments, review approval, chain exhaustion, and primary recovery. Check English and Korean receipts in the desktop UI simulator.
+- [x] Complete: prepare the issue-linked change for the locally verified 0.2.26 review batch.
+
 ### Step lessons — GitHub #138
 
 - [x] Requirement chain R-164 to DD-174, red tests, recording, prompt delivery, Agent Room list (verified in the browser), manual.
