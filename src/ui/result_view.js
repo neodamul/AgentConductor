@@ -69,6 +69,7 @@ window.acResultView = (() => {
     $('result-close').onclick = () => {
       const next = $('result-dialog').dataset.nextPhase; $('result-dialog').close();
       if (next) window.acNextPhase?.plan();
+      else if (data.fromPhasedRoom && window.acNextPhase?.finish) window.acNextPhase.finish();
       else if (!document.getElementById('start-goals')?.open) document.getElementById('start-goal-list-open')?.click();
     };
     const sections = [...$('result-dialog').querySelectorAll('details.result-section')];
