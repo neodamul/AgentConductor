@@ -67,11 +67,17 @@ pub async fn generate_from(
         .iter()
         .find(|p| p.id == coordinator)
         .ok_or("coordinator is not registered")?;
-    let mut args = crate::coordinator::planning_args(profile, "{task_file}")?;
     let parent = dir
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
+    let mut coordinators = crate::coordinator::fallback::Chain::workspace(
+        parent,
+        profiles,
+        profile,
+        crate::coordinator::fallback::Purpose::Planning,
+    )?;
+    coordinators.select()?;
     let git = crate::folder::repository(repo, &parent.join("folder-history"))?;
     let _repository_lease = crate::leases::WorkspaceLease::acquire(&git.root, dir)?;
     git.clean()?;
@@ -98,7 +104,6 @@ pub async fn generate_from(
         serde_json::to_vec_pretty(&contract).map_err(|e| e.to_string())?,
     )
     .map_err(|e| e.to_string())?;
-    schema::bind(profile.parser, &mut args, &contract, &schema_path)?;
     let ids: Vec<_> = profiles.iter().map(|p| &p.id).collect();
     let capabilities: Vec<_> = profiles.iter().map(|profile| serde_json::json!({
         "agent":profile.id,
@@ -145,26 +150,15 @@ pub async fn generate_from(
     );
     let task_file = dir.join("prompt.txt");
     fs::write(&task_file, &prompt).map_err(|e| e.to_string())?;
-    for arg in &mut args {
-        *arg = arg.replace(
-            "{task_file}",
-            task_file.to_str().ok_or("non-UTF8 task path")?,
-        );
-    }
-    // The coordinator never runs in the target repository; see DD-33.
-    let snapshot = dir.join("snapshot");
-    args = crate::adapters::direct_folder_args(profile.parser, args)?;
-    let stop_file = dir.with_extension("stop.request");
-    let process = runner::run(
-        profile,
-        args.clone(),
-        &prompt,
-        profile.input_mode,
-        (&git, &base, &snapshot),
-        &dir.join("process"),
-        &stop_file,
-    )
-    .await?;
+    let invocation = runner::PlanningRun {
+        git: &git,
+        base: &base,
+        dir: &dir,
+        contract: &contract,
+    };
+    let (mut selected, process) = invocation
+        .call(&mut coordinators, &prompt, "process")
+        .await?;
     if git.head()? != base
         || git.clean().is_err()
         || git.command(&[
@@ -178,7 +172,7 @@ pub async fn generate_from(
     }
     let mut output = process.stdout.clone();
     let tasks = match inputs.phases_root {
-        Some(root) => match phased(profile, &output, goal, profiles, roles, root) {
+        Some(root) => match phased(&selected.profile, &output, goal, profiles, roles, root) {
             Ok(tasks) => tasks,
             Err(error)
                 if error.contains("unsafe or overlapping scope")
@@ -189,24 +183,21 @@ pub async fn generate_from(
                     "{prompt}\n\nThe previous plan failed validation: {error}. Return a corrected complete plan. Keep each task's intent but give every task, a verification task too, at least one literal repo-relative file or directory path, unique and disjoint within its phase. Do not use category labels such as `score:` as paths. Every test_command must fail when the task's deliverable is missing."
                 );
                 fs::write(&task_file, &retry).map_err(|e| e.to_string())?;
-                let retried = runner::run(
-                    profile,
-                    args,
-                    &retry,
-                    profile.input_mode,
-                    (&git, &base, &snapshot),
-                    &dir.join("process-retry"),
-                    &stop_file,
-                )
-                .await?;
-                output = retried.stdout.clone();
-                phased(profile, &output, goal, profiles, roles, root)?
+                let (retry_profile, retried) = invocation
+                    .call(&mut coordinators, &retry, "process-retry")
+                    .await?;
+                selected = retry_profile;
+                output = retried.stdout;
+                phased(&selected.profile, &output, goal, profiles, roles, root)?
             }
             Err(error) => return Err(error),
         },
         None => {
-            let document =
-                crate::coordinator::read_profile_document(profile, &process.stdout, "tasks")?;
+            let document = crate::coordinator::read_profile_document(
+                &selected.profile,
+                &process.stdout,
+                "tasks",
+            )?;
             serde_json::from_value(document.get("tasks").cloned().ok_or("missing tasks")?)
                 .map_err(|e| e.to_string())?
         }
@@ -228,12 +219,20 @@ pub async fn generate_from(
     )
     .map_err(|e| e.to_string())?;
     // DD-92: an English slug proposed by the coordinator; ignored unless valid.
-    if let Some(slug) = crate::coordinator::read_profile_document(profile, &output, "slug")
-        .ok()
-        .and_then(|d| d["slug"].as_str().map(str::to_owned))
-        .filter(|s| crate::slugs::validate_base(s).is_ok())
+    if let Some(slug) =
+        crate::coordinator::read_profile_document(&selected.profile, &output, "slug")
+            .ok()
+            .and_then(|d| d["slug"].as_str().map(str::to_owned))
+            .filter(|s| crate::slugs::validate_base(s).is_ok())
     {
         fs::write(dir.join("slug.txt"), slug).map_err(|e| e.to_string())?;
+    }
+    if let Some(switch) = &selected.switch {
+        fs::write(
+            dir.join("coordinator-fallback.json"),
+            serde_json::to_vec(switch).map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
     }
     Ok(plan)
 }

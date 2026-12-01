@@ -199,6 +199,11 @@ impl Startup {
             if automatic {"Unchanged Phase continued under the original reviewed plan"} else {crate::ui::messages::text("native.human_approved_the_exact_reviewed_startup_plan")},
         )?;
         let run = proposal.run.clone();
+        let fallback = proposal.directory.join("coordinator-fallback.json");
+        if fallback.is_file() {
+            let switch: crate::coordinator::fallback::Switch = read(&fallback)?;
+            write(&run.with_extension("coordinator-planning.json"), &switch)?;
+        }
         workflow::set_auto_resume(&run, saved.config.auto_resume)?;
         workflow::set_auto_merge(&run, saved.config.auto_merge, &plan)?;
         let mut args = vec![

@@ -4527,3 +4527,10 @@ Hotfix 0.2.24.1 ships #1108 (see CHANGELOG). Cargo.toml stays at 0.2.24 and `upd
 ## 0.2.25 release preparation
 
 Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #1124, #1125, #1126, #1127, #1130 and #1131 (see CHANGELOG). The hotfix suffix is reset (`update::HOTFIX` is empty). The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals carry the 0.2.25 version.
+
+## #1137 Fall back when the coordinator account is restricted
+
+- [x] Plan: extend the existing coordinator invocation and quota decision paths (DD-60, DD-132, DD-171, DD-173). Keep the configured profile, execution plan, and approval authority unchanged.
+- [x] Task: reuse profile fallback policies for planning, chat, review, and verification judgments; report the acting agent and restriction reason.
+- [x] Verify: reproduce the missing planning fallback, then exercise cached and live account restrictions, safe chat arguments, review approval, chain exhaustion, and primary recovery. Check English and Korean receipts in the desktop UI simulator.
+- [x] Complete: prepare the issue-linked change for the locally verified 0.2.26 review batch.

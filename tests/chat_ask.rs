@@ -27,6 +27,8 @@ async fn the_coordinator_answer_is_returned_and_the_prompt_reaches_it() {
         role: "operator".into(),
         text: "How do I run it?".into(),
         at: None,
+        coordinator: None,
+        fallback: None,
     }];
     let answer = ask(
         &profile(&script),

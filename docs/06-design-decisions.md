@@ -1285,6 +1285,7 @@ Trace: R-126 -> BG-81 -> SF-113 -> UC-116 -> FR-111 -> QAS-122 -> DD-135. Source
 
 ### DD-136 Durable run-bound watcher and immediate reviewed fallback
 Persist account availability deadlines and coordinator instructions in the run store. Parse an explicit Claude reset timezone, reflect the local resume time and countdown, and resume due work once under run ownership. For usage restrictions, an available reviewed fallback is eligible immediately, even with a short or unknown reset (#925). Manual reservations and transient-capacity retries retain their own deadlines. Reassignment removes the task reservation; Stop cancels automatic continuation; completed work never restarts. App exit does not own the watcher; reopening restores a missing watcher with an exclusive lease. Unknown zones, incomplete reset windows and profile/model changes never invent a deadline.
+Coordinator invocations load recorded quota and use the existing fallback chain with purpose-specific CLI arguments. A provider restriction is retained separately from quota snapshots, and a retry starts a fresh invocation after the previous owned process has stopped. Review evidence and approval bindings remain in force. Trace also to DD-60, DD-132 and DD-171. (GitHub #1137)
 Trace: R-127 → BG-82 → SF-114 → UC-117 → FR-112 → QAS-123 → DD-136. Source: user, 2026-10-14.
 
 ## DD-137 Semantic color tokens with light and dark sets

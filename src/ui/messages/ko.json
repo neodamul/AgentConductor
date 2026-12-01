@@ -489,6 +489,8 @@
   "room.activity_log_count": "{count}건",
   "room.activity_jump_new": "새 항목 {count}개",
   "room.activity_new_from_here": "여기부터 새 항목",
+  "room.coordinator_fallback_title": "대체 코디네이터 전환",
+  "room.coordinator_fallback_detail": "{from} → {to} · {reason}",
   "room.coordinator_report": "코디네이터 보고",
   "room.cost": "비용",
   "room.create_or_overwrite_a_file": "파일 만들기·덮어쓰기",

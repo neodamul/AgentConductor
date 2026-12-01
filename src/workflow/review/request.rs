@@ -58,24 +58,8 @@ async fn review_with(
     };
     let round = report.review_round + 1;
     let artifacts = dir.join(format!("review-{round}"));
-    crate::coordinator::read_only_args(
-        &profile,
-        artifacts
-            .join("prompt.txt")
-            .to_str()
-            .ok_or("non-UTF8 review path")?,
-    )?;
-    if report.tasks.iter().enumerate().any(|(i, t)| {
-        t.status == "waiting_availability"
-            && report
-                .plan
-                .agents
-                .iter()
-                .find(|a| a.id == report.plan.tasks[i].agent)
-                .is_some_and(|a| a.quota_key() == profile.quota_key())
-    }) {
-        return Err("review coordinator account is restricted; schedule or choose another registered coordinator".into());
-    }
+    let mut coordinators = crate::coordinator::fallback::Chain::run(dir, &report, &profile)?;
+    let initial = coordinators.select()?;
     let mut repository_lease = crate::leases::WorkspaceLease::acquire(&report.repo, dir)?;
     validate_checkpoints(&report, dir)?;
     let mut evidence_ids = vec![];
@@ -157,17 +141,39 @@ async fn review_with(
     report.review_error = None;
     save(&mut store, dir, &report)?;
     repository_lease.claim()?;
-    store.record("review_start",&serde_json::json!({"coordinator":coordinator,"round":round,"artifacts":artifacts,"evidence_sha256":digest(&serde_json::to_vec(&bundle).map_err(|e|e.to_string())?)}),"Coordinator claimed a frozen evidence review; merge remains human controlled")?;
-    let result = crate::coordinator::run_json(
-        &profile,
-        &report.verification_cwd,
-        &artifacts,
-        &prompt,
-        "revisions",
-        Some(dir.join("stop.request")),
+    store.record("review_start",&serde_json::json!({"coordinator":initial.profile.id,"round":round,"artifacts":artifacts,"evidence_sha256":digest(&serde_json::to_vec(&bundle).map_err(|e|e.to_string())?)}),"Coordinator claimed a frozen evidence review; merge remains human controlled")?;
+    let mut acting = coordinator.to_owned();
+    let result = crate::coordinator::fallback::run_read_only(
+        &mut coordinators,
+        crate::coordinator::JsonRun {
+            cwd: &report.verification_cwd,
+            dir: &artifacts,
+            prompt: &prompt,
+            field: "revisions",
+            stop_file: Some(dir.join("stop.request")),
+            timeout: Duration::from_secs(1800),
+        },
+        |selection| {
+            acting.clone_from(&selection.profile.id);
+            if let Some(switch) = &selection.switch {
+                store.record(
+                    "coordinator_fallback",
+                    &serde_json::to_value(switch).map_err(|e| e.to_string())?,
+                    "Coordinator review switched to an available reviewed fallback",
+                )?;
+            }
+            Ok(())
+        },
+        |attempt| {
+            let bytes = fs::read(attempt.join("process/owner.json")).map_err(|e| e.to_string())?;
+            let owner: process::Ownership =
+                serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+            owner.ensure_quiescent()?;
+            validate_checkpoints(&report, dir)
+        },
     )
     .await
-    .and_then(|value| {
+    .and_then(|(_, value)| {
         serde_json::from_value::<crate::coordinator::ReviewProposal>(value)
             .map_err(|e| e.to_string())
     })
@@ -232,8 +238,8 @@ async fn review_with(
             .map_err(|e| e.to_string())?;
             report.latest_review = Some(proposal.clone());
             let proposal_hash = digest(&serde_json::to_vec(&proposal).map_err(|e| e.to_string())?);
-            store.record("review_receipt",&serde_json::json!({"round":round,"coordinator":coordinator,"proposal":proposal,"proposal_sha256":proposal_hash,"binding":source_binding,"sources":sources}),"Saved review is bound to original task state and exact evidence hashes")?;
-            store.record("coordinator_review",&serde_json::json!({"coordinator":coordinator,"round":round,"proposal":proposal,"artifacts":artifacts,"apply":apply}),"Validated coordinator quality opinion; no human approval created")?;
+            store.record("review_receipt",&serde_json::json!({"round":round,"coordinator":acting,"proposal":proposal,"proposal_sha256":proposal_hash,"binding":source_binding,"sources":sources}),"Saved review is bound to original task state and exact evidence hashes")?;
+            store.record("coordinator_review",&serde_json::json!({"coordinator":acting,"round":round,"proposal":proposal,"artifacts":artifacts,"apply":apply}),"Validated coordinator quality opinion; no human approval created")?;
             if apply && report.state != "stopped" {
                 let accepting_red = pending_red_review(&report)
                     && proposal.verdict == crate::coordinator::Verdict::Accept;

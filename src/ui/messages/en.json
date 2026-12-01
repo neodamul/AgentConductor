@@ -489,6 +489,8 @@
   "room.activity_log_count": "{count} entries",
   "room.activity_jump_new": "{count} new",
   "room.activity_new_from_here": "New from here",
+  "room.coordinator_fallback_title": "Coordinator fallback",
+  "room.coordinator_fallback_detail": "{from} → {to} · {reason}",
   "room.coordinator_report": "Coordinator report",
   "room.cost": "Cost",
   "room.create_or_overwrite_a_file": "Create or overwrite a file",

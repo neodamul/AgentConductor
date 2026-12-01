@@ -103,6 +103,17 @@ pub(super) async fn run_inner(
     let _lock = Lock::acquire(&dir)?;
     let worktree = plan.workspace_mode == WorkspaceMode::Worktree;
     let mut store = Store::open(dir.join("state.sqlite"))?;
+    let planning_route = run_dir.with_extension("coordinator-planning.json");
+    if planning_route.is_file() {
+        let switch: crate::coordinator::fallback::Switch =
+            serde_json::from_slice(&fs::read(planning_route).map_err(|e| e.to_string())?)
+                .map_err(|e| e.to_string())?;
+        store.record(
+            "coordinator_fallback",
+            &serde_json::to_value(switch).map_err(|e| e.to_string())?,
+            "Planning used an available coordinator fallback",
+        )?;
+    }
     store.record(
         "execution_baseline",
         &serde_json::json!({"repo":git.root,"commit":base,"external_history":git.is_external()}),

@@ -142,7 +142,8 @@ function renderCoordinator(data) {
       if (h.event === 'coordinator_report') continue;
       const judgment = judged.get(h.seq);
       const bad = /fail|error|reject|interrupt/i.test(h.event+' '+h.summary);
-      const entry = h.event === 'phase_automation' ? phaseAutomationEntry(h)
+      const entry = h.event === 'coordinator_fallback' ? event(acMessage('room.coordinator_fallback_title'),acCoordinatorFallbackText(h.payload),'status')
+        : h.event === 'phase_automation' ? phaseAutomationEntry(h)
         : h.event === 'tool_orchestrator_decision' ? decisionEntry(h.payload)
         : judgment ? judgmentEntry(judgment) : event(statusLabel(h.event),h.summary||'',bad?'error':'status');
       timeline.push(activityRow('audit:'+h.seq,h.at||h.payload?.at_ms||h.payload?.decided_ms,entry,!!judgment));
