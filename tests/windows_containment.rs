@@ -198,6 +198,7 @@ fn reused_pid_is_not_owned_and_the_live_process_is_untouched() {
     let file = std::fs::File::options().write(true).open(&path).unwrap();
     file.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1))
         .unwrap();
+    drop(file);
 
     assert!(record.ensure_quiescent_at(&path).is_ok());
     assert!(record.ensure_quiescent_at(&dir.join("missing")).is_err());
@@ -207,6 +208,5 @@ fn reused_pid_is_not_owned_and_the_live_process_is_untouched() {
     record.exit_code = Some(1);
     assert!(record.ensure_quiescent_at(&path).is_err());
     assert!(running(pid));
-    drop(file);
     std::fs::remove_dir_all(dir).unwrap();
 }
