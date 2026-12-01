@@ -1,5 +1,5 @@
 /* GitHub #998: the approved design's coordinator chat slide-over (preview.html #coordinator-chat-panel). */
-.chat-panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);z-index:20;overflow:auto;overscroll-behavior:contain;padding:24px;background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(0,0,0,.13),0 0 0 100vmax rgba(0,0,0,.2)}
+.chat-panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,92vw);z-index:20;display:flex;flex-direction:column;overflow:hidden;padding:24px;background:var(--surface);color:var(--ink);border-left:1px solid var(--line);box-shadow:-14px 0 40px rgba(0,0,0,.13),0 0 0 100vmax rgba(0,0,0,.2)}
 /* The second shadow is the design's backdrop over the unchanged content; a click there closes the panel (chat.js). */
 .chat-panel[hidden]{display:none}
 .chat-panel:not([hidden]){animation:slide-in .18s ease-out}@media(prefers-reduced-motion:reduce){.chat-panel:not([hidden]){animation:none}}
@@ -13,6 +13,9 @@
 .chat-msg.working .chat-progress.tool{color:var(--ink)}
 .chat-msg.error .chat-bubble{color:var(--err)}
 .chat-bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+/* GitHub #1136: the header, context line and input form stay put; only the conversation scrolls. */
+.chat-head,.chat-context,.chat-form{flex:none}
+#start-chat-thread{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain}
 /* GitHub #1020: the approved design's speaker bubbles — the coordinator left and neutral, the operator right and accent, each under a name and time line. */
 .chat-thread,.chat-log{display:flex;flex-direction:column;gap:12px}.chat-log:empty{display:none}
 .chat-msg{display:flex;flex-direction:column;gap:3px;max-width:86%}
