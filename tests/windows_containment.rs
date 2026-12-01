@@ -169,18 +169,16 @@ fn reused_pid_is_not_owned_and_the_live_process_is_untouched() {
     let pid = std::process::id();
     let [mut created, mut exited, mut kernel, mut user] = [FILETIME::default(); 4];
     // SAFETY: the pseudo-handle is valid for the current process and each output is writable.
-    assert_ne!(
-        unsafe {
-            GetProcessTimes(
-                GetCurrentProcess(),
-                &mut created,
-                &mut exited,
-                &mut kernel,
-                &mut user,
-            )
-        },
-        0
-    );
+    let ok = unsafe {
+        GetProcessTimes(
+            GetCurrentProcess(),
+            &mut created,
+            &mut exited,
+            &mut kernel,
+            &mut user,
+        )
+    };
+    assert_ne!(ok, 0);
     let created_at = (u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime);
     let mut record: Ownership = serde_json::from_value(serde_json::json!({
         "coordinator_pid": pid, "pid": pid, "process_group": pid, "phase": "terminal",
@@ -196,6 +194,7 @@ fn reused_pid_is_not_owned_and_the_live_process_is_untouched() {
     let path = dir.join("owner.json");
     record.process_created_at = None;
     std::fs::write(&path, serde_json::to_vec(&record).unwrap()).unwrap();
+    assert!(record.ensure_quiescent_at(&path).is_err());
     let file = std::fs::File::options().write(true).open(&path).unwrap();
     file.set_modified(std::time::UNIX_EPOCH + Duration::from_secs(1))
         .unwrap();
