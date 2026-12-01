@@ -104,14 +104,14 @@ pub fn run_blocker(language: &str, workspace: &str, run: &Path) -> Option<Blocke
         .map(|age| age.as_millis() as u64);
     match crate::leases::Lease::acquire(&run.join("coordinator.lock")) {
         Ok(_free) => None,
-        Err(e) if e.starts_with("lease is held") => Some(Blocker::Active {
+        Err(e) if e.is_held() => Some(Blocker::Active {
             workspace: workspace.into(),
             what,
             elapsed_ms,
         }),
         Err(e) => Some(Blocker::Unknown {
             what: format!("{workspace}: {what} {}", run.display()),
-            error: e,
+            error: e.to_string(),
         }),
     }
 }

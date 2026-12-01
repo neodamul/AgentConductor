@@ -155,15 +155,7 @@ pub fn recovery_apply(
     approved: &str,
 ) -> Result<(), String> {
     // The room polls the run while this worker starts; wait out a brief hold instead of failing the job.
-    let _lock = (0..40)
-        .find_map(|_| match Lock::acquire(dir) {
-            Err(e) if e.contains("lease is held") => {
-                std::thread::sleep(std::time::Duration::from_millis(50));
-                None
-            }
-            other => Some(other),
-        })
-        .unwrap_or_else(|| Lock::acquire(dir))?;
+    let _lock = crate::leases::LeaseWait::new().sync(|| Lock::acquire(dir))?;
     let current = recovery_preview(dir, task, paths, test.clone())?;
     if current["digest"] != approved {
         return Err("the proposal changed or was not reviewed; preview it again".into());

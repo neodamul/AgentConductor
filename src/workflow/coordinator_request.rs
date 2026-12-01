@@ -4,8 +4,6 @@ use super::*;
 use serde_json::{Value, json};
 
 const MAX_BYTES: usize = 8 * 1024;
-/// How long a request waits for the run lock before it fails (500 ms steps).
-const LOCK_WAIT_STEPS: u32 = 240;
 
 fn note(dir: &Path, id: &str, status: &str, message: &str, extra: Value) -> Result<(), String> {
     let mut payload =
@@ -39,32 +37,18 @@ pub async fn coordinator_request(
     );
     note(dir, &id, "queued", message, Value::Null)?;
     // Waiting for the run lock is the queued state: another step holds the run.
-    for _ in 0..LOCK_WAIT_STEPS {
-        match Lock::acquire(dir) {
-            Ok(lock) => {
-                drop(lock);
-                break;
-            }
-            Err(e) if e.contains("lease is held") => {
-                tokio::time::sleep(std::time::Duration::from_millis(500)).await;
-            }
-            Err(e) => {
-                note(dir, &id, "failed", message, json!({"error":e}))?;
-                return Err(e);
-            }
+    let wait = crate::leases::LeaseWait::new();
+    let ready = wait
+        .asynchronous(|| std::future::ready(Lock::acquire(dir).map(drop)))
+        .await;
+    let outcome = match ready {
+        Ok(()) => {
+            note(dir, &id, "processing", message, Value::Null)?;
+            // A poll may reacquire the lock, but it does not get a second wait budget.
+            wait.asynchronous(|| super::review::review_request(dir, profile.clone(), message))
+                .await
         }
-    }
-    note(dir, &id, "processing", message, Value::Null)?;
-    // The room polls the run and may hold the lock between the wait above and the review.
-    let mut retries = 0;
-    let outcome = loop {
-        match super::review::review_request(dir, profile.clone(), message).await {
-            Err(e) if e.contains("lease is held") && retries < LOCK_WAIT_STEPS => {
-                retries += 1;
-                tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-            }
-            other => break other,
-        }
+        Err(error) => Err(error),
     };
     match outcome {
         Ok(proposal) => {

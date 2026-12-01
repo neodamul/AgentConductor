@@ -221,10 +221,10 @@ impl Room {
         // A completed phase is recorded even if its goal folder moved after the run.
         let _ = workflow::sync_phase(&dir);
         let lease = crate::leases::Lease::acquire(&dir.join("ui-window.lock")).map_err(|e| {
-            if e.starts_with("lease is held:") {
+            if e.is_held() {
                 crate::ui::messages::text("native.agent_room_is_already_open_for_this_run").into()
             } else {
-                e
+                e.to_string()
             }
         })?;
         let enabled = workflow::auto_resume_enabled(&dir);

@@ -484,6 +484,8 @@ Trace: R-32 -> BG-13 -> SF-27 -> UC-24 -> QAS-25. Polling never assigns to a foc
 
 Trace: R-23 -> BG-10 -> SF-20 -> UC-17 -> NFR-03/NFR-11 -> QAS-18 -> DDR-03/DDR-08. Replace Unix `flock` with the standard library's exclusive file lock (`File::try_lock`, released by the kernel on process exit on both platforms). The private lease directory is the per-user temporary directory; on Unix it must also be mode 0700 and owned by the effective user, on Windows the per-user `%TEMP%` profile ACL provides the equivalent boundary. Lock files stay in place after release.
 
+#1141: Distinguish the kernel’s WouldBlock result from lock I/O errors using a typed lease error. Keep String-based surfaces on the same exact classification. Explicit workflow waits share one 120-second monotonic deadline, including queued review and its handoff to the review attempt. Leave ordinary lock probes short so the UI can return promptly.
+
 ### DD-36 Windows process-tree containment
 
 Trace: R-23/R-24 -> BG-10 -> SF-20 -> UC-17 -> NFR-03/NFR-11 -> QAS-04/QAS-18 -> DDR-03/DDR-08. Workers start suspended (`CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP`), are assigned to a Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, and only then resumed, so no descendant can escape before containment. Stop and timeout close stdin, wait the grace period, then terminate the job; a crashed coordinator's job handle closes and the kernel kills the tree. Ownership records the root PID; quiescence is proven when that PID cannot be opened or has exited. There are no POSIX signals on Windows, so `termination_signal` stays empty and exit codes are reported.
