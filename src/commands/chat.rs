@@ -29,6 +29,12 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
             &profiles,
             saved["config"]["coordinator"].as_str().unwrap_or(""),
         )?;
+        let mut chain = agentconductor::coordinator::fallback::Chain::workspace(
+            root,
+            &profiles,
+            profile,
+            agentconductor::coordinator::fallback::Purpose::Chat,
+        )?;
         let project =
             std::path::PathBuf::from(saved["config"]["repository"].as_str().unwrap_or(""));
         if !project.is_dir() {
@@ -41,8 +47,8 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
             .enable_all()
             .build()
             .map_err(|e| e.to_string())?;
-        let answer = runtime.block_on(agentconductor::chat::ask_in(
-            profile,
+        let answer = runtime.block_on(agentconductor::chat::ask_with_fallback(
+            &mut chain,
             &project,
             &root.join(format!("chat-run-{id}")),
             &turns,
@@ -56,8 +62,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
         agentconductor::mcp::store(
             root,
             &format!("chat-{id}.json"),
-            &serde_json::to_vec(&serde_json::json!({"answer": answer}))
-                .map_err(|e| e.to_string())?,
+            &serde_json::to_vec(&answer).map_err(|e| e.to_string())?,
         )?;
         println!(
             "{}",

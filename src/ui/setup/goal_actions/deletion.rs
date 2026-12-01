@@ -73,10 +73,11 @@ impl Startup {
             }
             match crate::leases::Lease::acquire(&run.join("coordinator.lock")) {
                 Ok(lock) => locks.push(lock),
-                Err(_) => {
+                Err(e) if e.is_held() => {
                     stopping = true;
                     continue;
                 }
+                Err(e) => return Err(e.into()),
             }
             verify_processes(run, &mut 20_000)?;
         }
@@ -149,8 +150,9 @@ fn verify_processes(root: &Path, remaining: &mut usize) -> Result<(), String> {
         if meta.is_dir() {
             verify_processes(&entry.path(), remaining)?;
         } else if entry.file_name() == "owner.json" {
-            let owner: crate::process::Ownership = read(&entry.path())?;
-            owner.ensure_quiescent()?;
+            let path = entry.path();
+            let owner: crate::process::Ownership = read(&path)?;
+            owner.ensure_quiescent_at(&path)?;
         }
     }
     Ok(())

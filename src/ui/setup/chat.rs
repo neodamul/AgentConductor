@@ -95,7 +95,7 @@ impl Startup {
             .and_then(|data| serde_json::from_slice::<serde_json::Value>(&data).ok())
             .map_or(serde_json::Value::Null, |v| {
                 let html = v["answer"].as_str().map(crate::manual::render_chat);
-                serde_json::json!({"job": job["id"], "answer": v["answer"], "html": html})
+                serde_json::json!({"job": job["id"], "answer": v["answer"], "html": html, "coordinator":v["coordinator"], "fallback":v["fallback"]})
             })
     }
 }

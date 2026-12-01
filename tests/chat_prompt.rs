@@ -7,6 +7,8 @@ fn turn(role: &str, text: &str) -> Turn {
         role: role.into(),
         text: text.into(),
         at: None,
+        coordinator: None,
+        fallback: None,
     }
 }
 

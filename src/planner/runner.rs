@@ -8,7 +8,7 @@ pub async fn run(
     profile: &AgentProfile,
     args: Vec<String>,
     prompt: &str,
-    input_mode: crate::adapters::InputMode,
+    timeout: Duration,
     snapshot: (&crate::git::Repository, &str, &Path),
     log_dir: &Path,
     stop_file: &Path,
@@ -19,13 +19,13 @@ pub async fn run(
             executable: profile.executable.clone().into(),
             args,
             cwd: snapshot.2.to_path_buf(),
-            input: if input_mode == crate::adapters::InputMode::Stdin {
+            input: if profile.input_mode == crate::adapters::InputMode::Stdin {
                 prompt.as_bytes().to_vec()
             } else {
                 vec![]
             },
             log_dir: log_dir.to_path_buf(),
-            timeout: Duration::from_secs(1800),
+            timeout,
             signal_grace: Duration::from_secs(5),
             environment: profile.environment.clone(),
         },
@@ -35,11 +35,73 @@ pub async fn run(
     let removed = std::fs::remove_dir_all(snapshot.2);
     let process = process?;
     removed.map_err(|e| format!("planning snapshot cleanup failed: {e}"))?;
-    if process.exit_code != Some(0) || process.timed_out || process.stopped {
-        return Err(crate::coordinator::failure(
-            "planning coordinator",
-            &process,
-        ));
-    }
     Ok(process)
+}
+
+pub struct PlanningRun<'a> {
+    pub git: &'a crate::git::Repository,
+    pub base: &'a str,
+    pub dir: &'a Path,
+    pub contract: &'a serde_json::Value,
+}
+
+impl PlanningRun<'_> {
+    pub async fn call(
+        &self,
+        chain: &mut crate::coordinator::fallback::Chain,
+        prompt: &str,
+        log_name: &str,
+    ) -> Result<(crate::coordinator::fallback::Selection, ProcessResult), String> {
+        let task_file = self.dir.join("prompt.txt");
+        let schema = self.dir.join("output-schema.json");
+        let snapshot = self.dir.join("snapshot");
+        let stop = self.dir.with_extension("stop.request");
+        let started = std::time::Instant::now();
+        let mut attempt = 0;
+        loop {
+            let selected = chain.select()?;
+            let profile = &selected.profile;
+            let mut args = crate::coordinator::planning_args(profile, "{task_file}")?;
+            super::schema::bind(profile.parser, &mut args, self.contract, &schema)?;
+            for arg in &mut args {
+                *arg = arg.replace(
+                    "{task_file}",
+                    task_file.to_str().ok_or("non-UTF8 task path")?,
+                );
+            }
+            let args = crate::adapters::direct_folder_args(profile.parser, args)?;
+            let logs = self.dir.join(if attempt == 0 {
+                log_name.into()
+            } else {
+                format!("{log_name}-fallback-{attempt}")
+            });
+            let result = run(
+                profile,
+                args,
+                prompt,
+                Duration::from_secs(1800)
+                    .checked_sub(started.elapsed())
+                    .ok_or("planning coordinator timed out")?,
+                (self.git, self.base, &snapshot),
+                &logs,
+                &stop,
+            )
+            .await?;
+            if let Some(restriction) =
+                crate::coordinator::fallback::process_restriction(profile, &result, chain.now())
+            {
+                let error = crate::coordinator::failure("planning coordinator", &result);
+                chain.observe(profile, restriction)?;
+                if chain.select().is_err() || stop.exists() {
+                    return Err(error);
+                }
+                attempt += 1;
+                continue;
+            }
+            if result.exit_code != Some(0) || result.timed_out || result.stopped {
+                return Err(crate::coordinator::failure("planning coordinator", &result));
+            }
+            return Ok((selected, result));
+        }
+    }
 }

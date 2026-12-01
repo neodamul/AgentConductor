@@ -68,13 +68,13 @@ impl Room {
             None => {
                 let lease =
                     crate::leases::Lease::acquire(&root.join("ui-window.lock")).map_err(|e| {
-                        if e.starts_with("lease is held:") {
+                        if e.is_held() {
                             crate::ui::messages::text(
                                 "native.that_workspace_is_already_open_in_another_window",
                             )
                             .into()
                         } else {
-                            e
+                            e.to_string()
                         }
                     })?;
                 let next = setup::Startup::open(&root, current.executable())?;

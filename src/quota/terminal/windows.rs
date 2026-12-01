@@ -297,6 +297,7 @@ fn collect(
         coordinator_pid: std::process::id(),
         pid: Some(s.pid),
         process_group: Some(s.pid as i32),
+        process_created_at: crate::process::windows_job::creation_time(s.process.as_raw_handle()),
         phase: "running".into(),
         exit_code: None,
         termination_signal: None,

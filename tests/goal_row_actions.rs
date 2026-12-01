@@ -248,3 +248,32 @@ fn planning_goal_deletion_requests_cancellation_and_keeps_the_folder() {
     assert!(plan.with_extension("stop.request").exists());
     assert!(f.folder().exists());
 }
+
+#[cfg(windows)]
+#[test]
+fn goal_deletion_ignores_reused_pids_in_retained_failed_job_records() {
+    let mut f = Fixture::new();
+    let run = f.report("failed");
+    f.edit_saved(|saved| saved["last_run"] = json!(run));
+    let pid = std::process::id();
+    let owner = json!({
+        "coordinator_pid": pid, "pid": pid, "process_group": pid,
+        "phase": "terminal", "exit_code": 1, "stopped": false, "timed_out": false,
+    });
+    for process_dir in [
+        run.join("task-old/process"),
+        f.root.join("workspace/coordinator-ui-old/process"),
+    ] {
+        fs::create_dir_all(&process_dir).unwrap();
+        let path = process_dir.join("owner.json");
+        fs::write(&path, serde_json::to_vec(&owner).unwrap()).unwrap();
+        fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1))
+            .unwrap();
+    }
+    assert_eq!(f.mutate(f.delete()).unwrap()["deleted"], true);
+    assert!(!f.folder().exists());
+}

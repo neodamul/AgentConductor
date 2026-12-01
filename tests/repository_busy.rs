@@ -139,10 +139,7 @@ fn a_brief_lock_holder_does_not_fail_acquire_but_a_lasting_one_does() {
     let owner = Lease::acquire(&path).expect("a probe-length holder is waited out");
     release.join().unwrap();
     assert!(Lease::held(&path).unwrap());
-    assert_eq!(
-        Lease::acquire(&path).err().as_deref(),
-        Some(agentconductor::leases::CONTENTION)
-    );
+    assert!(Lease::acquire(&path).err().is_some_and(|e| e.is_held()));
     drop(owner);
     assert!(!Lease::held(&path).unwrap());
     let _ = std::fs::remove_file(path);

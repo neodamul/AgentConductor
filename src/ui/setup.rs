@@ -235,15 +235,7 @@ impl Startup {
             }
             let path = entry.path().join("process/owner.json");
             let owner: crate::process::Ownership = read(&path)?;
-            // Successful startup commands have reaped their workers; old PIDs can be reused.
-            if owner.phase == "terminal"
-                && owner.exit_code == Some(0)
-                && owner.pid.is_some_and(|id| id > 0 && id <= i32::MAX as u32)
-                && owner.process_group == owner.pid.map(|id| id as i32)
-            {
-                continue;
-            }
-            owner.ensure_quiescent().map_err(|e| {
+            owner.ensure_startup_quiescent_at(&path).map_err(|e| {
                 messages::render(
                     "native.retained_startup_job_is_live_or_unknown",
                     &[("e", &e.to_string())],

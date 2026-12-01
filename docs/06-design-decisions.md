@@ -484,9 +484,11 @@ Trace: R-32 -> BG-13 -> SF-27 -> UC-24 -> QAS-25. Polling never assigns to a foc
 
 Trace: R-23 -> BG-10 -> SF-20 -> UC-17 -> NFR-03/NFR-11 -> QAS-18 -> DDR-03/DDR-08. Replace Unix `flock` with the standard library's exclusive file lock (`File::try_lock`, released by the kernel on process exit on both platforms). The private lease directory is the per-user temporary directory; on Unix it must also be mode 0700 and owned by the effective user, on Windows the per-user `%TEMP%` profile ACL provides the equivalent boundary. Lock files stay in place after release.
 
+#1141: Distinguish the kernel’s WouldBlock result from lock I/O errors using a typed lease error. Keep String-based surfaces on the same exact classification. Explicit workflow waits share one 120-second monotonic deadline, including queued review and its handoff to the review attempt. Leave ordinary lock probes short so the UI can return promptly.
+
 ### DD-36 Windows process-tree containment
 
-Trace: R-23/R-24 -> BG-10 -> SF-20 -> UC-17 -> NFR-03/NFR-11 -> QAS-04/QAS-18 -> DDR-03/DDR-08. Workers start suspended (`CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP`), are assigned to a Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, and only then resumed, so no descendant can escape before containment. Stop and timeout close stdin, wait the grace period, then terminate the job; a crashed coordinator's job handle closes and the kernel kills the tree. Ownership records the root PID; quiescence is proven when that PID cannot be opened or has exited. There are no POSIX signals on Windows, so `termination_signal` stays empty and exit codes are reported.
+Trace: R-23/R-24 -> BG-10 -> SF-20 -> UC-17 -> NFR-03/NFR-11 -> QAS-04/QAS-18 -> DDR-03/DDR-08. Workers start suspended (`CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP`), are assigned to a Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, and only then resumed, so no descendant can escape before containment. Stop and timeout close stdin, wait the grace period, then terminate the job; a crashed coordinator's job handle closes and the kernel kills the tree. Ownership records the root PID and the creation time captured from its original process handle. A Windows quiescence check recognizes an absent or exited process, or a live process with a different creation time. For a legacy terminal owner with a numeric exit, a live process created strictly after the ownership file was last written also proves PID reuse. Access denial, unreadable evidence and ambiguous ownership retain the action guard. There are no POSIX signals on Windows, so `termination_signal` stays empty and exit codes are reported.
 
 ### DD-37 Windows file identity and randomness
 
@@ -1285,6 +1287,7 @@ Trace: R-126 -> BG-81 -> SF-113 -> UC-116 -> FR-111 -> QAS-122 -> DD-135. Source
 
 ### DD-136 Durable run-bound watcher and immediate reviewed fallback
 Persist account availability deadlines and coordinator instructions in the run store. Parse an explicit Claude reset timezone, reflect the local resume time and countdown, and resume due work once under run ownership. For usage restrictions, an available reviewed fallback is eligible immediately, even with a short or unknown reset (#925). Manual reservations and transient-capacity retries retain their own deadlines. Reassignment removes the task reservation; Stop cancels automatic continuation; completed work never restarts. App exit does not own the watcher; reopening restores a missing watcher with an exclusive lease. Unknown zones, incomplete reset windows and profile/model changes never invent a deadline.
+Coordinator invocations load recorded quota and use the existing fallback chain with purpose-specific CLI arguments. A provider restriction is retained separately from quota snapshots, and a retry starts a fresh invocation after the previous owned process has stopped. Review evidence and approval bindings remain in force. Trace also to DD-60, DD-132 and DD-171. (GitHub #1137)
 Trace: R-127 → BG-82 → SF-114 → UC-117 → FR-112 → QAS-123 → DD-136. Source: user, 2026-10-14.
 
 ## DD-137 Semantic color tokens with light and dark sets
@@ -1833,3 +1836,5 @@ DD amendment (#957): Step 6 reuses the result dialog's `.file-diff-toggle`/`.fil
 ## #1102 Reference-aware Goal history
 
 Extend DD-61, DD-92, DD-159 and DD-222: append a reference suffix to new Goal slugs and preserve it during English-name adoption and collision handling. Cap new folder names at 96 ASCII characters. For longer reference sets, keep complete IDs that fit plus a stable fingerprint, and retain the full reference set in Goal history. Keep existing folders as-is and derive reference metadata from saved Goal text. Filter and sort the local snapshot in the shared Goal list, ten rows per page.
+
+DD-222 / #1135: on Room exit, use the refreshed active Goal progress to select Workspace when all Phases have completed. The final Room result uses the same exit path before opening the Goal list. Intermediate results continue to the next Phase's plan. Trace: R-210 / SF-198 / UC-202 / QAS-209.

@@ -1,6 +1,9 @@
 use std::{ffi::c_void, ptr::null};
 use windows_sys::Win32::{
-    Foundation::{CloseHandle, ERROR_INVALID_PARAMETER, GetLastError, HANDLE, WAIT_OBJECT_0},
+    Foundation::{
+        CloseHandle, ERROR_INVALID_PARAMETER, FILETIME, GetLastError, HANDLE, WAIT_OBJECT_0,
+        WAIT_TIMEOUT,
+    },
     System::{
         Console::{CTRL_BREAK_EVENT, GenerateConsoleCtrlEvent},
         JobObjects::{
@@ -9,8 +12,9 @@ use windows_sys::Win32::{
             SetInformationJobObject, TerminateJobObject,
         },
         Threading::{
-            CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW, CREATE_SUSPENDED, OpenProcess,
-            PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE, WaitForSingleObject,
+            CREATE_NEW_PROCESS_GROUP, CREATE_NO_WINDOW, CREATE_SUSPENDED, GetProcessTimes,
+            OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_SYNCHRONIZE,
+            WaitForSingleObject,
         },
     },
 };
@@ -103,8 +107,21 @@ pub fn ctrl_break(pid: u32) {
     unsafe { GenerateConsoleCtrlEvent(CTRL_BREAK_EVENT, pid) };
 }
 
-/// True when `pid` no longer names a running process.
-pub fn process_absent(pid: u32) -> Result<bool, String> {
+pub(crate) enum Identity {
+    CreatedAt(u64),
+    ExitedBy(u64),
+    Unknown,
+}
+
+pub(crate) fn creation_time(handle: HANDLE) -> Option<u64> {
+    let [mut created, mut exited, mut kernel, mut user] = [FILETIME::default(); 4];
+    // SAFETY: callers pass an open process handle and the four outputs are writable.
+    let ok = unsafe { GetProcessTimes(handle, &mut created, &mut exited, &mut kernel, &mut user) };
+    (ok != 0).then(|| (u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime))
+}
+
+/// Checks whether the original process has exited or the PID now names another process.
+pub(crate) fn process_absent(pid: u32, identity: Identity) -> Result<bool, String> {
     // SAFETY: takes only constant access flags and a pid; a null result is handled below.
     let handle = unsafe {
         OpenProcess(
@@ -123,7 +140,18 @@ pub fn process_absent(pid: u32) -> Result<bool, String> {
     }
     // SAFETY: `handle` is the non-null process handle opened above; a zero timeout only polls.
     let state = unsafe { WaitForSingleObject(handle, 0) };
+    let absent = match (state, identity) {
+        (WAIT_OBJECT_0, _) => Ok(true),
+        (WAIT_TIMEOUT, Identity::CreatedAt(expected)) => {
+            Ok(creation_time(handle).is_some_and(|created| created != expected))
+        }
+        (WAIT_TIMEOUT, Identity::ExitedBy(recorded)) => {
+            Ok(creation_time(handle).is_some_and(|created| recorded != 0 && created > recorded))
+        }
+        (WAIT_TIMEOUT, Identity::Unknown) => Ok(false),
+        _ => Err("cannot prove owned process absence; recovery refused".into()),
+    };
     // SAFETY: `handle` was opened above and is closed exactly once.
     unsafe { CloseHandle(handle) };
-    Ok(state == WAIT_OBJECT_0)
+    absent
 }

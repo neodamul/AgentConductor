@@ -19,6 +19,10 @@ pub struct Turn {
     /// GitHub #1020: when the turn was said (Unix ms), shown beside the speaker; absent on older turns.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub at: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub coordinator: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fallback: Option<coordinator::fallback::Switch>,
 }
 
 fn now_ms() -> u64 {
@@ -37,6 +41,8 @@ pub fn next_turns(mut history: Vec<Turn>, text: &str) -> Result<Vec<Turn>, Strin
         role: "operator".into(),
         text: text.into(),
         at: Some(now_ms()),
+        coordinator: None,
+        fallback: None,
     });
     let skip = history.len().saturating_sub(MAX_STORED_TURNS);
     Ok(history.split_off(skip))
@@ -61,7 +67,9 @@ pub fn history(root: &Path, result: &str) -> Vec<Turn> {
         return Vec::new();
     };
     let mut turns: Vec<Turn> = serde_json::from_value(input["turns"].clone()).unwrap_or_default();
-    if let Some(answer) = read(result).and_then(|v| v["answer"].as_str().map(str::to_owned)) {
+    if let Some(value) = read(result)
+        && let Some(answer) = value["answer"].as_str()
+    {
         // The answer artifact is written once, when the answer arrives.
         let at = std::fs::metadata(root.join("mcp").join(result))
             .and_then(|m| m.modified())
@@ -70,8 +78,10 @@ pub fn history(root: &Path, result: &str) -> Vec<Turn> {
             .map(|d| d.as_millis() as u64);
         turns.push(Turn {
             role: "assistant".into(),
-            text: answer,
+            text: answer.to_owned(),
             at,
+            coordinator: value["coordinator"].as_str().map(str::to_owned),
+            fallback: serde_json::from_value(value["fallback"].clone()).ok(),
         });
     }
     turns
@@ -187,4 +197,35 @@ pub async fn ask_in(
     )
     .await?;
     answer_from(&reply)
+}
+
+/// Ask through the saved coordinator roster while keeping the history format unchanged.
+pub async fn ask_with_fallback(
+    chain: &mut coordinator::fallback::Chain,
+    project: &Path,
+    dir: &Path,
+    turns: &[Turn],
+    language: &str,
+    workspace: &str,
+) -> Result<Value, String> {
+    let prompt = build_prompt_in(turns, language, workspace)?;
+    let (selected, reply) = coordinator::fallback::run_read_only(
+        chain,
+        coordinator::JsonRun {
+            cwd: project,
+            dir,
+            prompt: &prompt,
+            field: "answer",
+            stop_file: None,
+            timeout: Duration::from_secs(300),
+        },
+        |_| Ok(()),
+        |_| Ok(()),
+    )
+    .await?;
+    Ok(serde_json::json!({
+        "answer": answer_from(&reply)?,
+        "coordinator": selected.profile.id,
+        "fallback": selected.switch,
+    }))
 }

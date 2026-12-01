@@ -29,7 +29,8 @@ fn progress(report: &Report) -> (usize, u128) {
 pub fn automatic_recover(dir: &Path, enabled: bool) -> Result<AutomaticRecovery, String> {
     let _lease = match crate::leases::Lease::acquire(&dir.join("auto-recovery.lock")) {
         Ok(lease) => lease,
-        Err(_) => return Ok(AutomaticRecovery::default()),
+        Err(e) if e.is_held() => return Ok(AutomaticRecovery::default()),
+        Err(e) => return Err(e.into()),
     };
     let mut report = load(dir)?;
     let mut store = Store::open(dir.join("state.sqlite"))?;

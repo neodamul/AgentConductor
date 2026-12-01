@@ -228,6 +228,13 @@ The Windows CI result above supersedes the older Windows build-failure observati
 - [x] Verify: Windows per-user install-path discovery, Win32 icon extraction and PNG encoding (`tests/windows_icons.rs`, CI 38056051105).
 - [x] Task / Red/Green (Windows CI 38056911056): Start Menu shortcut discovery through `SHGetFileInfoW` for installers that do not use the fixed per-user paths; Store packages fall back to letters.
 
+### Windows PID reuse in retained ownership records (#1143)
+
+- [x] Plan: DD-36 and QAS-18 cover update and Goal deletion when a Windows PID is reused.
+- [x] Task: Preserve legacy ownership compatibility and capture the Windows process creation time from the original handle.
+- [x] Verify: Pass the local ownership regressions and add Windows fixtures for matching identity, a reused PID, and deletion with retained failed records.
+- [ ] Complete: Validate the Windows fixtures in the grouped 0.2.26 release checks before closing the issue.
+
 ### Windows native port (DD-35 … DD-38)
 
 - [x] Plan: R-23/R-24 → BG-10 → SF-20 → UC-17 → NFR-03/NFR-11 → QAS-18 → DDR-03/DDR-08 → DD-35–DD-38.
@@ -2204,6 +2211,13 @@ Trace: amends R-159 (see docs/README.md, requirement areas).
 
 - [x] Red-first tests, green fix, verify (suite, fmt, clippy).
 
+### Typed lease contention — GitHub #1141
+
+- [x] Plan: trace R-23 / SF-20 / UC-17 / QAS-18 / DD-35 across kernel acquisition, native UI error mapping and workflow waits.
+- [x] Task: introduce a typed lease error and reuse one monotonic wait budget for synchronous and asynchronous workflow operations.
+- [x] Verify: exercise a genuine hold, a non-contention I/O failure, a three-second lock holder, and async scheduler responsiveness.
+- [x] Complete: prepare the verified review branch for the 0.2.26 release batch.
+
 ### Downward update arrow — GitHub #127
 Trace: amends R-126 (see docs/README.md, requirement areas).
 
@@ -2218,6 +2232,13 @@ Trace: amends R-126 (see docs/README.md, requirement areas).
 
 - [x] Requirement chain R-163 to DD-173, red tests, widened repairable, verify.
 - [ ] Follow-up: coordinator decisions while an account is out of quota.
+
+## #1137 Fall back when the coordinator account is restricted
+
+- [x] Plan: extend the existing coordinator invocation and quota decision paths (DD-60, DD-132, DD-171, DD-173). Keep the configured profile, execution plan, and approval authority unchanged.
+- [x] Task: reuse profile fallback policies for planning, chat, review, and verification judgments; report the acting agent and restriction reason.
+- [x] Verify: reproduce the missing planning fallback, then exercise cached and live account restrictions, safe chat arguments, review approval, chain exhaustion, and primary recovery. Check English and Korean receipts in the desktop UI simulator.
+- [x] Complete: prepare the issue-linked change for the locally verified 0.2.26 review batch.
 
 ### Step lessons — GitHub #138
 
@@ -4527,3 +4548,17 @@ Hotfix 0.2.24.1 ships #1108 (see CHANGELOG). Cargo.toml stays at 0.2.24 and `upd
 ## 0.2.25 release preparation
 
 Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #1124, #1125, #1126, #1127, #1130 and #1131 (see CHANGELOG). The hotfix suffix is reset (`update::HOTFIX` is empty). The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals carry the 0.2.25 version.
+
+## #1135 Return to Workspace after the last Phase
+
+- [x] Plan: trace R-210 / SF-198 / UC-202 / QAS-209 / DD-222 from Room completion to the saved Goal progress and Workspace stepper.
+- [x] Task: route a completed phased Goal to Workspace on Room exit and preserve Goal list access from the final result.
+- [x] Verify: reproduce the stale Plan, then pass direct Room exit, final result confirmation, and an unfinished Phase in the browser.
+- [x] Complete: prepare the locally verified issue branch for the 0.2.26 release batch.
+
+## 0.2.26 release preparation
+
+- [x] Plan: group #1135, #1136, #1137, #1141 and #1143 (review PRs #1138, #1139, #1140, #1142, #1144) into one release batch.
+- [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
+- [x] Verify: run the full local suite, then the single release PR CI.
+- [x] Complete: merge, tag v0.2.26 and publish.

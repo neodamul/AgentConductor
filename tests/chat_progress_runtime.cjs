@@ -5,7 +5,7 @@ const source = fs.readFileSync('src/ui/chat.js', 'utf8');
 const node = () => ({ children: [], hidden: false, disabled: false, value: '', textContent: '', className: '', scrollTop: 0, scrollHeight: 1000, clientHeight: 200, attrs: {}, handlers: {},
   append(...n) { this.children.push(...n); }, replaceChildren(...n) { this.children = n; }, setAttribute(k, v) { this.attrs[k] = v; },
   addEventListener(k, f) { this.handlers[k] = f; }, focus() {} });
-const els = {}; for (const id of ['chat', 'chat-button', 'chat-close', 'chat-close-bottom', 'chat-new', 'chat-form', 'chat-input', 'chat-send', 'chat-log', 'chat-context', 'workspace-name']) els['start-' + id] = node();
+const els = {}; for (const id of ['chat', 'chat-button', 'chat-close', 'chat-close-bottom', 'chat-new', 'chat-form', 'chat-input', 'chat-send', 'chat-log', 'chat-thread', 'chat-context', 'workspace-name']) els['start-' + id] = node();
 const q = id => els['start-' + id];
 const messages = { 'startup.chat_working': 'working', 'startup.chat_last_output': 'last output {value1} ago', 'startup.chat_no_output': 'no output yet' };
 const acMessage = (id, v = {}) => (messages[id] || id).replace('{value1}', v.value1);
@@ -32,8 +32,8 @@ const now = Date.now();
   const lines = bubble().children.slice(1); ui.tick();
   assert.deepEqual(bubble().children.slice(1), lines, 'the timer keeps the progress nodes');
   // A reader who scrolled up stays where they are; one at the bottom follows.
-  // GitHub #998: the whole slide-over scrolls, as in the approved design.
-  const pane = q('chat');
+  // GitHub #1136: only the conversation scrolls; the header and input form stay put.
+  const pane = q('chat-thread');
   pane.scrollTop = 100; ui.update(); await tick();
   assert.equal(pane.scrollTop, 100, 'scrolled-up position is kept');
   pane.scrollTop = 790; ui.update(); await tick();

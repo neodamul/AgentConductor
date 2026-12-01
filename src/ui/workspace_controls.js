@@ -30,3 +30,32 @@ function workspaceUi({q,state,draft,sources,save,notice,showStep,busy}) {
  q('repository').addEventListener('input',()=>{badRepository=null;});
  return {render,failed};
 }
+
+// Keep the shared Room-to-Workspace and Goal-list routing together.
+function workspaceRoomNavigation({q,request,poll,notice,showStep,state,lastStep,isHome,setHome}) {
+  // GitHub #396: one Goal list button; the Room shows it in its goal bar, the Workspace screen in its heading.
+  let briefingHome;
+  function placeGoalList(onRun){
+   const button=q('goal-list-open'),brief=document.getElementById('brief-team');
+   if(!briefingHome){briefingHome=document.createComment('team-briefing');brief.before(briefingHome);}
+   if(onRun){briefingHome.after(brief);document.querySelector('#run-screen .goal-bar').insertBefore(button,brief);brief.disabled=false;brief.onclick=()=>window.acBriefing.open({request:p=>request({...p,room:true}),notice});}
+   else{/* GitHub #824: the Goal list and team briefing sit in the heading on every step, the Workspace step included. */document.querySelector('.startup-heading').append(button);button.after(brief);brief.disabled=!state()?.run_available;brief.onclick=()=>window.acBriefing.open({request:()=>request({kind:'workspace_briefing'}),notice});}
+  }
+ async function goHome(){
+  try{
+    await request({kind:'home'});setHome();document.body.classList.remove('on-run');window.acInspector?.paint?.();
+    document.getElementById('run-screen').hidden=true;document.getElementById('startup-screen').hidden=false;
+    window.acStepper?.paint(null);window.acStepper?.restore();window.acRail?.move(null);placeGoalList(false);
+    showStep(lastStep());
+    await poll();
+    const progress=state()?.slugs?.find(goal=>goal.active)?.progress;
+    if(progress?.stage==='completed'&&progress.phases?.length&&!progress.current_phase)showStep('workspace');
+    return true;
+  }catch(e){notice(e.message,true);return false;}
+ }
+ async function finishPhasedResult(){
+  if(!isHome()&&!await goHome())return;
+  if(!q('goals').open)q('goal-list-open').click();
+ }
+ return {placeGoalList,goHome,finishPhasedResult};
+}

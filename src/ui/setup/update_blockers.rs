@@ -69,23 +69,15 @@ impl Startup {
             if !name.starts_with("coordinator-ui-") {
                 continue;
             }
-            let owner: crate::process::Ownership =
-                match read(&entry.path().join("process/owner.json")) {
-                    Ok(owner) => owner,
-                    Err(error) => {
-                        out.push(Blocker::Unknown { what: name, error });
-                        continue;
-                    }
-                };
-            // Successful startup commands have reaped their workers; old PIDs can be reused.
-            if owner.phase == "terminal"
-                && owner.exit_code == Some(0)
-                && owner.pid.is_some_and(|id| id > 0 && id <= i32::MAX as u32)
-                && owner.process_group == owner.pid.map(|id| id as i32)
-            {
-                continue;
-            }
-            if let Err(error) = owner.ensure_quiescent() {
+            let path = entry.path().join("process/owner.json");
+            let owner: crate::process::Ownership = match read(&path) {
+                Ok(owner) => owner,
+                Err(error) => {
+                    out.push(Blocker::Unknown { what: name, error });
+                    continue;
+                }
+            };
+            if let Err(error) = owner.ensure_startup_quiescent_at(&path) {
                 out.push(if error.contains("still present") {
                     Blocker::Active {
                         workspace: workspace.into(),

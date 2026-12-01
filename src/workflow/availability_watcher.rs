@@ -11,10 +11,18 @@ fn logs(dir: &Path) -> PathBuf {
     dir.join("availability-coordinator/process")
 }
 fn owner() -> process::Ownership {
+    #[cfg(windows)]
+    // SAFETY: GetCurrentProcess returns a valid pseudo-handle that does not need to be closed.
+    let process_created_at = process::windows_job::creation_time(unsafe {
+        windows_sys::Win32::System::Threading::GetCurrentProcess()
+    });
+    #[cfg(unix)]
+    let process_created_at = None;
     process::Ownership {
         coordinator_pid: std::process::id(),
         pid: Some(std::process::id()),
         process_group: Some(std::process::id() as i32),
+        process_created_at,
         phase: "running".into(),
         exit_code: None,
         termination_signal: None,
@@ -36,7 +44,8 @@ pub fn ensure_availability_watcher(dir: &Path, exe: &Path) -> Result<bool, Strin
     }
     let _spawn = match crate::leases::Lease::acquire(&dir.join("availability-spawn.lock")) {
         Ok(lease) => lease,
-        Err(_) => return Ok(true),
+        Err(e) if e.is_held() => return Ok(true),
+        Err(e) => return Err(e.into()),
     };
     let log = logs(dir);
     let prior = log.join("owner.json");
@@ -51,7 +60,8 @@ pub fn ensure_availability_watcher(dir: &Path, exe: &Path) -> Result<bool, Strin
     // A child may hold the lease before publishing its ownership record.
     match crate::leases::Lease::acquire(&dir.join("availability-watch.lock")) {
         Ok(lease) => drop(lease),
-        Err(_) => return Ok(true),
+        Err(e) if e.is_held() => return Ok(true),
+        Err(e) => return Err(e.into()),
     }
     fs::create_dir_all(&log).map_err(|e| e.to_string())?;
     let mut command = crate::subprocess::command(exe);
@@ -109,14 +119,12 @@ pub fn ensure_availability_watcher(dir: &Path, exe: &Path) -> Result<bool, Strin
 pub fn watch_availability(dir: &Path) -> Result<(), String> {
     let _lease = match crate::leases::Lease::acquire(&dir.join("availability-watch.lock")) {
         Ok(lease) => lease,
-        Err(_) => return Ok(()),
+        Err(e) if e.is_held() => return Ok(()),
+        Err(e) => return Err(e.into()),
     };
-    let claim = loop {
-        match crate::leases::Lease::acquire(&dir.join("availability-spawn.lock")) {
-            Ok(lease) => break lease,
-            Err(_) => std::thread::sleep(std::time::Duration::from_millis(10)),
-        }
-    };
+    let claim = crate::leases::LeaseWait::new().sync(|| {
+        crate::leases::Lease::acquire(&dir.join("availability-spawn.lock")).map_err(String::from)
+    })?;
     let log = logs(dir);
     fs::create_dir_all(&log).map_err(|e| e.to_string())?;
     let mut owned = owner();
