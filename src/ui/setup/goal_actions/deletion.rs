@@ -73,10 +73,11 @@ impl Startup {
             }
             match crate::leases::Lease::acquire(&run.join("coordinator.lock")) {
                 Ok(lock) => locks.push(lock),
-                Err(_) => {
+                Err(e) if e.is_held() => {
                     stopping = true;
                     continue;
                 }
+                Err(e) => return Err(e.into()),
             }
             verify_processes(run, &mut 20_000)?;
         }

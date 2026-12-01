@@ -2204,6 +2204,13 @@ Trace: amends R-159 (see docs/README.md, requirement areas).
 
 - [x] Red-first tests, green fix, verify (suite, fmt, clippy).
 
+### Typed lease contention — GitHub #1141
+
+- [x] Plan: trace R-23 / SF-20 / UC-17 / QAS-18 / DD-35 across kernel acquisition, native UI error mapping and workflow waits.
+- [x] Task: introduce a typed lease error and reuse one monotonic wait budget for synchronous and asynchronous workflow operations.
+- [x] Verify: exercise a genuine hold, a non-contention I/O failure, a three-second lock holder, and async scheduler responsiveness.
+- [x] Complete: prepare the verified review branch for the 0.2.26 release batch.
+
 ### Downward update arrow — GitHub #127
 Trace: amends R-126 (see docs/README.md, requirement areas).
 

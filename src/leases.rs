@@ -4,9 +4,54 @@ use std::{
 };
 
 mod file;
+mod wait;
+pub use wait::LeaseWait;
 
 /// Only an actual lock conflict is eligible for the operator's retry prompt.
 pub const CONTENTION: &str = "lease is held: another owner holds the lock";
+/// Classify the exact serialized contention error at existing String boundaries.
+pub fn is_contention(error: &str) -> bool {
+    error == CONTENTION
+}
+
+#[derive(Debug)]
+pub enum LeaseError {
+    Held,
+    Io(String),
+}
+
+impl LeaseError {
+    pub fn is_held(&self) -> bool {
+        matches!(self, Self::Held)
+    }
+}
+
+impl std::fmt::Display for LeaseError {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Held => out.write_str(CONTENTION),
+            Self::Io(error) => write!(out, "coordinator lease I/O: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for LeaseError {}
+
+impl From<LeaseError> for String {
+    fn from(error: LeaseError) -> Self {
+        error.to_string()
+    }
+}
+
+impl From<std::fs::TryLockError> for LeaseError {
+    fn from(error: std::fs::TryLockError) -> Self {
+        match error {
+            std::fs::TryLockError::WouldBlock => Self::Held,
+            std::fs::TryLockError::Error(error) => Self::Io(error.to_string()),
+        }
+    }
+}
+
 /// Lock conflicts retried 20 ms apart before contention is reported (about 100 ms in all).
 const PROBE_RETRIES: u32 = 5;
 
@@ -25,7 +70,7 @@ impl Lease {
     }
 
     pub fn repository(repo: &Path) -> Result<Self, String> {
-        Self::acquire(&file::repository_path(repo, true)?)
+        Ok(Self::acquire(&file::repository_path(repo, true)?)?)
     }
 
     /// Reports a conflicting kernel lock without writing owner metadata or creating a lock file.
@@ -47,7 +92,7 @@ impl Lease {
     }
 
     fn scoped(namespace: &str, value: &[u8]) -> Result<Self, String> {
-        Self::acquire(&file::scoped_path(namespace, value, true)?)
+        Ok(Self::acquire(&file::scoped_path(namespace, value, true)?)?)
     }
 
     /// A stable lock outside a workspace serializes opening against archived deletion.
@@ -59,10 +104,9 @@ impl Lease {
         )
     }
 
-    pub fn acquire(path: &Path) -> Result<Self, String> {
+    pub fn acquire(path: &Path) -> Result<Self, LeaseError> {
         use std::io::Write;
-        let mut file =
-            file::open(path, true).map_err(|e| format!("open coordinator lease: {e}"))?;
+        let mut file = file::open(path, true).map_err(|e| LeaseError::Io(format!("open: {e}")))?;
         // The kernel releases this lock when the handle closes, including after a kill.
         // GitHub #1108: `held` probes take the lock for microseconds, so a conflict is retried
         // briefly; only an owner that keeps the lock past the window is reported as contention.
@@ -74,13 +118,12 @@ impl Lease {
                     attempts += 1;
                     std::thread::sleep(std::time::Duration::from_millis(20));
                 }
-                Err(std::fs::TryLockError::WouldBlock) => return Err(CONTENTION.into()),
-                Err(std::fs::TryLockError::Error(e)) => return Err(format!("lease is held: {e}")),
+                Err(error) => return Err(error.into()),
             }
         }
-        file.set_len(0).map_err(|e| e.to_string())?;
-        writeln!(file, "{}", std::process::id()).map_err(|e| e.to_string())?;
-        file.sync_all().map_err(|e| e.to_string())?;
+        file.set_len(0).map_err(|e| LeaseError::Io(e.to_string()))?;
+        writeln!(file, "{}", std::process::id()).map_err(|e| LeaseError::Io(e.to_string()))?;
+        file.sync_all().map_err(|e| LeaseError::Io(e.to_string()))?;
         Ok(Self {
             _file: file,
             path: path.to_path_buf(),
