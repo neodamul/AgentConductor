@@ -8,7 +8,7 @@ context.window.acGoalRows = {
   renderList(goals, row) { q('goal-list').children = goals.map(row); },
   decorate(item, goal, {actions}) { item.append(...actions); }
 };
-vm.createContext(context);vm.runInContext("let goalChanging=false,profileStamp='',workspaceEpoch=0,draft={},dirty=true,planDirty=true,planStamp='old',goalsStamp='',reviewedPlan={},polling=false;const quotaRefreshed=new Map([['claude',123]]);",context);
+vm.createContext(context);vm.runInContext("let goalChanging=false,profileStamp='',workspaceEpoch=0,draft={},dirty=true,planDirty=true,planStamp='old',goalsStamp='',reviewedPlan={},polling=false;const quotaRefreshed=new Map([['claude',123]]);const finishPhasedResult=async()=>{};",context);
 const start=source.indexOf('async function changeGoal('),end=source.indexOf('// DD-65:',start);assert(start>=0&&end>start);vm.runInContext(source.slice(start,end),context);
 (async()=>{
  await vm.runInContext('changeGoal(null)',context);assert.equal(calls[0].kind,'new_goal');assert.equal(context.window.__acRoomRun,null);assert(q('goal').focused);assert.equal(vm.runInContext('workspaceEpoch',context),1);assert.equal(vm.runInContext('quotaRefreshed.get("claude")',context),123,'goal changes must not reset account refresh cadence');assert.equal(vm.runInContext('reviewedPlan',context),null);
