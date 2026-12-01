@@ -150,8 +150,9 @@ fn verify_processes(root: &Path, remaining: &mut usize) -> Result<(), String> {
         if meta.is_dir() {
             verify_processes(&entry.path(), remaining)?;
         } else if entry.file_name() == "owner.json" {
-            let owner: crate::process::Ownership = read(&entry.path())?;
-            owner.ensure_quiescent()?;
+            let path = entry.path();
+            let owner: crate::process::Ownership = read(&path)?;
+            owner.ensure_quiescent_at(&path)?;
         }
     }
     Ok(())

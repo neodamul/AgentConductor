@@ -52,12 +52,19 @@ pub async fn query(
         coordinator_pid: std::process::id(),
         pid: Some(pid),
         process_group: Some(pid as i32),
+        process_created_at: None,
         phase: "running".into(),
         exit_code: None,
         termination_signal: None,
         stopped: false,
         timed_out: false,
     };
+    #[cfg(windows)]
+    {
+        owner.process_created_at = child
+            .raw_handle()
+            .and_then(crate::process::windows_job::creation_time);
+    }
     crate::process::record_owner(&dir, &owner)?;
     let mut input = child.stdin.take().ok_or("quota query stdin missing")?;
     let mut output = BufReader::new(child.stdout.take().ok_or("quota query stdout missing")?);

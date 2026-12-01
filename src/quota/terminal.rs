@@ -179,6 +179,7 @@ pub async fn query_claude_within(
         coordinator_pid: std::process::id(),
         pid: Some(pid),
         process_group: Some(pid as i32),
+        process_created_at: None,
         phase: "running".into(),
         exit_code: None,
         termination_signal: None,

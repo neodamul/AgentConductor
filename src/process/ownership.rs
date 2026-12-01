@@ -7,6 +7,9 @@ pub struct Ownership {
     pub coordinator_pid: u32,
     pub pid: Option<u32>,
     pub process_group: Option<i32>,
+    /// Windows FILETIME identity captured from the original process handle.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub process_created_at: Option<u64>,
     pub phase: String,
     pub exit_code: Option<i32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -45,6 +48,37 @@ impl Ownership {
 
     #[cfg(windows)]
     pub fn ensure_quiescent(&self) -> Result<(), String> {
+        self.ensure_windows_quiescent(None)
+    }
+
+    pub(crate) fn ensure_startup_quiescent_at(&self, path: &std::path::Path) -> Result<(), String> {
+        // Legacy successful startup commands have already reaped their workers.
+        if self.phase == "terminal"
+            && self.exit_code == Some(0)
+            && self.process_created_at.is_none()
+            && self.pid.is_some_and(|id| id > 0 && id <= i32::MAX as u32)
+            && self.process_group == self.pid.map(|id| id as i32)
+        {
+            return Ok(());
+        }
+        self.ensure_quiescent_at(path)
+    }
+
+    /// Checks a persisted owner, including terminal records written before identity was recorded.
+    pub fn ensure_quiescent_at(&self, path: &std::path::Path) -> Result<(), String> {
+        #[cfg(windows)]
+        return self.ensure_windows_quiescent(Some(path));
+        #[cfg(unix)]
+        {
+            let _ = path;
+            self.ensure_quiescent()
+        }
+    }
+
+    #[cfg(windows)]
+    fn ensure_windows_quiescent(&self, path: Option<&std::path::Path>) -> Result<(), String> {
+        use std::os::windows::fs::MetadataExt;
+
         if self.phase == "not_spawned" && self.pid.is_none() && self.process_group.is_none() {
             return Ok(());
         }
@@ -58,8 +92,17 @@ impl Ownership {
         if self.process_group != Some(pid as i32) {
             return Err("invalid or missing owned process group".into());
         }
+        let evidence = match self.process_created_at {
+            Some(created) => windows_job::Identity::CreatedAt(created),
+            None if self.phase == "terminal" && self.exit_code.is_some() => path
+                .and_then(|path| std::fs::symlink_metadata(path).ok())
+                .filter(|meta| meta.is_file() && crate::folder::ordinary(meta))
+                .map(|meta| windows_job::Identity::ExitedBy(meta.last_write_time()))
+                .unwrap_or(windows_job::Identity::Unknown),
+            None => windows_job::Identity::Unknown,
+        };
         // Job members die with the job handle, so the root's absence proves quiescence.
-        if !windows_job::process_absent(pid)? {
+        if !windows_job::process_absent(pid, evidence)? {
             return Err("owned process or group is still present; recovery refused".into());
         }
         Ok(())
