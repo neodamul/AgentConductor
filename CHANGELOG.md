@@ -4,6 +4,14 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.26
+
+- The coordinator falls back like a worker: when its account hits a usage or spend limit, planning, chat, review and verification move to the next available agent on its fallback chain, and Activity and chat name the acting coordinator and the reason (#1137).
+- The coordinator chat panel keeps its header and input form in place; only the conversation scrolls (#1136).
+- Leaving the Room after the last Phase completes returns to the Workspace instead of the stale Plan step, and confirming the final result opens the Goal list (#1135).
+- Windows: a process ID reused by another program no longer makes a finished job look alive, so app updates and Goal deletion are no longer refused (#1143).
+- A busy project is detected through a typed lock error rather than message text, real I/O errors are no longer reported as "another action is still finishing", and every lock wait shares one bounded limit (#1141).
+
 ## v0.2.25
 
 - Every slow press is answered: a bar runs along the bottom status bar while an operator request or job is open, a press inside a dialog marks the button that opened it, and agent card buttons no longer stay disabled after a slow action (#1112).

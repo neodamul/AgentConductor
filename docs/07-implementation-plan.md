@@ -4555,3 +4555,10 @@ Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #11
 - [x] Task: route a completed phased Goal to Workspace on Room exit and preserve Goal list access from the final result.
 - [x] Verify: reproduce the stale Plan, then pass direct Room exit, final result confirmation, and an unfinished Phase in the browser.
 - [x] Complete: prepare the locally verified issue branch for the 0.2.26 release batch.
+
+## 0.2.26 release preparation
+
+- [x] Plan: group #1135, #1136, #1137, #1141 and #1143 (review PRs #1138, #1139, #1140, #1142, #1144) into one release batch.
+- [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
+- [x] Verify: run the full local suite, then the single release PR CI.
+- [x] Complete: merge, tag v0.2.26 and publish.
