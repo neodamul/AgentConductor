@@ -1,5 +1,5 @@
 //! Goal rewriting with the bundled `prompt-optimizer` skill (GitHub #180, DD-188). The
-//! planning coordinator runs read-only in the project folder and returns a proposal; the
+//! planning coordinator rewrites supplied text and returns a proposal; the
 //! operator decides whether it replaces the goal. The skill text is vendored unmodified under
 //! `third_party/prompt-optimizer` (Apache-2.0, getsentry/skills).
 use crate::{coordinator, plan::AgentProfile};
@@ -7,15 +7,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::{path::Path, time::Duration};
 
-const SKILL: &str = include_str!("../third_party/prompt-optimizer/SKILL.md");
-const CORE_PATTERNS: &str =
-    include_str!("../third_party/prompt-optimizer/references/core-patterns.md");
-const META_LOOP: &str =
-    include_str!("../third_party/prompt-optimizer/references/meta-optimization-loop.md");
-const MODEL_NOTES: &str =
-    include_str!("../third_party/prompt-optimizer/references/model-family-notes.md");
-const EXAMPLES: &str =
-    include_str!("../third_party/prompt-optimizer/references/transformed-examples.md");
 pub const MAX_GOAL_BYTES: usize = 8 * 1024;
 const MAX_OPTIMIZED_BYTES: usize = 16 * 1024;
 const MAX_CHANGES: usize = 12;
@@ -59,26 +50,22 @@ pub fn build_prompt_with_answers(
     if goal.is_empty() || goal.len() > limit {
         return Err(format!("the goal needs 1..{limit} bytes of text"));
     }
-    // GitHub #211: Document (the skill, its references and the goal), Task (what to do), Format (the answer's shape).
+    // GitHub #211: Document (goal and answers), Task (rewrite guidance), Format (answer shape).
     Ok(format!(
-        "# Document\n\n## Skill: prompt-optimizer\n\n{SKILL}\n\n\
-## Reference: core-patterns\n\n{CORE_PATTERNS}\n\n\
-## Reference: meta-optimization-loop\n\n{META_LOOP}\n\n\
-## Reference: model-family-notes\n\n{MODEL_NOTES}\n\n\
-## Reference: transformed-examples\n\n{EXAMPLES}\n\n\
+        "# Document\n\n\
 ## Goal to rewrite\n\n{goal}\n\n\
 {clarification}# Task\n\nYou are the planning coordinator of AgentConductor. The operator wrote the goal above \
-for a team of coding agents. Rewrite it with the prompt-optimizer skill above.\n\
+for a team of coding agents. Rewrite it using the bundled prompt-optimizer guidance below.\n\n\
 Rules:\n\
-- You run read-only (Read, Grep, Glob only): you cannot change files or run commands. \
-Inspect the project folder only to inventory the files that govern the goal, such as \
-AGENTS.md or docs, and name them by repo-relative path.\n\
+- Do not use tools. Work only from the supplied goal and operator answers. Do not inspect \
+files, list the project, fetch references, or run commands.\n\
+- State the objective, scope, constraints, expected deliverables and checkable success criteria \
+when the supplied text supports them. Keep instructions short and avoid repeating requirements.\n\
 - Incorporate the operator clarification answers when present; ask only about unresolved ambiguity.\n\
 - Keep document references exactly as written, such as [Jira:KEY-123] and [Confluence:123456].\n\
 - Keep the operator's intent, scope and wording of names, commands and paths. Do not invent \
 requirements; when something is missing, ask in `questions` instead.\n\
-- Apply the skill once. No eval cases can be run here, so do not claim measured results; \
-state success criteria the operator can check.\n\n\
+- Do not claim measured results or run the skill's eval loop.\n\n\
 Rewrite this goal.\n\n\
 # Format\n\n\
 - The optimized goal stays in the language of the original goal. Reply in {language} for \
@@ -138,15 +125,8 @@ pub async fn optimize(
     answers: &str,
 ) -> Result<Proposal, String> {
     let prompt = build_prompt_with_answers(goal, language, answers)?;
-    let reply = coordinator::run_json_within(
-        profile,
-        project,
-        dir,
-        &prompt,
-        "optimized",
-        None,
-        Duration::from_secs(300),
-    )
-    .await?;
+    let reply =
+        coordinator::run_goal_rewrite(profile, project, dir, &prompt, Duration::from_secs(300))
+            .await?;
     proposal_from(&reply)
 }

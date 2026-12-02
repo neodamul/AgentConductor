@@ -57,6 +57,8 @@ fn private_answer_input_reaches_the_real_optimizer_worker_without_applying_a_goa
         assert_eq!(result["optimized"], expected);
         let seen = fs::read_to_string(root.join("seen.txt")).unwrap();
         assert!(seen.contains(goal));
+        assert!(seen.contains("Do not use tools"));
+        assert!(!seen.contains("Inventory External Context"));
         if !answers.is_empty() {
             assert!(seen.contains(answers));
             assert_eq!(result["questions"], json!([]));

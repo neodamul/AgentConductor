@@ -43,6 +43,6 @@ async fn the_coordinator_proposal_is_returned_and_the_skill_prompt_reaches_it() 
     assert_eq!(proposal.changes, ["added a success check"]);
     assert_eq!(proposal.questions, ["Which browser?"]);
     let seen = std::fs::read_to_string(root.join("prompt.seen")).unwrap();
-    assert!(seen.contains("make checkout faster") && seen.contains("Optimize prompts with evals."));
+    assert!(seen.contains("make checkout faster") && seen.contains("Do not use tools"));
     std::fs::remove_dir_all(root).unwrap();
 }
