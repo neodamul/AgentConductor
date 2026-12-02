@@ -4569,6 +4569,6 @@ Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / D
 
 - [x] Plan: trace the timeout to competing instructions for repository exploration and a text rewrite.
 - [x] Task: make the optimizer prompt text-only and bound any automatic timeout retry.
-- [x] Verify: pass 84 local tests including the real worker with a custom CLI, timeout recovery and exhaustion, architecture trace, and release notices.
+- [x] Verify: pass 85 local tests including the real worker with a custom CLI, timeout recovery and exhaustion, architecture trace, and release notices.
 - [x] Complete: publish the issue-linked fix for the 0.2.27 release batch.
 - [ ] Verify on the release candidate: Windows and the affected custom coordinator CLI.
