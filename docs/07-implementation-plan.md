@@ -4562,3 +4562,12 @@ Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #11
 - [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
 - [x] Verify: run the full local suite, then the single release PR CI.
 - [x] Complete: merge, tag v0.2.26 and publish.
+
+### Startup screen accessibility — GitHub #1148 (0.2.27)
+
+Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / QAS-209 / DD-222.
+
+- [x] Plan: use the startup review to scope the six layout, accessibility and CSS findings.
+- [x] Task: fix the six findings and align the approved mock with the new geometry and light token.
+- [x] Verify: reproduce the 2.34px save-note failure and check the corrected layout, targets, contrast and reduced motion in the 640px startup simulator.
+- [ ] Complete: include the change in the grouped release validation and refresh the distribution screenshots.

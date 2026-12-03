@@ -1,5 +1,5 @@
 
-:root{--role:#5b3fc4;--role-bg:#efe9fd;--bg:#f2f2f6;--surface:#fff;--surface-2:#ebebf0;--fill:#e6e6ec;--line:#dcdce2;--line-strong:#c4c4cc;--ink:#1c1c1e;--soft:#606067;--bar:#e9e9ee;--accent:#0a66d8;--accent-soft:#e3edfb;--accent-text:#0a56b8;--ok:#1f7a3a;--ok-bg:#e3f3e8;--warn:#9a5a00;--warn-bg:#fff1dc;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink)}
+:root{--role:#5b3fc4;--role-bg:#efe9fd;--bg:#f2f2f6;--surface:#fff;--surface-2:#ebebf0;--fill:#e6e6ec;--line:#dcdce2;--line-strong:#c4c4cc;--ink:#1c1c1e;--soft:#606067;--bar:#e9e9ee;--accent:#0a66d8;--accent-soft:#e3edfb;--accent-text:#0a56b8;--ok:#1d6b40;--ok-bg:#e3f3e8;--warn:#9a5a00;--warn-bg:#fff1dc;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI",sans-serif;color:var(--ink)}
 *{box-sizing:border-box}body{margin:0;background:#d9d9df;padding:24px;display:flex;flex-direction:column;align-items:center;gap:14px}
 .win{width:1180px;height:800px;background:var(--surface-2);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line-strong)}
 .titlebar{height:52px;background:var(--bar);display:flex;align-items:center;gap:12px;padding:0 20px;border-bottom:1px solid #cfcfd6;font-size:13px}
@@ -206,7 +206,7 @@ button:not(:disabled),a[href],summary,[role="button"]:not([aria-disabled="true"]
 
 .step-group>.tabs-group-name{padding:0 6px;min-width:26px;justify-content:center}.tabs-group-name svg{display:block;width:14px;height:14px;flex:none}
 
-.tools>.tb{display:inline-flex;align-items:center;justify-content:center;min-height:22px;line-height:16px}.tools .agent-remove{font-size:11px;min-width:22px;height:22px;padding:2px 4px}.tools .agent-remove svg{width:13px;height:13px}
+.tools>.tb{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;min-width:24px;min-height:24px;line-height:16px}.tools .agent-remove{font-size:11px;min-width:24px;height:24px;padding:2px 4px}.tools .agent-remove svg{width:13px;height:13px}
 
 .agent-brand-logo{display:block;width:19px;height:19px;flex:none;color:var(--ink)}
 .agent-brand-logo>path[fill="#fff"]{display:none}
