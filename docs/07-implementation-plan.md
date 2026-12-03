@@ -4572,3 +4572,10 @@ Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / D
 - [x] Verify: pass 85 local tests including the real worker with a custom CLI, timeout recovery and exhaustion, architecture trace, and release notices.
 - [x] Complete: publish the issue-linked fix for the 0.2.27 release batch.
 - [ ] Verify on the release candidate: Windows and the affected custom coordinator CLI.
+
+## 0.2.27 release preparation
+
+- [x] Plan: release #1146 (review PR #1147); #1148 moves to 0.2.28 under the release freeze.
+- [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
+- [x] Verify: run the full local suite, then the single release PR CI.
+- [x] Complete: merge, tag v0.2.27 and publish.
