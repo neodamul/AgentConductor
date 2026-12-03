@@ -78,6 +78,10 @@ vm.runInContext(elapsed + source + ';this.optimizeUi=optimizeUi;', context);
   ui.update();
   assert.equal(q('optimize').open, false);
   assert.deepEqual(notices.at(-1), ['startup.optimize_error:no coordinator', true]);
+  // GitHub #1151: the inline status is the short sentence; the full error is in its tooltip and the dialog status.
+  assert.equal(q('optimize-status').textContent, 'startup.optimize_failed');
+  assert.equal(q('optimize-status').title, 'startup.optimize_error:no coordinator');
+  assert.equal(q('optimize-dialog-status').textContent, 'startup.optimize_error:no coordinator');
   assert.equal(q('optimize-button').disabled, false);
   // A refused request reports the error and re-enables the button.
   reply = new Error('another operation is running'); await q('optimize-button').onclick();
