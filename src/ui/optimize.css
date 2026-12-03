@@ -3,3 +3,5 @@
 .optimize-list li{overflow-wrap:anywhere}
 
 .optimize-answers{display:grid;gap:8px;margin:12px 0}.optimize-answers label{font-size:13px;line-height:1.5}.optimize-answers textarea{box-sizing:border-box;width:100%;resize:vertical;font-size:13px;line-height:1.5;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink)}.optimize-answers button{justify-self:start}#start-optimize-dialog-status:empty{display:none}
+/* GitHub #1151: the inline rewrite status is one line beside the button; the full text is in its tooltip. */
+#start-optimize-status{flex:1 1 120px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
