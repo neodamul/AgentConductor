@@ -133,11 +133,16 @@ pub(super) fn carry_over(profiles: &mut [AgentProfile], stored: &[AgentProfile])
         if profile.environment.is_empty() {
             profile.environment = old.environment.clone();
         }
-        if profile.catalog.is_none()
-            && old.parser == profile.parser
+        // GitHub #1155: catalogs are backend-owned metadata; a stale client draft never replaces a newer one.
+        if old.parser == profile.parser
             && old.executable == profile.executable
+            && let Some(stored) = &old.catalog
+            && profile
+                .catalog
+                .as_ref()
+                .is_none_or(|incoming| incoming.queried_at < stored.queried_at)
         {
-            profile.catalog = old.catalog.clone();
+            profile.catalog = Some(stored.clone());
         }
     }
 }
