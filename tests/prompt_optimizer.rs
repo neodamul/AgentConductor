@@ -11,21 +11,15 @@ fn vendored(name: &str) -> PathBuf {
 }
 
 #[test]
-fn the_prompt_carries_the_unmodified_skill_references_goal_and_language() {
+fn the_prompt_rewrites_supplied_text_without_repository_exploration() {
     let prompt = build_prompt("Make the checkout faster", "Korean").unwrap();
-    for file in [
-        "SKILL.md",
-        "references/core-patterns.md",
-        "references/meta-optimization-loop.md",
-        "references/model-family-notes.md",
-        "references/transformed-examples.md",
-    ] {
-        let text = std::fs::read_to_string(vendored(file)).unwrap();
-        assert!(prompt.contains(&text), "{file} is embedded as is");
-    }
     assert!(prompt.contains("Make the checkout faster"));
     assert!(prompt.contains("Reply in Korean"));
-    assert!(prompt.contains("read-only"));
+    assert!(prompt.contains("Do not use tools"));
+    assert!(!prompt.contains("Inventory External Context"));
+    assert!(!prompt.contains("Inspect the project folder"));
+    assert!(prompt.contains("prompt-optimizer"));
+    assert!(prompt.contains("success criteria"));
 }
 
 #[test]

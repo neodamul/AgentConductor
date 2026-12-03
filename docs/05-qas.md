@@ -516,6 +516,7 @@ Trace: R-209 -> BG-164 -> SF-197 -> UC-201 -> FR-203 -> QAS-208 -> DD-221. Sourc
 Stimulus: the operator opens a run from the Workspace screen and uses tabs 1 to 6. Response: one stepper is visible on both screens, the current step is selected, and tabs 4-6 are disabled while no run exists. Measure: no second step strip exists in the page and the selected tab always matches the run stage.
 Amendment #439 (2026-11-04): Given an OpenCode profile without its desktop application, native snapshots and both avatar factories use the pinned SVG locally. Verify source revision/SHA-256, a valid inline mark in light/dark at 840/1280px, bounded data URLs and unchanged custom fallback.
 For #1096, the Room stepper bottom and card top share a boundary in light and dark themes at 840px and 1280px.
+For #1148, the Workspace save hint stays readable at 640 CSS pixels. Agent cards expose full names, reorder and remove targets measure at least 24 by 24 CSS pixels, Add text reaches 4.5:1 in both themes, and the quota glyph stays static when reduced motion is enabled.
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 ### QAS-121 Documentation language and release consistency
@@ -758,7 +759,7 @@ Given the repository after the change, `cargo clippy --lib --bins --tests --lock
 Trace: R-176 → BG-131 → SF-164 → UC-167 → FR-162/NFR-72 → QAS-173 → DDR-36 → DD-187. GitHub #176, user, 2026-10-24.
 
 ### QAS-174 The proposal comes from the skill and stays read-only
-Given a goal and a stub coordinator, the prompt the coordinator receives contains the skill's text, the four reference files and the goal; the stub's JSON reply is returned as the proposal, changes and questions with the bounds of NFR-73; a reply without `optimized` is an error; an empty or over-long goal is refused before any process starts; the coordinator profile is run read-only.
+Given a goal and a stub coordinator, the prompt the coordinator receives contains the goal and optional answers, instructs the CLI to rewrite the supplied text without tools, and omits the upstream file inventory and eval instructions; the stub's JSON reply is returned as the proposal, changes and questions with the bounds of NFR-73; a reply without `optimized` is an error; an empty or over-long goal is refused before any process starts; the coordinator profile is run read-only.
 
 ### QAS-175 The operator decides and the package carries the license
 Given the workspace page with a proposal, **Use this goal** replaces the goal text and leaves the workspace unsaved, **Keep mine** leaves it unchanged, and an error leaves it unchanged with the reason shown; both interface languages have every new text. Given the release package, the Apache-2.0 license text and the notice naming getsentry/skills and its commit are present, and the vendored files match the recorded SHA-256 sums.

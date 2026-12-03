@@ -13,9 +13,9 @@ agentmemory and its optional services are not bundled. Their licenses and accoun
 terms require separate review if redistributed. Windows uses the installed system
 WebView2 runtime; macOS uses system WebKit. No UI web server is required.
 
-The bundled prompt-optimizer skill (SKILL.md and four reference files, embedded
-unmodified in the executable) is from https://github.com/getsentry/skills and is
-licensed under Apache-2.0, Copyright 2025 Functional Software, Inc. dba Sentry.
+The goal rewrite guidance is derived from the prompt-optimizer skill at
+https://github.com/getsentry/skills, licensed under Apache-2.0,
+Copyright 2025 Functional Software, Inc. dba Sentry.
 licenses/prompt-optimizer holds the license text and the source commit.
 
 The Claude Code and Codex marks shown in the agent lists are two unmodified color SVGs from

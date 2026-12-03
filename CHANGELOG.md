@@ -4,6 +4,15 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.27
+
+- Rewriting a Goal with the coordinator no longer times out: the rewrite works only from the Goal text and your clarification answers, without exploring the repository, and a first silent timeout is retried once within the same five-minute limit (#1146).
+- Workspace setup: the save note wraps at narrow widths, truncated agent names show their full name, the Add button text is readable in light mode, agent delete and reorder buttons are larger, and the usage refresh icon stops spinning when reduced motion is on (#1148).
+- The agent usage popup shows every amount with at most two decimal places, for Codex as well as Claude (#1149).
+- When the coordinator cannot rewrite a Goal, the line beside the prompt optimize button shows one short message; the full error stays in its tooltip and the notice instead of breaking the layout (#1151).
+- Clicking a Goal in the Goal list highlights it and opens its description and Phase states without selecting it; the expand toggle is disabled when there is nothing to expand (#1152).
+- Newly discovered models (for example new Codex models) are no longer overwritten by an older model list from unsaved settings on the page (#1155).
+
 ## v0.2.26
 
 - The coordinator falls back like a worker: when its account hits a usage or spend limit, planning, chat, review and verification move to the next available agent on its fallback chain, and Activity and chat name the acting coordinator and the reason (#1137).

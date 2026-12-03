@@ -10,6 +10,8 @@ window.acQuotaRing = (() => {
   const pct = row => row && Number.isFinite(row.remaining_percent) ? Math.max(0, Math.min(100, row.remaining_percent)) : null;
   // GitHub #679: a workspace without a project folder is a state to explain, not a failed lookup.
   const failed = indicator => !!(indicator && indicator.error && indicator.error_code !== 'no_project_folder');
+  // GitHub #1149: provider amounts keep at most two decimals (Codex reports long fractions); non-numeric text stays as is.
+  const amount = v => { const n = typeof v === 'number' ? v : typeof v === 'string' && v.trim() ? Number(v) : NaN; return Number.isFinite(n) ? n.toLocaleString(AC_I18N.current(), { maximumFractionDigits: 2 }) : (v ?? '-'); };
   const same = (a, b) => a && b && a.kind === b.kind && a.index === b.index;
 
   function icon(indicator) {
@@ -28,7 +30,7 @@ window.acQuotaRing = (() => {
     line.append(text('span', item.label || ''), text('b', item.unlimited ? acMessage('startup.quota_unlimited') : value === null ? '—' : Math.round(value) + '%'));
     const meter = text('div', '', 'usage-meter'), fill = document.createElement('span'); fill.style.width = (item.unlimited ? 100 : value ?? 0) + '%'; meter.append(fill);
     box.append(line, meter);
-    const detail = item.kind === 'budget' && item.allocated != null ? [(item.remaining ?? '-') + ' / ' + item.allocated + (item.unit ? ' ' + item.unit : ''), item.reset_label].filter(Boolean).join(' · ') : item.reset_label;
+    const detail = item.kind === 'budget' && item.allocated != null ? [amount(item.remaining) + ' / ' + amount(item.allocated) + (item.unit ? ' ' + item.unit : ''), item.reset_label].filter(Boolean).join(' · ') : item.reset_label;
     if (detail) box.append(text('div', detail, 'usage-reset'));
     return box;
   }
@@ -106,5 +108,5 @@ window.acQuotaRing = (() => {
     if (openId === id) { opener = b; fill(id); }
     return b;
   }
-  return { button, close };
+  return { button, close, amount };
 })();

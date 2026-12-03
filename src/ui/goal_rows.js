@@ -49,8 +49,11 @@ window.acGoalRows = (() => {
   }
   // One line only when the slug fits beside the date, tag and toggle; re-checked on the next frame after a row's width
   // changes, so the layout switch never runs inside the observer callback (no ResizeObserver loop error).
+  // GitHub #1152: inspected and expanded rows survive the list re-rendering on each refresh.
+  let inspected = null; const opened = new Set(), expandable = new WeakMap();
   function fit(head) {
     const slug = head.querySelector('strong'); if (!slug || !head.clientWidth) return;
+    expandable.get(head)?.();
     head.classList.add('one-line');
     if (slug.scrollWidth > slug.clientWidth + 1) head.classList.remove('one-line');
   }
@@ -61,15 +64,37 @@ window.acGoalRows = (() => {
     const info = document.createElement('div'); info.className = 'goal-row-info'; info.append(...item.childNodes);
     // GitHub #1125: slug and date left, status tag and Expand/Collapse right; a 2x2 grid when the slug does not fit one line.
     const head = info.firstElementChild; head.classList.add('goal-row-head');
-    // GitHub #753: the goal text keeps its line breaks, shows two lines and expands on demand.
-    const text = info.querySelector('.small.muted');
-    if (text && text.textContent.trim()) {
-      const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'goal-row-toggle'; toggle.setAttribute('aria-expanded', 'false');
-      const label = () => acMessage(toggle.getAttribute('aria-expanded') === 'true' ? 'startup.goal_row_collapse' : 'startup.goal_row_expand');
-      text.classList.add('goal-row-text'); AC_I18N.bind(toggle, label);
-      toggle.onclick = () => { const open = toggle.getAttribute('aria-expanded') !== 'true'; toggle.setAttribute('aria-expanded', String(open)); text.classList.toggle('open', open); AC_I18N.bind(toggle, label); };
+    // GitHub #753/#1152: the goal text keeps its line breaks and shows two lines; an inactive Goal's Phase list is part of
+    // the expandable content. The toggle is enabled only when there is something to expand.
+    const text = info.querySelector('.small.muted'), phases = !s.active ? info.querySelector('.goal-phases') : null;
+    const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'goal-row-toggle';
+    const label = () => acMessage(toggle.getAttribute('aria-expanded') === 'true' ? 'startup.goal_row_collapse' : 'startup.goal_row_expand');
+    const setOpen = open => {
+      toggle.setAttribute('aria-expanded', String(open)); text?.classList.toggle('open', open); if (phases) phases.hidden = !open;
+      if (open) opened.add(s.slug); else opened.delete(s.slug); AC_I18N.bind(toggle, label);
+    };
+    if (text && text.textContent.trim()) text.classList.add('goal-row-text');
+    if (text?.textContent.trim() || phases) {
+      setOpen(opened.has(s.slug)); toggle.onclick = () => setOpen(toggle.getAttribute('aria-expanded') !== 'true');
       head.append(toggle); // GitHub #1022/#1125: in the header row, so Collapse stays where Expand was.
+      expandable.set(head, () => {
+        const open = text?.classList.contains('open'); text?.classList.remove('open');
+        const clamped = !!text && text.scrollHeight > text.clientHeight + 1; if (open) text.classList.add('open');
+        toggle.disabled = !(clamped || phases); if (toggle.disabled) setOpen(false);
+        AC_I18N.bind(toggle, () => toggle.disabled ? acMessage('startup.goal_row_nothing_to_expand') : '', 'title');
+      });
     }
+    // GitHub #1152: a click on the row outside its buttons (or Enter/Space on the focused row) inspects the Goal: the row is
+    // highlighted and expanded. Inspecting never selects or resumes the Goal; only the row's own buttons do that.
+    item.dataset.slug = s.slug; item.tabIndex = 0;
+    const inspect = () => {
+      inspected = s.slug;
+      for (const row of document.querySelectorAll('.goal-list-row')) { const on = row.dataset.slug === s.slug; row.classList.toggle('inspected', on); if (on) row.setAttribute('aria-current', 'true'); else row.removeAttribute('aria-current'); }
+      if (!toggle.disabled && toggle.isConnected) setOpen(true);
+    };
+    if (inspected === s.slug) { item.classList.add('inspected'); item.setAttribute('aria-current', 'true'); }
+    item.addEventListener('click', e => { if (!e.target.closest('button,a,input,select,textarea')) inspect(); });
+    item.addEventListener('keydown', e => { if (e.target === item && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); inspect(); } });
     if (s.references?.length) {
       const refs = document.createElement('span');
       refs.className = 'small muted goal-reference-ids';

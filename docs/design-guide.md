@@ -52,7 +52,7 @@ may only redefine tokens that the light block defines.
 | `--accent-ink` | Text on `--accent` | `#ffffff` | `#0f1a15` |
 | `--accent-soft` | Selected rows, active tab tint | `#e3edfb` | `#23382e` |
 | `--accent-text` | Accent-colored text on surfaces | `#0a56b8` | `#a9dcc1` |
-| `--ok` / `--ok-bg` | Completed, passed | `#1f7a3a` / `#e3f3e8` | `#8cc9a8` / `#1f3328` |
+| `--ok` / `--ok-bg` | Completed, passed | `#1d6b40` / `#e3f3e8` | `#8cc9a8` / `#1f3328` |
 | `--warn` / `--warn-bg` | Waiting, needs a decision, stale | `#9a5a00` / `#fff1dc` | `#e2c06a` / `#3a2f1c` |
 | `--err` / `--err-bg` | Failed, blocked, refused | `#c4312a` / `#fdecea` | `#e07a6a` / `#3a2220` |
 | `--info` / `--info-bg` | Neutral information, coordinator | `#2b5fa8` / `#e4ecf8` | `#8fbfdc` / `#1c2a33` |

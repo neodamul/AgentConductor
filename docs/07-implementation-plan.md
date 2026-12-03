@@ -3198,6 +3198,15 @@ Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / NFR-09 / QAS-209 / DD-222.
 - [ ] Verify: full local regression and Windows platform evidence; screenshot recapture remains deferred.
 - [ ] Complete: issue-linked main PR and platform evidence.
 
+### Startup screen accessibility — GitHub #1148 (0.2.27)
+
+Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / QAS-209 / DD-222.
+
+- [x] Plan: use the startup review to scope the six layout, accessibility and CSS findings.
+- [x] Task: fix the six findings and align the approved mock with the new geometry and light token.
+- [x] Verify: reproduce the 2.34px save-note failure and check the corrected layout, targets, contrast and reduced motion in the 640px startup simulator.
+- [ ] Complete: include the change in the grouped release validation and refresh the distribution screenshots.
+
 ### Source bound: quota display — GitHub #472
 
 - [x] Plan: split `src/quota/display.rs` (409 lines) with no behaviour change: local time helpers (`display/clock.rs`) and window labels (`display/labels.rs`); `display.rs` keeps the badge and row builders (295 lines) and the public paths are unchanged.
@@ -4562,3 +4571,20 @@ Version 0.2.25 ships #1110, #1112, #1114, #1115, #1118, #1119, #1122, #1123, #11
 - [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
 - [x] Verify: run the full local suite, then the single release PR CI.
 - [x] Complete: merge, tag v0.2.26 and publish.
+
+### Goal optimizer text-only retry — GitHub #1146 (0.2.27)
+
+Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / DD-188.
+
+- [x] Plan: trace the timeout to competing instructions for repository exploration and a text rewrite.
+- [x] Task: make the optimizer prompt text-only and bound any automatic timeout retry.
+- [x] Verify: pass 85 local tests including the real worker with a custom CLI, timeout recovery and exhaustion, architecture trace, and release notices.
+- [x] Complete: publish the issue-linked fix for the 0.2.27 release batch.
+- [ ] Verify on the release candidate: Windows and the affected custom coordinator CLI.
+
+## 0.2.27 release preparation
+
+- [x] Plan: release #1146 (PR #1147), #1148 (PR #1150), #1149 (PR #1153), #1151 (PR #1154), #1152 (PR #1157) and #1155 (PR #1156), all ordered into 0.2.27.
+- [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
+- [x] Verify: run the full local suite, then the single release PR CI.
+- [x] Complete: merge, tag v0.2.27 and publish.

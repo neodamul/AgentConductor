@@ -67,6 +67,7 @@ async function launch(chrome, { width = 1280, height = 960, scale = 2 } = {}) {
           return (await send('CSS.getPlatformFontsForNode', { nodeId: n.nodeId })).fonts;
         } finally { await send('Runtime.releaseObject', { objectId: r.result.objectId }); }
       },
+      async reducedMotion(value) { await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] }); },
       async viewport(w, h) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: false }); },
       async shot(clip) { const r = await send('Page.captureScreenshot', { format: 'png', clip: clip && { ...clip, scale: 1 } }); return Buffer.from(r.data, 'base64'); },
       async close() { try { ws.close(); } catch {} await stopChrome(proc); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); },

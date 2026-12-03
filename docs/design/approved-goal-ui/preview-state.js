@@ -130,10 +130,10 @@ function closeSidePanel(id){
 }
 
 const workspaceGoals=[
- {id:'rotation',createdMs:Date.UTC(2026,10,26,12),description:'리프레시 토큰을 쓸 때마다 새로 발급한다.\n재사용된 토큰을 탐지하면 세션을 끊는다.\n기존 로그인 흐름과 테스트 명령은 유지한다.\n결과는 변경 파일 목록과 함께 보고한다.',name:'리프레시 토큰 회전을 추가한다',slug:'refresh_token_rotation__refs_jira_auth_1102_confluence_9876543210',references:[['jira','AUTH-1102'],['confluence','9876543210']],state:'running',step:3,position:'Phase 1/1 · Task 1/3',summary:'작업 1/3 완료 · 토큰 회전 구현 중',tests:'통합 테스트 3/3 통과',commit:'3f9a1c2',lesson:'교훈 2개 · 토큰 회전 정책과 테스트 명령 기록'},
+ {id:'rotation',createdMs:Date.UTC(2026,10,26,12),description:'리프레시 토큰을 쓸 때마다 새로 발급한다.\n재사용된 토큰을 탐지하면 세션을 끊는다.\n기존 로그인 흐름과 테스트 명령은 유지한다.\n결과는 변경 파일 목록과 함께 보고한다.',name:'리프레시 토큰 회전을 추가한다',slug:'refresh_token_rotation__refs_jira_auth_1102_confluence_9876543210',references:[['jira','AUTH-1102'],['confluence','9876543210']],state:'running',step:3,position:'Phase 1/1 · Task 1/3',phases:[{name:'토큰 회전과 재사용 탐지',state:'running',detail:'작업 1/3 완료'}],summary:'작업 1/3 완료 · 토큰 회전 구현 중',tests:'통합 테스트 3/3 통과',commit:'3f9a1c2',lesson:'교훈 2개 · 토큰 회전 정책과 테스트 명령 기록'},
 ];
 if(initialOverview)workspaceGoals.push(...previewGoalHistoryFixtures());
-let pendingGoalDelete=null;
+let pendingGoalDelete=null,inspectedGoalId=null;
 let selectedGoalId='rotation',resultGoalId='rotation',workspaceVisible=false,reviewOpened=false,resultReturnToList=false;
 function selectedGoal(){return workspaceGoals.find(goal=>goal.id===selectedGoalId)||workspaceGoals[0]||{name:'새 Goal',description:'',slug:'goal-1',state:'draft'};}
 function renderWorkspaceGoals(){
@@ -146,8 +146,20 @@ function renderWorkspaceGoals(){
   name.textContent=goal.name;slug.textContent=goal.slug;summary.textContent=goal.summary;name.title=goal.name;info.append(name,summary);
   if(goal.createdMs){const date=new Date(goal.createdMs),time=document.createElement('time');time.className='goal-history-date';time.dateTime=date.toISOString();time.textContent=date.toLocaleDateString('ko');info.append(time);}
   if(goal.references?.length){const refs=document.createElement('small');refs.className='goal-history-refs';refs.textContent=goal.references.map(([kind,id])=>(kind==='jira'?'Jira':'Confluence')+': '+id).join(' · ');info.append(refs,slug);}
-  // GitHub #753: the goal text keeps its line breaks, shows collapsed and expands on demand.
-  if(goal.description){const text=document.createElement('p'),toggle=document.createElement('button'),label=open=>(open?'▾ 접기':'▸ 펼치기');text.className='goal-row-text';text.textContent=goal.description;toggle.type='button';toggle.className='goal-row-toggle';toggle.textContent=label(false);toggle.setAttribute('aria-expanded','false');toggle.onclick=()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));text.classList.toggle('open',open);toggle.textContent=label(open);};info.append(toggle,text);}/* GitHub #1022: the toggle stays above the text, so Collapse is where Expand was. */
+  // GitHub #753/#1152: the goal text keeps its line breaks and shows collapsed; Phase states are part of the expandable content.
+  // The toggle is only enabled when there is something to expand; a click on the row itself inspects it (separate from 이어서 진행).
+  const text=goal.description?document.createElement('p'):null,phases=goal.phases?.length?document.createElement('ul'):null,toggle=document.createElement('button'),label=open=>(open?'▾ 접기':'▸ 펼치기');
+  if(text){text.className='goal-row-text';text.textContent=goal.description;}
+  if(phases){phases.className='goal-phases';phases.hidden=true;goal.phases.forEach(phase=>{const li=document.createElement('li'),tag=document.createElement('span'),name=document.createElement('span'),detail=document.createElement('small');li.className='phase-'+phase.state;tag.className='phase-tag';tag.textContent=phase.state==='completed'?'완료':phase.state==='running'?'진행 중':'예정';name.textContent=phase.name;detail.textContent=phase.detail||'';li.append(tag,name,detail);phases.append(li);});}
+  const setOpen=open=>{toggle.setAttribute('aria-expanded',String(open));text?.classList.toggle('open',open);if(phases)phases.hidden=!open;toggle.textContent=label(open);};
+  toggle.type='button';toggle.className='goal-row-toggle';setOpen(goal.id===inspectedGoalId);toggle.onclick=()=>setOpen(toggle.getAttribute('aria-expanded')!=='true');
+  if(text||phases){info.append(toggle);if(text)info.append(text);if(phases)info.append(phases);}/* GitHub #1022: the toggle stays above the text, so Collapse is where Expand was. */
+  const expandable=()=>!!phases||!!text&&(text.classList.contains('open')||text.scrollHeight>text.clientHeight+1);
+  requestAnimationFrame(()=>{toggle.disabled=!expandable();if(toggle.disabled)toggle.title='펼칠 내용이 없습니다';});
+  row.tabIndex=0;row.classList.toggle('inspected',goal.id===inspectedGoalId);if(goal.id===inspectedGoalId)row.setAttribute('aria-current','true');
+  const inspect=()=>{inspectedGoalId=goal.id;renderWorkspaceGoals();document.querySelector('.goal-list-row.inspected')?.focus();};
+  row.onclick=event=>{if(!event.target.closest('button,a,input,select,textarea'))inspect();};
+  row.onkeydown=event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();inspect();}};
   const state=document.createElement('div');state.className='goal-row-state';state.textContent=(goal.state==='completed'?'✓ 완료':goal.state==='draft'?'준비 중':'● 실행 중');
   const position=document.createElement('small');position.style.display='block';position.style.color='var(--soft)';position.textContent=goal.position;state.append(position);
   const action=document.createElement('button');action.className='btn q';action.textContent=goal.state==='completed'?'결과 보기':'이어서 진행';

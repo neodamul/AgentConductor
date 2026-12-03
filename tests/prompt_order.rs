@@ -47,7 +47,7 @@ fn the_chat_prompt_puts_the_manual_and_earlier_turns_first_and_the_answer_shape_
 }
 
 #[test]
-fn the_optimizer_prompt_puts_the_skill_and_the_goal_first() {
+fn the_optimizer_prompt_puts_the_supplied_goal_before_rewrite_instructions() {
     let prompt = prompt_optimizer::build_prompt("Make the checkout faster", "Korean").unwrap();
     let (document, task, format) = in_order(&prompt);
     assert!(
@@ -55,10 +55,10 @@ fn the_optimizer_prompt_puts_the_skill_and_the_goal_first() {
         "the goal to rewrite is material"
     );
     assert!(
-        document.contains("prompt-optimizer"),
-        "the skill and its references are material"
+        task.contains("prompt-optimizer"),
+        "the skill-derived rewrite guidance belongs to the task"
     );
-    assert!(task.contains("read-only") && task.contains("Rewrite"));
+    assert!(task.contains("Do not use tools") && task.contains("Rewrite"));
     assert!(format.contains("Reply in Korean") && format.contains("\"optimized\""));
 }
 

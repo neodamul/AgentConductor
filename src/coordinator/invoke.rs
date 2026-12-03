@@ -42,6 +42,7 @@ pub async fn run_json_within(
             timeout,
         },
         None,
+        false,
     )
     .await
 }
@@ -59,6 +60,7 @@ pub(super) async fn run_json_attempt(
     profile: &AgentProfile,
     request: JsonRun<'_>,
     mut capture: Option<(&mut Option<crate::availability::Restriction>, i64)>,
+    goal_rewrite: bool,
 ) -> Result<Value, String> {
     let JsonRun {
         cwd,
@@ -73,11 +75,12 @@ pub(super) async fn run_json_attempt(
     }
     let task_file = dir.join("prompt.txt");
     let cli_task_file = PathBuf::from(crate::git::git_path(task_file.as_os_str()));
-    let args = read_only_args(
+    let args = args::read_only_args_with_tools(
         profile,
         cli_task_file
             .to_str()
             .ok_or("non-UTF8 coordinator context path")?,
+        if goal_rewrite { "" } else { "Read,Grep,Glob" },
     )?;
     let args = if !cwd.join(".git").exists() {
         adapters::direct_folder_args(profile.parser, args)?
@@ -88,10 +91,32 @@ pub(super) async fn run_json_attempt(
     fs::write(&task_file, prompt).map_err(|e| e.to_string())?;
     let mut prompt = prompt.to_string();
     let mut asked_again = false;
+    let mut timeout_retried = false;
+    let began = std::time::Instant::now();
+    let signal_grace = if goal_rewrite {
+        timeout.min(Duration::from_secs(20)) / 20
+    } else {
+        Duration::from_secs(5)
+    };
     // A model "at capacity" is momentary (user decision 2026-10-14): ask again after a short
     // pause, at most three times, keeping each earlier attempt's logs.
     let mut retries = 0;
     loop {
+        let first_rewrite = goal_rewrite && !timeout_retried && !asked_again && retries == 0;
+        let attempt_timeout = if goal_rewrite {
+            let remaining = timeout.saturating_sub(began.elapsed() + 2 * signal_grace);
+            if remaining.is_zero() {
+                return Err("coordinator failed (timed out)".into());
+            }
+            if first_rewrite {
+                // Leave enough of the same budget for a fresh attempt.
+                remaining.mul_f64(0.55)
+            } else {
+                remaining
+            }
+        } else {
+            timeout
+        };
         let result = process::run_until(
             ProcessSpec {
                 executable: profile.executable.clone().into(),
@@ -103,8 +128,8 @@ pub(super) async fn run_json_attempt(
                     vec![]
                 },
                 log_dir: dir.join("process"),
-                timeout,
-                signal_grace: Duration::from_secs(5),
+                timeout: attempt_timeout,
+                signal_grace,
                 environment: profile.environment.clone(),
             },
             stop_file.clone(),
@@ -117,6 +142,25 @@ pub(super) async fn run_json_attempt(
             **observed = Some(restriction);
             return Err(failure("coordinator", &result));
         }
+        if first_rewrite
+            && result.timed_out
+            && !result.stopped
+            && !read_profile_document(profile, &result.stdout, field).is_ok_and(|reply| {
+                reply[field]
+                    .as_str()
+                    .is_some_and(|goal| !goal.trim().is_empty())
+            })
+        {
+            timeout_retried = true;
+            fs::rename(dir.join("process"), dir.join("process-timeout-1"))
+                .map_err(|e| e.to_string())?;
+            let instruction = "Previous attempt timed out. Answer now using only the supplied text. Do not use tools.";
+            if let Some((task, format)) = prompt.rsplit_once("\n# Format\n") {
+                prompt = format!("{task}\n{instruction}\n\n# Format\n{format}");
+            }
+            fs::write(&task_file, &prompt).map_err(|e| e.to_string())?;
+            continue;
+        }
         let outcome = if result.exit_code != Some(0) || result.timed_out || result.stopped {
             Err(failure("coordinator", &result))
         } else {
@@ -124,8 +168,12 @@ pub(super) async fn run_json_attempt(
         };
         match outcome {
             Err(error)
-                if retries < 3
+                if !timeout_retried
+                    && retries < 3
                     && !result.stopped
+                    && (!goal_rewrite
+                        || (!result.timed_out
+                            && timeout.saturating_sub(began.elapsed()) > CAPACITY_RETRY_PAUSE))
                     && crate::availability::transient_capacity(&error) =>
             {
                 retries += 1;
@@ -138,7 +186,8 @@ pub(super) async fn run_json_attempt(
             }
             // GitHub #235: a reply that is not the requested JSON is asked for once more, with the reason.
             Err(error)
-                if !asked_again
+                if !timeout_retried
+                    && !asked_again
                     && result.exit_code == Some(0)
                     && !result.stopped
                     && error.starts_with(document::NO_JSON) =>
@@ -225,6 +274,7 @@ pub(crate) async fn run_read_only(
                 ..run
             },
             Some((&mut restriction, chain.now())),
+            false,
         )
         .await;
         match (result, restriction) {

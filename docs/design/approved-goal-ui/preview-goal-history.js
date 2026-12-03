@@ -8,7 +8,9 @@ function previewGoalHistoryFixtures() {
   return {
    id:'history-'+number,name,slug:'auth_goal_'+number+'__refs_jira_auth_'+number+
     (references[1]?'_confluence_'+references[1][1]:''),
-   references,createdMs:Date.UTC(2026,10,15+index,12),state:'draft',step:1,position:'계획 전',summary:'역할 확인 대기'
+   references,createdMs:Date.UTC(2026,10,15+index,12),state:'draft',step:1,position:'계획 전',summary:'역할 확인 대기',
+   // GitHub #1152: a one-line goal with no Phases has nothing to expand, so its toggle is disabled.
+   ...(index===0?{description:'로그인 오류 메시지를 한 문장으로 정리한다.'}:{})
   };
  });
 }
