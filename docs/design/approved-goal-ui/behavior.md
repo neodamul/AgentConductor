@@ -159,6 +159,8 @@ horizontal scrolling. On close, restore focus without scrolling the underlying a
 Backdrop/Escape/close controls apply to these slide-overs, not to the docked inspector.
 
 The Goal list shows Goal name, state, current Phase/Task, and resume/result action.
+
+GitHub #1152: clicking a Goal row anywhere outside its buttons, or pressing Enter/Space on the focused row, **inspects** that Goal. Inspecting is a different action from selecting or resuming it. The inspected row gets a 2px accent frame and a tinted background, and it expands to show the full goal text and each Phase with its state tag (Completed / In progress / Planned). Inspecting another row moves the highlight there. The active Goal, its settings and any running work stay unchanged; only the row's resume/select/result buttons switch Goals. The row's Expand/Collapse toggle is enabled only when there is something to expand (a goal text longer than two lines, or Phases). A one-line goal with no Phases shows the toggle disabled.
 A folder icon beside that action opens the exact persisted Goal folder in Finder/Explorer.
 The small red trash icon is at the far left of the same row, separated from the result/folder actions;
 there is no dedicated deletion row. Its icon matches the folder glyph size. Compact spacing is required.
