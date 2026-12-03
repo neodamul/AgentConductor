@@ -27,16 +27,32 @@ fn a_stale_draft_save_keeps_the_newer_catalog() {
     let old = json!([{"id":"codex","parser":"opencode","executable":"fixture-cli","args":[],"catalog":catalog(100,&["old-model"])}]);
     call(&s, json!({"kind":"save","config":{"profiles":old,"coordinator":"codex","goal":"","repository":""}})).unwrap();
     // The backend learns a newer catalog (as a finished discovery does).
-    call(&s, json!({"kind":"catalog","agent":"codex","catalog":catalog(200,&["old-model","new-model"])})).unwrap();
+    call(
+        &s,
+        json!({"kind":"catalog","agent":"codex","catalog":catalog(200,&["old-model","new-model"])}),
+    )
+    .unwrap();
     assert_eq!(stored(&s)["queried_at"], 200);
     // The page saves its draft, which still has the older catalog.
     let mut config = snapshot(&s)["config"].clone();
     config["profiles"] = old.clone();
     config["name"] = "edited while models refreshed".into();
     call(&s, json!({"kind":"save","config":config})).unwrap();
-    assert_eq!(stored(&s)["models"], json!(["old-model", "new-model"]), "a stale save keeps the newer catalog");
-    assert_eq!(snapshot(&s)["config"]["name"], "edited while models refreshed", "the rest of the save applies");
-    call(&s, json!({"kind":"save_profiles","profiles":old,"renames":{}})).unwrap();
+    assert_eq!(
+        stored(&s)["models"],
+        json!(["old-model", "new-model"]),
+        "a stale save keeps the newer catalog"
+    );
+    assert_eq!(
+        snapshot(&s)["config"]["name"],
+        "edited while models refreshed",
+        "the rest of the save applies"
+    );
+    call(
+        &s,
+        json!({"kind":"save_profiles","profiles":old,"renames":{}}),
+    )
+    .unwrap();
     assert_eq!(stored(&s)["queried_at"], 200, "save_profiles keeps it too");
     // A newer catalog sent by the page is still accepted.
     let mut config = snapshot(&s)["config"].clone();
