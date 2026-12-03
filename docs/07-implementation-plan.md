@@ -3198,6 +3198,15 @@ Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / NFR-09 / QAS-209 / DD-222.
 - [ ] Verify: full local regression and Windows platform evidence; screenshot recapture remains deferred.
 - [ ] Complete: issue-linked main PR and platform evidence.
 
+### Startup screen accessibility — GitHub #1148 (0.2.27)
+
+Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / QAS-209 / DD-222.
+
+- [x] Plan: use the startup review to scope the six layout, accessibility and CSS findings.
+- [x] Task: fix the six findings and align the approved mock with the new geometry and light token.
+- [x] Verify: reproduce the 2.34px save-note failure and check the corrected layout, targets, contrast and reduced motion in the 640px startup simulator.
+- [ ] Complete: include the change in the grouped release validation and refresh the distribution screenshots.
+
 ### Source bound: quota display — GitHub #472
 
 - [x] Plan: split `src/quota/display.rs` (409 lines) with no behaviour change: local time helpers (`display/clock.rs`) and window labels (`display/labels.rs`); `display.rs` keeps the badge and row builders (295 lines) and the public paths are unchanged.
