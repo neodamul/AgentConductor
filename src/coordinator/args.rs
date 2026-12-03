@@ -1,6 +1,14 @@
 use crate::{adapters, plan::AgentProfile, protocol::Provider};
 
 pub fn read_only_args(profile: &AgentProfile, task_file: &str) -> Result<Vec<String>, String> {
+    read_only_args_with_tools(profile, task_file, "Read,Grep,Glob")
+}
+
+pub(super) fn read_only_args_with_tools(
+    profile: &AgentProfile,
+    task_file: &str,
+    claude_tools: &str,
+) -> Result<Vec<String>, String> {
     // GitHub #326: an operator who declares how the CLI runs read-only is trusted for that CLI; the
     // normal arguments are never accepted as the read-only ones.
     if let Some(declared) = &profile.read_only_args {
@@ -32,7 +40,7 @@ pub fn read_only_args(profile: &AgentProfile, task_file: &str) -> Result<Vec<Str
             _ => "native_callback",
         }
         .into();
-        return read_only_args(&restricted, task_file);
+        return read_only_args_with_tools(&restricted, task_file, claude_tools);
     }
     let mut args = adapters::session_args(
         profile,
@@ -56,7 +64,7 @@ pub fn read_only_args(profile: &AgentProfile, task_file: &str) -> Result<Vec<Str
         args.extend(
             [
                 "--tools",
-                "Read,Grep,Glob",
+                claude_tools,
                 "--strict-mcp-config",
                 "--mcp-config",
                 "{\"mcpServers\":{}}",

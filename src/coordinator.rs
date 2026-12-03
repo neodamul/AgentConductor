@@ -159,3 +159,30 @@ mod invoke;
 pub(crate) use invoke::JsonRun;
 use invoke::run_json_attempt;
 pub use invoke::{run_json, run_json_within};
+
+pub(crate) async fn run_goal_rewrite(
+    profile: &AgentProfile,
+    cwd: &Path,
+    dir: &Path,
+    prompt: &str,
+    timeout: Duration,
+) -> Result<Value, String> {
+    run_json_attempt(
+        profile,
+        JsonRun {
+            cwd,
+            dir,
+            prompt,
+            field: "optimized",
+            stop_file: None,
+            timeout,
+        },
+        None,
+        true,
+    )
+    .await
+}
+
+#[cfg(test)]
+#[path = "../tests/unit/goal_rewrite.rs"]
+mod goal_rewrite_tests;
