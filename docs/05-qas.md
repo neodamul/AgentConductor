@@ -406,6 +406,7 @@ Measure: Snapshot, error and notice text containing \\?\C:\…, \\?\UNC\server\s
 ### QAS-100 Activity tab reads like the CLI
 The Activity tab shows agent output the way the CLI shows it: assistant messages as text, tool calls as a one-line action with its key input, tool results as short summaries and errors highlighted. Raw JSON is never shown there; it remains in the Raw logs tab.
 For #1161, make browser storage throw on the Activity screen. The report still folds, stays folded as new reports arrive, and leaves Activity usable. Dismiss the direct-write notice and confirm polling does not bring it back, an external-edit warning still appears, and a different run shows a fresh notice.
+For #1163, both lines appear after the footer connection indicator. A narrow footer clips the text to one line and exposes every owned path on hover and keyboard focus. The lines clear when the run stops. During a pending Phase replan, spacing drops between the Goal information and step tabs, and from the Phase heading through the coordinator status. All three replan labels remain visible and readable.
 Trace: R-104 -> BG-59 -> SF-91 -> UC-94 -> FR-89 -> QAS-100 -> DD-112. Source: user request, 2026-10-13.
 Measure: Claude stream-json, Codex JSONL and OpenCode events render as text, "● Bash(cargo test)"-style tool lines and result summaries; an unrecognised event shows its type label, never a JSON object.
 

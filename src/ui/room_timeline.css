@@ -7,15 +7,6 @@
   border-radius:10px; background:var(--report-bg); padding:12px 14px 10px;
   flex:0 0 auto; max-height:55%; overflow:auto; overflow-wrap:anywhere;
 }
-#run-screen #activity-view #live-write-notice:not([hidden]) {
-  display:flex; align-items:flex-start; justify-content:space-between; gap:8px;
-  flex:0 0 auto; margin:6px 0 0; padding:6px 8px 6px 12px;
-}
-#live-write-message { margin:3px 0; min-width:0; max-height:66px; overflow:auto; overflow-wrap:anywhere; }
-#live-write-dismiss {
-  flex:none; min-width:24px; min-height:24px; border:0; padding:0;
-  background:transparent; color:inherit; font:inherit; font-size:16px;
-}
 .activity-report.is-error { --report-tone:var(--err); --report-bg:var(--err-bg); }
 .activity-report.is-new { box-shadow:0 0 0 3px color-mix(in srgb,var(--report-tone) 22%,transparent); }
 .activity-report.is-error.is-new { box-shadow:0 0 0 3px color-mix(in srgb,var(--report-tone) 20%,transparent); }

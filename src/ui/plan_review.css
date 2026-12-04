@@ -83,3 +83,9 @@
 #start-panel-review .plan-removed .task-oneline{grid-column:2/-1}
 
 #start-panel-review.plan-pending :is(#start-plan-phases,#start-plan-summary,#start-task-tools,.plan-sources){display:none}
+/* #1163: keep the replan heading and progress close to the step tabs. */
+.startup-main:has(>#start-panel-review.plan-pending:not([hidden]))>#start-goal-info{margin-bottom:6px}
+#start-panel-review.plan-pending>.section-title{margin-bottom:0;padding-bottom:0;box-shadow:none}
+#start-panel-review.plan-pending .step-title{margin-top:4px}
+#start-panel-review.plan-pending .step-intro{margin-top:4px}
+#start-panel-review.plan-pending>#start-plan-progress{margin-top:8px;padding:6px 10px}

@@ -4481,6 +4481,17 @@ Trace: R-120 / UC-110 / QAS-100 / DD-129; Workspace and Room behavior also follo
 - [x] Verify: reproduce the storage denial, then test repeated rendering, spacing, dismissal and actual-edit warnings.
 - [ ] Complete: add the fix to 0.2.28 grouped validation.
 
+## #1163 Room footer transient status
+
+Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Footer and replan layout checks also extend QAS-100.
+
+- [x] Plan: take task activity and passive direct-write guidance out of the Room content.
+- [x] Task: place both lines by the connection status with hover and keyboard disclosure and independent cleanup.
+- [x] Verify: exercise narrow-window clipping, all owned paths, keyboard focus, dismissal, real-edit warnings and end-of-run cleanup.
+- [x] Task: compact the Phase replan heading, coordinator progress and space above the step tabs.
+- [x] Verify: exercise pending and ready Phase transitions at narrow and regular widths in both themes.
+- [ ] Complete: integrate with #1162 in the 0.2.28 grouped validation.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.
