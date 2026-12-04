@@ -277,8 +277,8 @@ async function poll(background=false) {
     }}renderSnapshot();setTimeout(autoQuotaRefresh,0);await loadTask();
   }catch(e){if(roomStopped)return;pollFailed(e,background);}finally{polling=false;}
 }
-$('live-write-dismiss').onclick=dismissLiveWriteNotice;
 for(const el of document.querySelectorAll('[data-tab]'))el.onclick=()=>el.dataset.tab==='review'?loadReview():changeTab(el.dataset.tab);
+$('live-write-dismiss').onclick=dismissLiveWriteNotice;
 $('brief-team').onclick=briefTeam;$('quota-agent').onchange=()=>{quotaAgent=$('quota-agent').value;renderQuota(profile());};$('quota-refresh').onclick=()=>refreshQuota($('quota-agent').value);$('review-latest').onclick=loadReview;$('open-review').onclick=loadReview;$('goal-toggle').onclick=()=>setRoomHeaderExpanded($('goal-full').hidden);$('task-instruction-toggle').onclick=()=>{$('task-instruction').classList.toggle('folded');syncInstructionFold($('task-instruction').dataset.text||'');};$('show-result').onclick=()=>openResult().catch(e=>notice(e.message,true));$('open-tools').onclick=()=>{const waiting=(snapshot?.tool_requests||[]).find(r=>r.status==='pending'),index=waiting?snapshot.report.tasks.findIndex(t=>t.id===waiting.context.task):-1;if(index>=0&&(index!==selected||coordinatorView))selectTask(index);(waiting?$('tool-decision'):$('tool-requests')).scrollIntoView({behavior:'smooth',block:'center'});};
 // Input-method composition (e.g. Korean) must finish before text is replaced or sent.
 let composing=false;document.addEventListener('compositionstart',()=>{composing=true;});document.addEventListener('compositionend',()=>{composing=false;});

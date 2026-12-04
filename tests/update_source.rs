@@ -122,7 +122,10 @@ fn releases_are_read_from_the_saved_hosts_api() {
 #[test]
 fn settings_dialog_edits_and_saves_the_repository() {
     let html = include_str!("../src/ui/startup.html");
-    let script = include_str!("../src/ui/startup.js");
+    let script = concat!(
+        include_str!("../src/ui/startup.js"),
+        include_str!("../src/ui/startup_settings.js")
+    );
     assert!(html.contains("id=\"start-update-repository\""));
     assert!(html.contains("id=\"start-update-channel\""));
     assert!(!html.contains("start-update-directory"));

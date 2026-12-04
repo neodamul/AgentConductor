@@ -5,7 +5,11 @@ use std::path::Path;
 mod support;
 
 const HTML: &str = include_str!("../src/ui/startup.html");
-const SCRIPT: &str = include_str!("../src/ui/startup.js");
+// #1167 moved the settings dialog and its message map into startup_settings.js.
+const SCRIPT: &str = concat!(
+    include_str!("../src/ui/startup.js"),
+    include_str!("../src/ui/startup_settings.js")
+);
 const EN_MESSAGES: &str = include_str!("../src/ui/messages/en.json");
 const KO_MESSAGES: &str = include_str!("../src/ui/messages/ko.json");
 
@@ -25,7 +29,7 @@ fn review_area_renders_progress_ready_and_failure() {
         "\"startup.planning_with_elapsed\"",
         "started_ms",
         "scrollIntoView",
-        "\"startup.plan_ready\"",
+        "'startup.plan_ready'",
         "job.log",
     ] {
         assert!(SCRIPT.contains(text), "missing {text}");
