@@ -190,8 +190,8 @@ Centered dialogs are measured against the app content frame, not the surrounding
 page. Keep their bounds and scrolling field body inside that frame; native dropdown popups stay
 in the active modal interaction scope. Reference layout responds to resize events, never polling.
 
-Expand/Collapse toggles (GitHub #1165) are icon-only: a bold 14px chevron on a 24px rounded accent-tinted chip, pointing right
-when folded and rotated down when open; open (and hovered) chips fill with the accent color so the state reads at a glance. The words "펼치기"/"접기" (Expand/Collapse)
+Expand/Collapse toggles (GitHub #1165) are icon-only: a bold 16px chevron on a solid 28px accent button, pointing right
+when folded and rotated down when open, so every toggle reads as a control at a glance. The words "펼치기"/"접기" (Expand/Collapse)
 stay as the accessible name and tooltip; buttons keep `aria-expanded`. This covers the Goal title, task instruction,
 Goal list rows, plan rows, result sections, replan rows and integration verification rows. Result sections drop the
 separate leading triangle, so each toggle shows one chevron. The rotation is instant under reduced motion.
