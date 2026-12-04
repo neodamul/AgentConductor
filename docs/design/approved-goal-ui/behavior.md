@@ -324,8 +324,10 @@ secondary run details. Collapse to reclaim that space without affecting selectio
 Activity rows use less padding above their timestamps and messages. The Raw Logs
 tab renders Markdown with hard line breaks and keeps structured records readable.
 
-Goal token usage (GitHub #1169): each run Goal row in the Goal list has a token-usage icon button
-(bar chart, tooltip "토큰 사용량") beside the folder button; draft Goals have none. The task inspector keeps the
+Goal token usage (GitHub #1169): each run Goal row in the Goal list has a "토큰" button
+(bar-chart icon plus label, accessible name "<Goal> 토큰 사용량") beside the folder button; draft Goals have
+none. The row's right column stacks the state (two lines), the main action (icon plus label), then the tools
+row: tokens, folder, and the bordered delete button set apart by a divider. The task inspector keeps the
 selected task's reported input/output tokens. The button opens a dialog with the Goal total (input, output,
 total), a by-agent table (agent, task count, input, output, total) and a by-task table (T#, summary, agent,
 input, output, total). A task's tokens are the sum of every usage report across its attempts; tasks that never
