@@ -269,10 +269,9 @@ async fn an_out_of_scope_file_after_verification_fails_the_approval_with_its_pat
     let run = root.join("run");
     let report = workflow::run(plan, &project, &run, 10).await.unwrap();
     assert_eq!(report.state, "waiting_approval", "{:?}", report.error);
-    std::fs::create_dir_all(project.join(".codex")).unwrap();
-    std::fs::write(project.join(".codex/config.toml"), b"model = \"x\"\n").unwrap();
+    std::fs::write(project.join("stray.txt"), b"not owned\n").unwrap();
     let error = workflow::approve(&run, &report.candidate.unwrap().commit).unwrap_err();
-    assert_eq!(error, "out-of-scope change: .codex/config.toml");
+    assert_eq!(error, "out-of-scope change: stray.txt");
     let failed = workflow::load(&run).unwrap();
     assert_eq!(failed.state, "failed");
     assert_eq!(failed.error.as_deref(), Some(error.as_str()));
@@ -281,9 +280,37 @@ async fn an_out_of_scope_file_after_verification_fails_the_approval_with_its_pat
         recovery["offending"]
             .as_array()
             .unwrap()
-            .contains(&".codex/config.toml".into()),
+            .contains(&"stray.txt".into()),
         "{recovery}"
     );
+    std::fs::remove_dir_all(folder::history_directory(&project).unwrap()).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+// GitHub #1170: a new agent CLI config at the project root is runtime state; approval and merge go through and the
+// config is neither part of the candidate nor applied.
+#[tokio::test]
+async fn a_new_agent_cli_config_does_not_block_approval_or_merge() {
+    let (root, plan) = support::setup("shared");
+    let project = root.join("repo");
+    std::fs::remove_dir_all(project.join(".git")).unwrap();
+    let run = root.join("run");
+    let report = workflow::run(plan, &project, &run, 10).await.unwrap();
+    assert_eq!(report.state, "waiting_approval", "{:?}", report.error);
+    for dir in [".codex", ".claude"] {
+        std::fs::create_dir_all(project.join(dir)).unwrap();
+        std::fs::write(project.join(dir).join("config.toml"), b"model = \"x\"\n").unwrap();
+    }
+    let candidate = report.candidate.unwrap();
+    assert!(
+        !candidate
+            .changed
+            .iter()
+            .any(|p| p.starts_with(".codex") || p.starts_with(".claude"))
+    );
+    workflow::approve(&run, &candidate.commit).unwrap();
+    workflow::merge(&run).unwrap();
+    assert_eq!(workflow::load(&run).unwrap().state, "completed");
     std::fs::remove_dir_all(folder::history_directory(&project).unwrap()).unwrap();
     std::fs::remove_dir_all(root).unwrap();
 }

@@ -14,12 +14,24 @@ pub struct Snapshot {
 impl Repository {
     pub fn changed(&self, base: &str) -> Result<Vec<String>, String> {
         let mut paths = BTreeSet::new();
-        for bytes in [
-            self.command(&["diff", "--no-renames", "--name-only", "-z", base, "--"])?,
-            self.command(&["ls-files", "--others", "--exclude-standard", "-z"])?,
+        for (untracked, bytes) in [
+            (
+                false,
+                self.command(&["diff", "--no-renames", "--name-only", "-z", base, "--"])?,
+            ),
+            (
+                true,
+                self.command(&["ls-files", "--others", "--exclude-standard", "-z"])?,
+            ),
         ] {
             for part in bytes.split(|b| *b == 0).filter(|p| !p.is_empty()) {
-                paths.insert(String::from_utf8(part.to_vec()).map_err(|e| e.to_string())?);
+                let path = String::from_utf8(part.to_vec()).map_err(|e| e.to_string())?;
+                // GitHub #1170: an agent CLI may create its own config at the root (tools may not write there,
+                // see guard::spelling::metadata); a new one is runtime state, never a deliverable or a scope breach.
+                if untracked && (path.starts_with(".codex/") || path.starts_with(".claude/")) {
+                    continue;
+                }
+                paths.insert(path);
             }
         }
         Ok(paths.into_iter().collect())
