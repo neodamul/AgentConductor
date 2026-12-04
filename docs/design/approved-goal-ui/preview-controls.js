@@ -9,7 +9,7 @@ function renderTaskDetails(card){
  const limited=state[3]==='limited';
  panel.querySelector('[data-detail-field="restriction"]').textContent=state[0]==='error'||limited?state[1]:'기록된 사용 제한이 없습니다.';
  panel.querySelector('[data-detail-field="tools"]').textContent=view==='g'?'승인 대기 1건 · npm install jsonwebtoken@9 · 네트워크 접근':'대기 중인 도구 요청이 없습니다.';
- panel.querySelector('[data-detail-field="tokens"]').textContent='보고되지 않음';
+ {const usage=tokenUsageFor(task.id);panel.querySelector('[data-detail-field="tokens"]').textContent=usage.input==null?'보고되지 않음':`입력 ${tokenNumber(usage.input)} / 출력 ${tokenNumber(usage.output)}`;}
  panel.querySelector('[data-detail-field="duration"]').textContent=document.getElementById('outline-elapsed').textContent;
  panel.querySelector('[data-detail-field="completion"]').textContent=document.getElementById('outline-completed').textContent;
  const agent=panel.querySelector('[data-detail-agent]');agent.value=task.previewAgent||task.agent;
@@ -33,7 +33,7 @@ document.querySelectorAll('.main>.card[data-show="b"],.main>.card[data-show="g"]
  <section><h3>검토 후보</h3><p class="detail-muted">검증을 마친 통합 후보의 diff와 테스트를 확인한 뒤 승인합니다.</p><div class="detail-inline"><button class="btn q" data-detail-review>검토·병합로 이동</button><button class="btn q" disabled>승인</button><button class="btn q" disabled>거절</button></div><p class="detail-muted">현재 작업 단계에서는 머지할 수 없습니다.</p></section>
  <section><h3>도구 요청</h3><p data-detail-field="tools"></p></section>
  <section><h3>계정 사용량 <button class="detail-refresh" data-detail-quota aria-label="상세 사용량 새로고침">↻</button></h3><p data-detail-field="quota"></p><p class="detail-muted">계정이 공유하는 한도이며 잔여 현금이 아닙니다.</p></section>
- <section><h3>세션 지표</h3><dl><dt>보고된 토큰</dt><dd data-detail-field="tokens"></dd><dt>작업 경과</dt><dd data-detail-field="duration"></dd><dt>완료 작업</dt><dd data-detail-field="completion"></dd><dt>비용</dt><dd>보고되지 않음</dd></dl><p class="detail-muted">구독 비용을 토큰 수로 추정하지 않습니다.</p></section><p class="detail-muted" data-detail-notice role="status"></p>`;
+ <section><h3>세션 지표</h3><dl><dt>보고된 토큰</dt><dd data-detail-field="tokens"></dd><dt>작업 경과</dt><dd data-detail-field="duration"></dd><dt>완료 작업</dt><dd data-detail-field="completion"></dd><dt>비용</dt><dd>보고되지 않음</dd></dl><p class="detail-muted">구독 비용을 토큰 수로 추정하지 않습니다.</p><button type="button" class="btn q" data-detail-usage onclick="openTokenUsage()">Goal 토큰 사용량</button></section><p class="detail-muted" data-detail-notice role="status"></p>`;
  for(const label of ['활동','상세']){const old=[...tabs.children].find(el=>el.textContent===label),button=document.createElement('button');button.type='button';button.textContent=label;button.className=old.className;button.setAttribute('aria-pressed',String(label==='활동'));old.replaceWith(button);button.onclick=()=>{const open=label==='상세';activity.hidden=open;details.hidden=!open;tabs.querySelectorAll('.on').forEach(tab=>tab.classList.remove('on'));button.classList.add('on');tabs.querySelectorAll('button').forEach(tab=>tab.setAttribute('aria-pressed',String(tab===button)));if(open)renderTaskDetails(card);body.scrollTop=0;};}
 });
 const inspectorDetails=document.querySelector('.card[data-show="b"] .task-detail-content');

@@ -323,3 +323,9 @@ row. The step tabs follow immediately. Expand to reveal the full Goal and the
 secondary run details. Collapse to reclaim that space without affecting selection.
 Activity rows use less padding above their timestamps and messages. The Raw Logs
 tab renders Markdown with hard line breaks and keeps structured records readable.
+
+Goal token usage (GitHub #1169): the task inspector's session metrics show the selected task's reported
+input/output tokens and a "Goal 토큰 사용량" button. It opens a dialog with the Goal total (input, output,
+total), a by-agent table (agent, task count, input, output, total) and a by-task table (T#, summary, agent,
+input, output, total). A task's tokens are the sum of every usage report across its attempts; tasks that never
+reported usage say "보고되지 않음" and are left out of the totals, and the note says how many tasks reported.
