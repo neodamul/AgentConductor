@@ -319,6 +319,7 @@ Trace: R-119 -> BG-74 -> SF-106 -> UC-109 -> FR-104 -> QAS-115 -> DD-128. Source
 
 ### FR-105 Interruptions and silent workers are visible
 The Agent Room shows when a run was interrupted and recovered (banner history and coordinator Activity), collapses a worker's consecutive thinking_tokens events into one line (Thinking… n updates, last at hh:mm) instead of empty Thinking tokens rows, and warns when a running task has produced no output for several minutes or its process is gone, suggesting Recover.
+The footer clips each status line separately with a full-text disclosure. Compact replan spacing applies while the review panel displays an active Phase replan (#1163).
 Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Source: user request, 2026-10-13.
 
 ### FR-106 Reassign tasks that have not started while the run is working

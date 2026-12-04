@@ -6,4 +6,4 @@ Provider arrival time comes from the task event receipt. Coordinator judgments a
 
 See the [approved preview](../../docs/design/activity-coordinator-report/preview.html) and [implementation plan](../../docs/07-implementation-plan.md).
 
-For #1161, desktop WebViews that deny local storage still get a Goal-local fold state for the lifetime of the Room. The passive direct-write notice sits directly below the report and can be dismissed for that run. External-edit warnings remain visible through the diagnostics path.
+For #1161, desktop WebViews that deny local storage still get a Goal-local fold state for the lifetime of the Room. The passive direct-write notice can be dismissed for that run. Since #1163, it shares the Room footer with the current task status. Both lines show their full text on hover or keyboard focus and clear when they no longer apply. External-edit warnings remain visible through the diagnostics path.

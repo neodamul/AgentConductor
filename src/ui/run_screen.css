@@ -73,7 +73,7 @@
 #run-screen .task-notice-raw summary{cursor:pointer;font-size:12px}
 #run-screen .tool-decision button.quiet{background:transparent}
 /* GitHub #689: the approval-waiting card shows the summary and a footer; the tabs and the direction field wait behind it. */
-#run-screen #run-goal-info{height:36px;min-height:36px;max-height:36px;flex:none;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#run-screen #run-goal-info{height:36px;min-height:36px;max-height:36px;flex:none;display:flex;align-items:center;gap:12px;margin-bottom:0}
 #run-screen #run-goal-info .goal-info-content{flex:1;min-width:0;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;line-height:normal;color:var(--soft)}
 #run-screen .room-card.review-only :is(.view-tabs,.view,.composer,#task-status){display:none}
 #run-screen .room-card.revising :is(.view-tabs,.view){display:none}

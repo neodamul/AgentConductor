@@ -25,6 +25,8 @@ async function main() {
       Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Access is denied for this document','SecurityError');}});
       SIM.room.report.direct_workspace=true;
       SIM.room.report.plan.workspace_mode='shared';
+      SIM.room.report.plan.tasks[0].paths=['src/first-owned.txt','docs/'+'long-'.repeat(40)+'last-owned.md'];
+      SIM.room.activity['task-1']={quiet_ms:49000,tool:{name:'Bash',running_ms:49000},process:'unknown'};
     `)});`);
     await browser.goto(url);
     const waitFor = async (code, label) => {
@@ -48,11 +50,36 @@ async function main() {
     await browser.eval(toggle+'.click()');
     assert.equal(await browser.eval(toggle+".getAttribute('aria-expanded')"), 'true');
     assert.equal(await browser.eval('!'+notice+'.hidden'), true);
-    const gap = await browser.eval(notice+'.getBoundingClientRect().top-'+report+'.getBoundingClientRect().bottom');
-    assert.ok(gap>=0&&gap<=8, 'report and notice gap: '+gap);
+    const footer = documentId => q(documentId)+".closest('footer.statusbar')";
+    const activity = q('task-activity'), message = q('live-write-message');
+    assert.equal(await browser.eval(footer('live-write-notice')+'=== '+footer('connection')+' && '+footer('task-activity')+'=== '+footer('connection')),true,'both lines are in the connection footer');
+    for (const tab of ['review','logs','knowledge','activity']) {
+      await browser.eval(`document.querySelector('[data-tab="${tab}"]').click()`);
+      assert.equal(await browser.eval(`!${notice}.hidden&&!${activity}.parentElement.hidden`),true,`footer statuses persist in ${tab}`);
+    }
+    const placement = await browser.eval(`[ ${q('connection')},${activity},${message} ].map(e=>e.getBoundingClientRect().left)`);
+    assert.ok(placement[0]<placement[1] && placement[1]<placement[2], 'connection followed by tool and direct-write status');
+    assert.match(await browser.eval(activity+'.title'), /Bash/);
+    assert.match(await browser.eval(message+'.title'), /first-owned.*last-owned/);
+    const measured = await browser.eval(`(() => {
+      const e=${message}, css=getComputedStyle(e);
+      return {wrap:css.whiteSpace,clip:css.textOverflow,wide:e.scrollWidth>e.clientWidth};
+    })()`);
+    assert.deepEqual(measured,{wrap:'nowrap',clip:'ellipsis',wide:true});
+    await browser.viewport(640,900);
+    const edges = await browser.eval(`(() => {
+      const footer=${footer('connection')};
+      const content=[${activity},${message},${close}].map(e=>e.getBoundingClientRect());
+      const boundary=footer.getBoundingClientRect();
+      return content.every(r=>r.width>0&&r.right<=boundary.right&&r.top>=boundary.top&&r.bottom<=boundary.bottom);
+    })()`);
+    assert.equal(edges,true,'both texts and the dismiss control fit the 640px footer');
+    await browser.tab();
+    await browser.eval(message+'.focus()');
+    assert.match(await browser.eval(`getComputedStyle(${notice},'::after').content`), /last-owned/);
     await browser.eval(close+'.focus();'+close+'.click()');
     assert.equal(await browser.eval(notice+'.hidden'), true);
-    assert.equal(await browser.eval('document.activeElement==='+q('activity')), true, 'dismiss hands focus to the log');
+    assert.equal(await browser.eval('document.activeElement==='+q('connection')), true, 'dismiss returns focus to the footer connection');
     await browser.eval("activityFixture.reports.push({seq:4,at:Date.now(),kind:'review',text:'After dismissal'}); document.dispatchEvent(new Event('visibilitychange'));");
     await waitFor(q('activity-report-summary')+".textContent.includes('After dismissal')",'activity refreshes after dismissal');
     assert.equal(await browser.eval(q('notice')+".textContent.includes('Access is denied')"), false, 'no storage error reaches the Room');
@@ -62,7 +89,9 @@ async function main() {
     assert.equal(await browser.eval(notice+'.hidden'), true);
     await browser.eval("SIM.room.owned_changes=[]; SIM.room.run_dir='/tmp/sim-other-run'; document.dispatchEvent(new Event('visibilitychange'));");
     await waitFor('!'+notice+'.hidden','another direct-write run shows its own notice');
-    console.log('Room report fold, denied storage, notice gap and dismissal passed');
+    await browser.eval("SIM.room.report.state='stopped'; document.dispatchEvent(new Event('visibilitychange'));");
+    await waitFor(notice+'.hidden&&'+activity+".textContent===''", 'transient status clears when the run stops');
+    console.log('Room footer: placement, full text, keyboard disclosure and lifecycle passed');
   } finally {
     try { await browser?.close(); } finally { fs.rmSync(dir,{recursive:true,force:true,maxRetries:10,retryDelay:100}); }
   }

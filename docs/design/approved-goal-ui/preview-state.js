@@ -63,6 +63,28 @@ document.querySelectorAll('[data-rail]').forEach(button=>button.setAttribute('ar
  const quota=document.getElementById('usage-popover');if(quota)quota.hidden=true;
  document.querySelectorAll('[data-usage]').forEach(button=>button.setAttribute('aria-expanded','false'));
 }
+const dismissedFooterWrites=new Set();
+function setFooterStatus(id,text){
+ const label=document.getElementById(id),slot=label.parentElement;
+ label.textContent=label.title=slot.dataset.full=text;
+ slot.hidden=!text;
+}
+function renderFooterStatus(view){
+ const active=['b','g','h','f'].includes(view);
+ const activity=view==='b' ? ['● Edit(src/auth/refresh.rs) · 마지막 출력 8초 전','task-1 완료 대기',''][selectedOutlineTask]
+   : view==='g' ? '도구 승인 대기' : '';
+ setFooterStatus('preview-task-activity',activity);
+ const paths=outlineTasks.map(task=>task.path).join(', ');
+ const notice=active&&!dismissedFooterWrites.has(selectedGoalId)
+   ? '작업이 워크스페이스에 직접 씁니다. 실행 중 소유 경로를 수정하지 마세요. '+paths : '';
+ setFooterStatus('preview-live-write',notice);
+}
+document.getElementById('preview-live-write-dismiss').onclick=()=>{
+ dismissedFooterWrites.add(selectedGoalId);
+ setFooterStatus('preview-live-write','');
+ document.querySelector('.status-connection').focus({preventScroll:true});
+};
+
 function updateTaskOutline(view){
  selectRail(['i','j','e'].includes(view)?'agents':'tasks');
  const complete=['f','c','d'].includes(view);
@@ -81,6 +103,7 @@ function updateTaskOutline(view){
  button.setAttribute('aria-label',outlineTasks[index].id+' '+outlineTasks[index].title+' — '+description);
  });
  renderOutlineSelection(view);
+ renderFooterStatus(view);
 }
 function renderOutlineSelection(view){
  const task=outlineTasks[selectedOutlineTask];

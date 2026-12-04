@@ -230,7 +230,7 @@ Each newly opened run starts on Activity. Within the same run, periodic refresh 
 
 In Review and merge, selecting a task in the Steps/Tasks list shows that task without the integration summary. Select the integration row to return to its changed files, tests and decision controls.
 
-The **Activity** tab shows the direct-write notice below the coordinator report. You can dismiss it for the current run. AgentConductor still warns if it detects an external edit.
+In the Room footer, the current task activity and direct-write notice appear beside **Connected: local run**. Hover over either line or focus it with Tab to read the full text, including every owned path. You can dismiss the direct-write notice for the current run. AgentConductor still warns if it detects an external edit.
 
 ### 1.7 Tool decisions and verification
 

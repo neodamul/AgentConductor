@@ -94,7 +94,7 @@ function runAttention(s) {
   }
   if (s?.report?.state !== 'running') return ''; if (s.stopping) return acMessage("room.stopping_run"); if (s.runner === 'absent' && s.job?.state !== 'running') return acMessage("room.runner_absent"); return ''; }
 let activitySeen = null, activityAt = 0, lastSnapshotAt = 0, connectionWaited = false;
-function renderActivity() { const el = $('task-activity'); if (!el) return; const a = snapshot?.activity?.[task()?.id]; if (snapshot !== activitySeen) { activitySeen = snapshot; activityAt = Date.now(); } const lines = coordinatorView ? [] : a ? activityLines(a, Date.now() - activityAt) : [pendingReason(snapshot.report, selected, Date.now())].filter(Boolean); const text = lines.join(' · '); el.style.visibility = text ? 'visible' : 'hidden'; if (el.textContent !== text) { el.textContent = text; el.title = text; } renderLive(); }
+function renderActivity() { if (!snapshot) return; const a = task()?.status === 'running' ? snapshot.activity?.[task().id] : null; if (snapshot !== activitySeen) { activitySeen = snapshot; activityAt = Date.now(); } const lines = coordinatorView || snapshot.report.state !== 'running' ? [] : a ? activityLines(a, Date.now() - activityAt) : [pendingReason(snapshot.report, selected, Date.now())].filter(Boolean); setRoomFooterText('task-activity', lines.join(' · ')); renderLive(); }
 // Live facts are redrawn every second from recorded times, so a slow reply never freezes them; the age of the last snapshot is said after 5 s.
 function renderLive() {
   if (!snapshot) return; const r = snapshot.report, now = Date.now(), extra = now - activityAt;
@@ -102,7 +102,7 @@ function renderLive() {
   AC_I18N.bind($('rail-elapsed'), () => railElapsed(r, now));
   const detail = $('final-detail'); if (detail && snapshot.verification) { const text = verificationText(snapshot.verification, now); if (detail.textContent !== text) detail.textContent = text; }
   const job = snapshot.job; if (AC_QUOTA_WAIT(job)) AC_I18N.bind($('quota-source'), () => AC_QUOTA_WAIT(snapshot.job)); AC_I18N.bind($('job-state'), () => (busy() && job.kind !== 'quota' ? pretty(job.kind) + acMessage("room.in_progress") + (job.started_ms ? ' · ' + formatAge(now - job.started_ms) : '') : job?.state === 'failed' && job.kind !== 'quota' ? acMessage("room.action_needs_attention") : ''));
-  // GitHub #979: the footer slot shows only the local connection; silence goes to the attention banner.
+  // GitHub #979: the connection slot stays separate from the attention banner.
   const stale = AC_STALE(lastSnapshotAt, now), waiting = AC_WAIT.text(now); if (stale || waiting) AC_I18N.bind($('connection'), () => stale ? acMessage("room.local_connection_unavailable") : waiting); else if (connectionWaited && !pollFailures) AC_I18N.bind($('connection'), () => acMessage("room.connected_local_run")); connectionWaited = !!(stale || waiting); $('connection').classList.toggle('stale', !!stale);
   const box=$('run-attention'),attention=runAttention(snapshot)||stale;AC_I18N.text(box,attention);box.hidden=!attention;renderRunContext();
 }

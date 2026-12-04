@@ -481,6 +481,7 @@ Trace: R-119 -> BG-74 -> SF-106 -> UC-109 -> FR-104 -> QAS-115 -> DD-128. Source
 Status: Amended by UC-149 (R-159).
 The Agent Room shows when a run was interrupted and recovered (banner history and coordinator Activity), collapses a worker's consecutive thinking_tokens events into one line (Thinking… n updates, last at hh:mm) instead of empty Thinking tokens rows, and warns when a running task has produced no output for several minutes or its process is gone, suggesting Recover.
 During a shared direct-write run, the operator may dismiss the Activity notice for that run. A detected external edit still appears as a warning.
+For #1163, the operator can disclose the complete footer text and continue to see the active Phase and coordinator progress during a replan.
 Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Source: user request, 2026-10-13.
 
 ### UC-111 Reassign tasks that have not started while the run is working

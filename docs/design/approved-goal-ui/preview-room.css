@@ -6,3 +6,23 @@
 .raw-log p,.raw-log pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .raw-log > * + *{margin-top:.65em}
 .raw-log pre{font:inherit}
+
+/* #1163: transient Room information shares the app footer. */
+.status{position:relative}
+.status-connection{max-width:45%;min-width:0}
+.status-connection>span:last-child,.footer-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.status .footer-status:not([hidden]){display:flex;align-items:center;min-width:0;gap:4px;border-inline-start:1px solid var(--line);padding-inline-start:8px}
+.footer-status-text{line-height:18px;font-variant-numeric:tabular-nums}
+.footer-status:has(.footer-status-text:focus)::after{content:attr(data-full);position:absolute;inset-inline:15px;bottom:calc(100% + 4px);z-index:4;padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.footer-write{color:var(--warn)}
+#preview-live-write-dismiss{flex:none;width:24px;height:24px;border:0;padding:0;background:transparent;color:inherit;font:inherit;font-size:16px}
+
+/* Shared compact tab headers leave more space for the content. */
+.main>.goal-info{margin-bottom:6px}
+.main>.card>.cardhead{padding-bottom:6px}
+/* The pending replan puts its progress directly under the heading. */
+#plan-card.plan-pending-card>.cardhead{margin-bottom:0;padding-bottom:0;box-shadow:none}
+#plan-card.plan-pending-card #plan-heading{margin:4px 0}
+#plan-card.plan-pending-card .row.plan-pending{padding:6px 10px;background:var(--accent-soft);color:var(--ink);line-height:1.5}
+#plan-card.plan-pending-card :is(.phase,.plan-selected-detail),
+.win:has(.plan-pending-card) #rail-tasks-panel :is(.phase-tree,.outline-run-status,.outline-note){display:none}

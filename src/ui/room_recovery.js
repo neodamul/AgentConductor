@@ -1,23 +1,30 @@
 // #927: errors belong to the task card; recovery uses its footer, not a second run banner.
 let repairOpen=false,recoveryKey='';
 const dismissedLiveWrites = new Set();
+function setRoomFooterText(id, text) {
+ const el = $(id), slot = el.parentElement;
+ slot.hidden = !text;
+ if (el.textContent === text) return;
+ el.textContent = text;
+ el.title = text;
+ slot.dataset.full = text;
+}
 function renderRunContext() {
  const r=snapshot.report,interrupted=$('run-interruptions'),ownership=$('owned-file-warning'),changed=snapshot.owned_changes||[];
  AC_I18N.bind(interrupted,()=>interruptionText(snapshot.interruptions));interrupted.hidden=!snapshot.interruptions?.length;
  const direct = r.direct_workspace && r.plan.workspace_mode === 'shared';
  ownership.hidden = !direct || !changed.length;
  AC_I18N.bind(ownership, () => acMessage('room.owned_edit_detected', {paths:changed.join(', ')}));
- $('live-write-notice').hidden = !direct || changed.length > 0 || r.state !== 'running' ||
-   dismissedLiveWrites.has(snapshot.run_dir);
- AC_I18N.bind($('live-write-message'), () => acMessage('room.owned_edit_warning',
-   {paths:r.plan.tasks.flatMap(t=>t.paths).join(', ')}));
+ const showWrite = direct && !changed.length && r.state === 'running' && !dismissedLiveWrites.has(snapshot.run_dir);
+ setRoomFooterText('live-write-message', showWrite ? acMessage('room.owned_edit_warning',
+   {paths:r.plan.tasks.flatMap(t=>t.paths).join(', ')}) : '');
  $('run-context').hidden=[...$('run-context').children].every(e=>e.hidden);
  $('run-diagnostics').hidden=$('run-context').hidden&&$('run-error').hidden;
 }
 function dismissLiveWriteNotice() {
  dismissedLiveWrites.add(snapshot.run_dir);
- $('live-write-notice').hidden = true;
- $('activity').focus({preventScroll:true});
+ setRoomFooterText('live-write-message', '');
+ $('connection').focus({preventScroll:true});
 }
 function renderRunRecovery(r) {
  // GitHub #1001: an active run (automatic repair resumed it) keeps its previous error as history, not as an operator-action error.

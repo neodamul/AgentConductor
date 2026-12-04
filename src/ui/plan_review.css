@@ -81,3 +81,6 @@
 #start-panel-review .plan-removed .task-oneline{grid-column:2/-1}
 
 #start-panel-review.plan-pending :is(#start-plan-phases,#start-plan-summary,#start-task-tools,.plan-sources){display:none}
+/* #1163: put the coordinator progress directly below the replan heading. */
+#start-panel-review.plan-pending>.section-title{margin-bottom:0;padding-bottom:0;box-shadow:none}
+#start-panel-review.plan-pending>#start-plan-progress{margin-top:8px;padding:6px 10px}
