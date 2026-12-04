@@ -4,6 +4,16 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.28
+
+- Goal token usage: each run Goal in the Goal list has a Tokens button that shows the Goal's input, output and total tokens by agent and by task, summed over every retry; tasks that never reported usage are listed but left out of the totals (#1169).
+- Goal list rows keep the Goal text wide: the state, the main action (now with its icon) and the tools sit in one column on the right, with delete set apart (#1169).
+- Expand/Collapse toggles are small accent chevron buttons everywhere (Goal, task instruction, plan history, results, verification), with the words kept as their accessible name and tooltip (#1165).
+- The Room verification card folds each test row like the plan screen Phases and shows the test command as a readable command line (#1159).
+- The coordinator report folds again in the desktop app, and the direct-write notice no longer takes run space (#1161); the running-tool status and the direct-write notice move to the app footer (#1163).
+- Notification and other safe settings can be saved while a workspace job runs, and a refused save keeps your edits in the dialog (#1167).
+- A file outside the owned paths that appears after verification (for example an agent CLI config) now stops the approval with its path and the scope recovery, instead of silently offering the same approval again (#1170).
+
 ## v0.2.27
 
 - Rewriting a Goal with the coordinator no longer times out: the rewrite works only from the Goal text and your clarification answers, without exploring the repository, and a first silent timeout is retried once within the same five-minute limit (#1146).

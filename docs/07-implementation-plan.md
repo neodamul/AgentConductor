@@ -4636,3 +4636,24 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Task: maintain validated, revision-checked notification saves and preserve failed dialog edits.
 - [x] Verify: hold a real planner open and exercise rejection, persistence and retry in the Rust and browser regressions.
 - [ ] Completed: include the change in the 0.2.28 grouped build.
+
+## #1169 Goal token usage by agent and by task
+
+- [x] Plan: open a Goal's token usage from its Goal list row (labelled Tokens button), as in the approved mock; the row stacks state, main action and tools on the right.
+- [x] Task: add the read-only `goal_usage` startup request over the Goal's Phase runs and selected run; sum each task's reported usage over every attempt (Result events summed, else the last report).
+- [x] Verify: Store usage regression, browser dialog check in light/ko and dark/en, Goal row layout, design parity for the Tokens button.
+- [ ] Completed: include the change in the 0.2.28 grouped build.
+
+## #1170 Out-of-scope approval refusal (DD-172)
+
+- [x] Plan: an out-of-scope file that appears after verification fails the run with the out-of-scope error instead of re-offering the same approval.
+- [x] Task: `refuse_out_of_scope` in approval and merge; the Room's scope recovery shows the paths.
+- [x] Verify: folder workflow regression with an agent CLI config file written after verification.
+- [ ] Completed: include the fix in the 0.2.28 grouped build.
+
+## 0.2.28 release preparation
+
+- [x] Plan: release #1159 (PR #1160), #1161 (PR #1162), #1163 (PR #1164), #1165 (PR #1166), #1167 (PR #1168), #1169 (PR #1172) and #1170 (PR #1171), all ordered into 0.2.28.
+- [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
+- [ ] Verify: run the full local suite, then the single release PR CI.
+- [ ] Complete: merge, tag v0.2.28 and publish.
