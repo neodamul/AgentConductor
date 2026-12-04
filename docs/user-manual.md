@@ -230,6 +230,8 @@ Each newly opened run starts on Activity. Within the same run, periodic refresh 
 
 In Review and merge, selecting a task in the Steps/Tasks list shows that task without the integration summary. Select the integration row to return to its changed files, tests and decision controls.
 
+The **Activity** tab shows the direct-write notice below the coordinator report. You can dismiss it for the current run. AgentConductor still warns if it detects an external edit.
+
 ### 1.7 Tool decisions and verification
 
 The following tool gates apply to guarded `native_callback` profiles. Confirmed full-access Claude/Codex profiles bypass native per-tool prompts; plan review and final candidate approval still apply.

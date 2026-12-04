@@ -136,7 +136,8 @@ function selectCoordinator() {
   coordinatorView=true;$('feedback').value=drafts.get(COORDINATOR_DRAFT)||'';renderSnapshot();loadTask();
 }
 function changeTab(tab) {
-  activeTab=tab;for(const el of document.querySelectorAll('[data-tab]')){const active=el.dataset.tab===tab;el.classList.toggle('active',active);el.setAttribute('aria-selected',String(active));}
+  activeTab=tab;$('live-write-dismiss').onclick=dismissLiveWriteNotice;
+for(const el of document.querySelectorAll('[data-tab]')){const active=el.dataset.tab===tab;el.classList.toggle('active',active);el.setAttribute('aria-selected',String(active));}
   for(const name of ['activity','review','logs','knowledge'])$(name+'-view').hidden=name!==tab;
   if(tab==='activity')activityTimelineShown();
   if(tab==='logs'){formatRawLog($('stdout'));formatRawLog($('stderr'));}

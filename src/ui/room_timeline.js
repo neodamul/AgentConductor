@@ -1,6 +1,6 @@
 // #1124: a task or coordinator view has its own scroll position and unread rows.
 let activityCurrent = null, activityRun, activitySeenTimer;
-const activityViews = new Map();
+const activityViews = new Map(), activityFolds = new Map();
 const activityTime = at => Number.isFinite(at) && at > 0 && Number.isFinite(new Date(at).getTime());
 
 function activityClock(at, short = false) {
@@ -70,11 +70,18 @@ function renderActivityReport(reports, state) {
     $('activity-report-content').hidden = next;
     summary.hidden = !next;
   };
-  fold(localStorage.getItem(foldKey) === 'true');
+  // Some desktop WebViews deny storage access. The Room still owns the active fold.
+  if (!activityFolds.has(foldKey)) {
+    let saved = false;
+    try { saved = window.localStorage.getItem(foldKey) === 'true'; } catch {}
+    activityFolds.set(foldKey, saved);
+  }
+  fold(activityFolds.get(foldKey));
   $('activity-report-toggle').onclick = () => {
-    const next = $('activity-report-toggle').getAttribute('aria-expanded') === 'true';
-    localStorage.setItem(foldKey, String(next));
+    const next = !activityFolds.get(foldKey);
+    activityFolds.set(foldKey, next);
     fold(next);
+    try { window.localStorage.setItem(foldKey, String(next)); } catch {}
     activityScheduleSeen();
   };
   const historyToggle = $('activity-history-toggle');
