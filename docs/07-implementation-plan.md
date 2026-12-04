@@ -3827,6 +3827,15 @@ Trace: R-210 / UC-202 / DD-222.
 
 Trace: R-210 / UC-202 / DD-222.
 
+### Collapsible Integration verification rows — GitHub #1159 (0.2.28)
+
+Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / QAS-209 / DD-222.
+
+- [x] Plan: trace verification rendering, Room polling, and the approved Step 5 mock.
+- [x] Task: keep one-line summaries, add keyboard-operable details, and join command arguments for display.
+- [x] Verify: 640px behavior and all four light/dark 840px/1280px Step 5 design comparisons passed locally.
+- [ ] Complete: include the fix in the grouped release validation and refresh affected screenshots.
+
 ### Optimize prompt uses the coordinator chosen on the screen — GitHub #680
 
 - [x] Plan: `optimizeUi` captures and saves the draft before `optimize_goal` (the worker reads the saved coordinator), sends the new revision, stops when the save fails, and without a coordinator shows `startup.optimize_coordinator_required` and opens the Workspace step.

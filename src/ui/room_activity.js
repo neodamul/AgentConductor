@@ -56,9 +56,53 @@ function formatRawLog(view) {
 const thinkingUpdate=e=>{const r=e?.payload||{};return r.type==='thinking_tokens'||(r.type==='system'&&r.subtype==='thinking_tokens');};
 function collapseThinking(events){const out=[];for(const e of events){const last=out.at(-1);if(!thinkingUpdate(e))out.push({event:e});else if(last?.thinking){last.thinking.count++;last.thinking.last=e.seq;last.thinking.at=e.at;}else out.push({thinking:{count:1,first:e.seq,last:e.seq,at:e.at}});}return out;}
 function interruptionText(list){if(!list?.length)return '';const last=list.at(-1);return acMessage("room.interrupted_recovered",{value1:list.length,value2:new Date(last.at).toLocaleTimeString(),value3:pretty(last.status)});}
-// GitHub #597: the verify card lists each task's integration test like the mock's `.row`s.
-function verifyRows(r){const box=document.getElementById('verify-rows'),done=r.tasks.every(x=>x.status==='completed'),text={pass:()=>acMessage("room.verify_pass"),fail:()=>acMessage("room.verify_fail"),run:()=>acMessage("room.verify_run"),wait:()=>acMessage("room.verify_wait")},glyph={pass:'✓',fail:'✕',run:'…',wait:'·'};const rows=r.tasks.map((t,i)=>{const test=r.tests.find(x=>x.task===t.id),state=test?((test.passed??(test.exit_code===0&&!test.timed_out))?'pass':'fail'):done?'run':'wait',row=document.createElement('div'),cell=(cls,label)=>{const c=document.createElement('span');c.className=cls;AC_I18N.label(c,label);return c;};row.className='verify-row';const secs=test?.duration_ms!=null?Math.max(1,Math.round(test.duration_ms/1000)):null,log=document.createElement('button');log.type='button';log.className='verify-log';AC_I18N.label(log,()=>acMessage('room.verify_log'));log.onclick=()=>{selectTask(i);changeTab('logs');};log.hidden=state==='wait';// GitHub #730: duration and the task's log, as in the mock
-row.append(cell('n',glyph[state]),cell('t',taskLine(r.plan.tasks[i]?.prompt)||t.id),cell('s',r.plan.tasks[i]?.test_command||'—'),cell('s verify-'+state,()=>text[state]()+(secs?' · '+acMessage('room.verify_seconds',{value1:secs}):'')),log);return row;});box.replaceChildren(...rows);box.hidden=!rows.length;}
+// GitHub #1159: carry row disclosure and keyboard focus through each poll by task ID.
+function verifyRows(r) {
+  const box = $('verify-rows'), done = r.tasks.every(t => t.status === 'completed');
+  const previous = new Map([...box.children].map(row => [row.dataset.task, row]));
+  const active = document.activeElement;
+  const statusLabels = {pass:'room.verify_pass', fail:'room.verify_fail', run:'room.verify_run', wait:'room.verify_wait'};
+  const glyph = {pass:'✓', fail:'✕', run:'…', wait:'·'};
+  let nextFocus;
+  const rows = r.tasks.map((task, index) => {
+    const test = r.tests.find(t => t.task === task.id);
+    const spec = r.plan.tasks.find(t => t.id === task.id);
+    const state = test ? ((test.passed ?? (test.exit_code === 0 && !test.timed_out)) ? 'pass' : 'fail') : done ? 'run' : 'wait';
+    const secs = test?.duration_ms != null ? Math.max(1, Math.round(test.duration_ms / 1000)) : null;
+    const row = node('div', undefined, 'verify-row'), before = previous.get(task.id);
+    row.dataset.task = task.id;
+    const detail = node('div', undefined, 'verify-detail');
+    detail.id = 'verify-detail-' + index;
+    const description = spec?.prompt || task.id;
+    detail.append(node('div', description), node('code', spec?.test_command?.join(' ') || '—'));
+    const toggle = node('button', undefined, 'verify-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', detail.id);
+    const title = node('span', taskLine(description) || task.id, 't');
+    title.title = title.textContent;
+    const more = node('span', undefined, 's');
+    toggle.append(title, more);
+    const setOpen = open => {
+      detail.hidden = !open;
+      toggle.setAttribute('aria-expanded', String(open));
+      AC_I18N.bind(more, () => acMessage(open ? 'startup.plan_row_collapse' : 'startup.plan_row_expand'));
+    };
+    setOpen(before?.querySelector('.verify-toggle')?.getAttribute('aria-expanded') === 'true');
+    toggle.onclick = () => setOpen(detail.hidden);
+    const log = node('button', () => acMessage('room.verify_log'), 'verify-log');
+    log.type = 'button';
+    log.onclick = () => { selectTask(index); changeTab('logs'); };
+    log.hidden = state === 'wait';
+    const status = node('span', () => acMessage(statusLabels[state]) +
+      (secs ? ' · ' + acMessage('room.verify_seconds', {value1:secs}) : ''), 's verify-' + state);
+    row.append(node('span', glyph[state], 'n'), toggle, status, log, detail);
+    if (before?.contains(active)) nextFocus = active.classList.contains('verify-log') && !log.hidden ? log : toggle;
+    return row;
+  });
+  AC_I18N.replace(box, ...rows);
+  box.hidden = !rows.length;
+  if (nextFocus?.isConnected) nextFocus.focus({preventScroll:true});
+}
 // GitHub #598: from approval on the card is the mock's review card: changed files, integration tests, the coordinator's recommendation.
 function reviewMode(r){return ['waiting_approval','rejected','approved','completed'].includes(r.state);}
 function reviewSummary(r){const box=document.getElementById('review-summary'),on=reviewMode(r)&&!!review&&!!r.candidate;box.hidden=!on;document.getElementById('verify-rows').hidden=on||document.getElementById('verify-rows').hidden;if(!on)return;const stamp=JSON.stringify([snapshot.run_dir,r.state,r.error,r.candidate.commit]);if(reviewSummary.evidence===review&&reviewSummary.stamp===stamp)return;reviewSummary.evidence=review;reviewSummary.stamp=stamp;const list=acResultView.files(review.diff),t=acResultView.tests(review.test_output),good=t.total>0&&t.passed===t.total&&!r.error,el=(tag,cls,label)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(label!==undefined)AC_I18N.label(e,label);return e;},part=(label,value)=>{const st=el('div','st');st.append(el('span','l',label),el('span','v',value));return st;},stat=el('div','stat'),files=el('div','files');stat.append(part(()=>acMessage("room.review_files"),String(list.length)),part(()=>acMessage("room.review_tests"),()=>acMessage("room.review_tests_passed",{value1:t.passed,value2:t.total})),part(()=>acMessage(r.state==='completed'?"room.review_historical_verdict":"room.review_verdict"),()=>r.state==='completed'?acMessage("room.review_approved_historically"):good?acMessage("room.review_recommend"):acMessage("room.review_attention")));for(const f of list)files.append(acResultView.fileRow(f,'div'));if(good)stat.children[1].lastChild.classList.add('ok');box.replaceChildren(stat,files);}

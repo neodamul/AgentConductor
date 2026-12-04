@@ -517,6 +517,7 @@ Stimulus: the operator opens a run from the Workspace screen and uses tabs 1 to 
 Amendment #439 (2026-11-04): Given an OpenCode profile without its desktop application, native snapshots and both avatar factories use the pinned SVG locally. Verify source revision/SHA-256, a valid inline mark in light/dark at 840/1280px, bounded data URLs and unchanged custom fallback.
 For #1096, the Room stepper bottom and card top share a boundary in light and dark themes at 840px and 1280px.
 For #1148, the Workspace save hint stays readable at 640 CSS pixels. Agent cards expose full names, reorder and remove targets measure at least 24 by 24 CSS pixels, Add text reaches 4.5:1 in both themes, and the quota glyph stays static when reduced motion is enabled.
+For #1159, a long description at 640 CSS pixels stays on one line with the command hidden. Expansion reveals the full text and space-separated arguments. Run polling preserves the expanded row and keyboard focus. Switching runs resets expansion.
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 ### QAS-121 Documentation language and release consistency
