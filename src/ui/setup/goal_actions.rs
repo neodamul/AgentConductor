@@ -95,6 +95,95 @@ impl Startup {
             .transpose()
     }
 
+    /// Phase runs linked to this Goal's root (`*.slug-phase.json` markers), verified as owned by the Goal.
+    fn phase_runs(
+        &self,
+        saved: &Saved,
+        slug: &str,
+        root: &Path,
+    ) -> Result<Vec<(String, PathBuf)>, String> {
+        let mut runs = Vec::new();
+        for item in fs::read_dir(&self.broker.dir).map_err(|e| e.to_string())? {
+            let item = item.map_err(|e| e.to_string())?;
+            let Some(name) = item.file_name().to_str().map(str::to_owned) else {
+                continue;
+            };
+            let Some(run_name) = name.strip_suffix(".slug-phase.json") else {
+                continue;
+            };
+            let meta = fs::symlink_metadata(item.path()).map_err(|e| e.to_string())?;
+            if !meta.is_file() || !crate::folder::ordinary(&meta) {
+                continue;
+            }
+            let marker: serde_json::Value =
+                serde_json::from_slice(&fs::read(item.path()).map_err(|e| e.to_string())?)
+                    .map_err(|e| e.to_string())?;
+            if PathBuf::from(marker["root"].as_str().ok_or("invalid phase link")?)
+                .canonicalize()
+                .ok()
+                .as_ref()
+                != Some(&root.to_path_buf())
+            {
+                continue;
+            }
+            let Some(phase) = marker["phase"].as_str().map(str::to_owned) else {
+                continue;
+            };
+            let Ok(phase_run) =
+                self.verified_goal_run(saved, slug, &self.broker.dir.join(run_name))
+            else {
+                continue;
+            };
+            runs.push((phase, phase_run));
+        }
+        Ok(runs)
+    }
+
+    /// GitHub #1169: reported tokens of every task in the Goal's Phase runs and selected run.
+    pub(super) fn goal_usage(
+        &self,
+        saved: &Saved,
+        slug: &str,
+    ) -> Result<serde_json::Value, String> {
+        let entry = self.goal_entry(saved, slug)?;
+        let mut runs: Vec<(Option<String>, PathBuf)> = Vec::new();
+        if let Some(run) = self.selected_goal_run(saved, slug)? {
+            let root = crate::slugs::root(
+                &saved.config.repository,
+                &self.broker.dir,
+                &saved.config.name,
+                slug,
+            )
+            .canonicalize()
+            .map_err(|e| e.to_string())?;
+            for (phase, phase_run) in self.phase_runs(saved, slug, &root)? {
+                runs.push((Some(phase), phase_run));
+            }
+            if !runs.iter().any(|(_, r)| *r == run) {
+                runs.push((None, run));
+            }
+        }
+        let mut tasks = Vec::new();
+        for (phase, run) in &runs {
+            let report = workflow::load(run)?;
+            let store = crate::state::Store::open(run.join("state.sqlite"))?;
+            for task in &report.plan.tasks {
+                let usage = store.task_usage(&task.id)?;
+                let title: String = task
+                    .prompt
+                    .lines()
+                    .map(str::trim)
+                    .find(|l| !l.is_empty())
+                    .unwrap_or(&task.id)
+                    .chars()
+                    .take(120)
+                    .collect();
+                tasks.push(serde_json::json!({"phase":phase,"id":task.id,"title":title,"agent":task.agent,"input":usage.map(|u|u.0),"output":usage.map(|u|u.1)}));
+            }
+        }
+        Ok(serde_json::json!({"slug":slug,"goal":entry.goal,"tasks":tasks}))
+    }
+
     pub(super) fn goal_result(
         &self,
         saved: &Saved,
@@ -131,37 +220,7 @@ impl Startup {
                 slug,
             );
             let root = root.canonicalize().map_err(|e| e.to_string())?;
-            for item in fs::read_dir(&self.broker.dir).map_err(|e| e.to_string())? {
-                let item = item.map_err(|e| e.to_string())?;
-                let Some(name) = item.file_name().to_str().map(str::to_owned) else {
-                    continue;
-                };
-                let Some(run_name) = name.strip_suffix(".slug-phase.json") else {
-                    continue;
-                };
-                let meta = fs::symlink_metadata(item.path()).map_err(|e| e.to_string())?;
-                if !meta.is_file() || !crate::folder::ordinary(&meta) {
-                    continue;
-                }
-                let marker: serde_json::Value =
-                    serde_json::from_slice(&fs::read(item.path()).map_err(|e| e.to_string())?)
-                        .map_err(|e| e.to_string())?;
-                if PathBuf::from(marker["root"].as_str().ok_or("invalid phase link")?)
-                    .canonicalize()
-                    .ok()
-                    .as_ref()
-                    != Some(&root)
-                {
-                    continue;
-                }
-                let Some(phase) = marker["phase"].as_str() else {
-                    continue;
-                };
-                let Ok(phase_run) =
-                    self.verified_goal_run(saved, slug, &self.broker.dir.join(run_name))
-                else {
-                    continue;
-                };
+            for (phase, phase_run) in self.phase_runs(saved, slug, &root)? {
                 let phase_report = workflow::load(&phase_run)?;
                 let controller = Controller {
                     dir: phase_run.clone(),

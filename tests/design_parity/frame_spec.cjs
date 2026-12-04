@@ -65,13 +65,17 @@ module.exports=[
     mock: { selector: '.titlebar .ver' }, app: { selector: '.titlebar .app-version' } },
   { name: 'titlebar', props: [], keys: ['height'], pixel: false,
     mock: { selector: '.titlebar' }, app: { selector: 'header.titlebar' } },
-  // Goal list row actions (GitHub #402): the trash is a 26px hit box with an 18px glyph, the folder 30px.
+  // Goal list row actions (GitHub #402, #1169): trash and folder are 28px tools; delete sits after the tools, set apart.
   { name: 'goal-trash', props: ['borderTopLeftRadius', 'color'], keys: ['width', 'height', 'borderTopLeftRadius', 'color'], pixel: false,
-    mock: { url: '?theme=light#workspace', selector: '.goal-list-row>.goal-trash' },
+    mock: { url: '?theme=light#workspace', selector: '.goal-list-row .goal-row-tools>.goal-trash' },
     app: { setup: "SIM.home.slugs=[{slug:'refresh-token-rotation',goal:'g',active:true,progress:{stage:'completed',phases:[]}},{slug:'cache-cleanup',goal:'c',active:false,progress:{stage:'phase',phases:[]}}];", run: "document.getElementById('start-goal-list-open').click()", selector: '#start-goal-list .goal-trash' } },
   { name: 'goal-folder', props: ['borderTopLeftRadius'], keys: ['width', 'height', 'borderTopLeftRadius'], pixel: false,
     mock: { url: '?theme=light#workspace', selector: '.goal-list-row .goal-folder:not(.goal-trash)' },
     app: { setup: "SIM.home.slugs=[{slug:'refresh-token-rotation',goal:'g',active:true,progress:{stage:'completed',phases:[]}},{slug:'cache-cleanup',goal:'c',active:false,progress:{stage:'phase',phases:[]}}];", run: "document.getElementById('start-goal-list-open').click()", selector: '#start-goal-list .goal-folder' } },
+  // GitHub #1169: the labelled Tokens button opens the Goal token usage dialog.
+  { name: 'goal-tokens', props: ['borderTopLeftRadius'], keys: ['height', 'borderTopLeftRadius'], pixel: false,
+    mock: { url: '?theme=light#workspace', selector: '.goal-list-row .goal-tokens' },
+    app: { setup: "SIM.home.slugs=[{slug:'refresh-token-rotation',goal:'g',active:true,progress:{stage:'completed',phases:[]}}];", run: "document.getElementById('start-goal-list-open').click()", selector: '#start-goal-list .goal-tokens' } },
   // Agent cards (GitHub #410): 8px radius, 24px tool buttons with 5px radius, including the red removal icon button.
   { name: 'agent-card', props: ['borderTopLeftRadius'], keys: ['width', 'borderTopLeftRadius'], pixel: false,
     mock: { selector: '.agent' }, app: { selector: '.startup-profile' } },

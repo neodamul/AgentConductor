@@ -8,6 +8,9 @@ pub(super) enum Request {
     GoalResult {
         slug: String,
     },
+    GoalUsage {
+        slug: String,
+    },
     GoalFolder {
         slug: String,
         #[serde(default)]
