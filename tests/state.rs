@@ -174,3 +174,23 @@ fn older_audit_rows_keep_unknown_arrival_times_after_migration() {
     drop(db);
     std::fs::remove_file(path).unwrap();
 }
+
+#[test]
+fn task_usage_sums_results_per_attempt_and_falls_back_to_the_last_report() {
+    use agentconductor::protocol::{Decoder, Provider};
+    let mut db = Store::open(":memory:").unwrap();
+    let claude = Decoder::new(Provider::Claude, 1 << 16)
+        .push(b"{\"type\":\"assistant\",\"message\":{\"usage\":{\"input_tokens\":10,\"output_tokens\":2}}}\n{\"type\":\"result\",\"usage\":{\"input_tokens\":100,\"output_tokens\":20}}\n")
+        .unwrap();
+    db.append_task_events("task-1", 1, &claude).unwrap();
+    let partial = Decoder::new(Provider::Claude, 1 << 16)
+        .push(b"{\"type\":\"assistant\",\"message\":{\"usage\":{\"input_tokens\":7,\"output_tokens\":3}}}\n{\"type\":\"assistant\",\"message\":{\"usage\":{\"input_tokens\":9,\"output_tokens\":4}}}\n")
+        .unwrap();
+    db.append_task_events("task-1", 2, &partial).unwrap();
+    let codex = Decoder::new(Provider::Codex, 1 << 16)
+        .push(b"{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":5,\"output_tokens\":1}}\n{\"type\":\"turn.completed\",\"usage\":{\"input_tokens\":6,\"output_tokens\":2}}\n")
+        .unwrap();
+    db.append_task_events("task-1", 3, &codex).unwrap();
+    assert_eq!(db.task_usage("task-1").unwrap(), Some((120, 27)));
+    assert_eq!(db.task_usage("task-2").unwrap(), None);
+}

@@ -9,7 +9,7 @@ function renderTaskDetails(card){
  const limited=state[3]==='limited';
  panel.querySelector('[data-detail-field="restriction"]').textContent=state[0]==='error'||limited?state[1]:'기록된 사용 제한이 없습니다.';
  panel.querySelector('[data-detail-field="tools"]').textContent=view==='g'?'승인 대기 1건 · npm install jsonwebtoken@9 · 네트워크 접근':'대기 중인 도구 요청이 없습니다.';
- panel.querySelector('[data-detail-field="tokens"]').textContent='보고되지 않음';
+ {const usage=tokenUsageFor(task.id);panel.querySelector('[data-detail-field="tokens"]').textContent=usage.input==null?'보고되지 않음':`입력 ${tokenNumber(usage.input)} / 출력 ${tokenNumber(usage.output)}`;}
  panel.querySelector('[data-detail-field="duration"]').textContent=document.getElementById('outline-elapsed').textContent;
  panel.querySelector('[data-detail-field="completion"]').textContent=document.getElementById('outline-completed').textContent;
  const agent=panel.querySelector('[data-detail-agent]');agent.value=task.previewAgent||task.agent;

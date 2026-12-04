@@ -26,11 +26,15 @@ impl Startup {
             drop(saved);
             return self.workspace_briefing(&view);
         }
-        if let Request::GoalResult { slug } | Request::GoalFolder { slug, .. } = &request {
+        if let Request::GoalResult { slug }
+        | Request::GoalUsage { slug }
+        | Request::GoalFolder { slug, .. } = &request
+        {
             let view = saved.clone();
             drop(saved);
             return match &request {
                 Request::GoalResult { .. } => self.goal_result(&view, slug),
+                Request::GoalUsage { .. } => self.goal_usage(&view, slug),
                 Request::GoalFolder { open, .. } => self.goal_folder(&view, slug, *open),
                 _ => unreachable!(),
             };
@@ -227,6 +231,7 @@ impl Startup {
             | Request::SaveMessenger { revision, .. } => revision,
             Request::WorkspaceBriefing {}
             | Request::GoalResult { .. }
+            | Request::GoalUsage { .. }
             | Request::GoalFolder { .. }
             | Request::DeleteGoal { .. }
             | Request::CachePreview {}

@@ -9,6 +9,7 @@ impl Startup {
         match request {
             Request::WorkspaceBriefing {}
             | Request::GoalResult { .. }
+            | Request::GoalUsage { .. }
             | Request::GoalFolder { .. }
             | Request::DeleteGoal { .. }
             | Request::StopPlanning {}

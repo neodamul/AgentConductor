@@ -1750,5 +1750,19 @@
   "startup.workspace_creation_continues": "Workspace creation is already in progress and continues in the background.",
   "startup.expected_test_failure": "Expected test failure (TDD Red)",
   "goal.readonly_reason": "This completed Goal is read-only. Add a new Goal to make changes.",
-  "goal.readonly_label": "✓ Completed · Read-only"
+  "goal.readonly_label": "✓ Completed · Read-only",
+  "startup.goal_row_tokens": "Tokens",
+  "startup.goal_row_tokens_label": "{value1} token usage",
+  "startup.goal_row_phase_position": "Phase {value1}/{value2} done",
+  "startup.token_usage_title": "Token usage",
+  "startup.token_usage_input": "Input",
+  "startup.token_usage_output": "Output",
+  "startup.token_usage_total": "Total",
+  "startup.token_usage_by_agent": "By agent",
+  "startup.token_usage_by_task": "By task",
+  "startup.token_usage_agent": "Agent",
+  "startup.token_usage_task": "Task",
+  "startup.token_usage_task_count": "{value1}",
+  "startup.token_usage_note": "{value2} of {value1} tasks reported usage. Every usage report of a task, retries included, is added up.",
+  "startup.token_usage_empty": "This Goal has no run yet."
 }

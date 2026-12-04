@@ -133,13 +133,13 @@
    sort.value='created-desc';sort.dispatchEvent(new Event('change'));workspaceGoals.splice(1,extra.length);renderWorkspaceGoals();
   }
  }
- const resultButton=document.querySelector('.goal-row-actions button');resultButton.click();
+ const resultButton=document.querySelector('.goal-row-main');resultButton.click();
  check('list uses shared result popup',document.getElementById('goal-result-dialog').open);
  {const sections=[...document.querySelectorAll('#result-detail details.result-section')];check('result sections start collapsed',sections.length===3&&sections.every(d=>!d.open));sections[0].querySelector('summary').click();check('a result section expands on click',sections[0].open&&sections[0].querySelector('li').offsetHeight>0);sections[0].querySelector('summary').click();check('a result section collapses again',!sections[0].open);}
  document.getElementById('goal-result-dialog').close();
  check('result leaves list in place',document.getElementById('workspace-overview').classList.contains('is-open'));
  const trash=document.querySelector('.goal-trash'),row=trash.closest('.goal-list-row');
- check('trash separated from result/folder',row.firstElementChild===trash&&!row.querySelector('.goal-row-actions').contains(trash));
+ check('trash separated from result/folder',!row.querySelector('.goal-row-actions').contains(trash)&&trash.parentElement.classList.contains('goal-row-tools')&&trash.previousElementSibling?.classList.contains('goal-row-actions'));
  trash.click();const deletion=document.getElementById('delete-goal-dialog');
  check('delete confirmation and safe focus',deletion.open&&document.activeElement.value==='cancel');
  await closeDialog(deletion,'cancel');check('cancel preserves goal',workspaceGoals.length===1);
@@ -241,6 +241,7 @@
   sessionsField('clean-finished').click();sessionsField('confirm-ok').click();check('confirmed cleanup removes finished sessions and updates the card',document.querySelectorAll('#sessions-list .session-row').length===0&&button.querySelector('.session-count').textContent==='0'&&sessionsField('clean-finished').disabled);
   sessionsField('close').click();document.querySelector('[data-sessions="custom-cli"]').click();check('an agent without sessions shows an empty state',document.querySelector('#sessions-list .panel-note')?.textContent.includes('세션이 없습니다'));sessionsField('close').click();
   Object.keys(agentSessions).forEach(k=>agentSessions[k]=saved[k]);renderSessionButtons();check('sessions close',!sessionsDialog.open);}
+ {const view=i;i=3;show();openWorkspace();const entry=document.querySelector('.goal-list-row .goal-tokens');check('#1169 token usage opens from the Goal list row',!!entry&&!entry.hidden&&entry.getAttribute('aria-label').endsWith('토큰 사용량')&&entry.textContent.trim()==='토큰'&&!!entry.querySelector('svg'));entry.click();const dialog=document.getElementById('token-usage-dialog'),agents=[...document.querySelectorAll('#token-usage-agents tr')].slice(1);check('#1169 token usage sums reported tasks by agent and by task',dialog.open&&document.getElementById('token-usage-total').textContent.includes('299,935')&&agents.length===3&&agents[0].textContent.includes('194,820')&&agents[2].textContent.includes('보고되지 않음')&&document.querySelectorAll('#token-usage-tasks tr').length===4);dialog.close();closeSidePanel('workspace-overview');i=view;show();}
  {const view=i;i=3;show();const toggle=document.getElementById('goal-title-toggle'),text=document.getElementById('goal-title-text');
   check('the task step shows the Goal folded with an Expand toggle',getComputedStyle(toggle).display!=='none'&&toggle.getAttribute('aria-label')==='펼치기'&&!toggle.textContent&&text.hidden&&getComputedStyle(document.getElementById('saved-goal-title')).whiteSpace==='nowrap');
   const head=toggle.closest('.head'),info=document.querySelector('.goal-info'),tabs=document.querySelector('.main>.tabs');

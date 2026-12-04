@@ -7,7 +7,7 @@ function updateActionIcon(button){
  if(button.classList.contains('assignment-choice'))icon=field==='fallback'?'fallback':field==='model'||field==='fallbackModel'||/모델|model/i.test(button.getAttribute('aria-label')||'')?'model':field==='agent'||/에이전트|계정|종류|agent|provider/i.test(button.getAttribute('aria-label')||'')?'person':'sliders';
  else{
   label=label.replace(/^[■✎+]\s*/, '');
-  const rules=[[/Goal 목록|목표 목록/,'list'],[/중지|Stop/,'stop'],[/저장|적용|프로필 사용|Save|Apply/,'save'],[/추가|새 Goal|Add/,'plus'],[/다시|재생성|Regenerate/,'refresh'],[/승인|허용|Approve|Allow/,'check'],[/거절|거부|Reject|Deny/,'reject'],[/지시 보내기|보내기|Send/,'send'],[/찾아보기|폴더|Browse/,'folder'],[/검토|변경 열|Review/,'review'],[/Jira|Confluence|가져오기|Import/,'link'],[/취소|Cancel/,'back'],[/최적화|Optimize/,'sliders'],[/재개|계속|Resume/,'play']];
+  const rules=[[/Goal 목록|목표 목록/,'list'],[/중지|Stop/,'stop'],[/저장|적용|프로필 사용|Save|Apply/,'save'],[/추가|새 Goal|Add/,'plus'],[/다시|재생성|Regenerate/,'refresh'],[/승인|허용|Approve|Allow/,'check'],[/거절|거부|Reject|Deny/,'reject'],[/지시 보내기|보내기|Send/,'send'],[/찾아보기|폴더|Browse/,'folder'],[/검토|변경 열|Review/,'review'],[/Jira|Confluence|가져오기|Import/,'link'],[/취소|Cancel/,'back'],[/최적화|Optimize/,'sliders'],[/결과 보기|View result/,'review'],[/재개|계속|이어서|Resume|Continue/,'play']];
   icon=rules.find(([pattern])=>pattern.test(label))?.[1]||'next';
   if(label!==button.textContent.trim())button.textContent=label;
  }
