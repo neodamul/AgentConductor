@@ -2,7 +2,7 @@
 const tokenUsageFixture=[{task:'task-1',input:182340,output:12480},{task:'task-2',input:96210,output:8905},{task:'task-3',input:null,output:null}];
 const tokenNumber=value=>value==null?'보고되지 않음':value.toLocaleString('ko-KR');
 function tokenUsageFor(id){return tokenUsageFixture.find(row=>row.task===id)||{input:null,output:null};}
-function openTokenUsage(){
+function openTokenUsage(goal){
  const dialog=document.getElementById('token-usage-dialog'),cell=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;};
  const rows=outlineTasks.map((task,index)=>({...task,index,...tokenUsageFor(task.id)})),reported=rows.filter(row=>row.input!=null);
  const sum=(list,key)=>list.reduce((total,row)=>total+(row[key]||0),0),input=sum(reported,'input'),output=sum(reported,'output');
@@ -13,6 +13,7 @@ function openTokenUsage(){
  table('token-usage-agents',['에이전트','작업','입력','출력','합계'],agents);
  table('token-usage-tasks',['작업','에이전트','입력','출력','합계'],rows.map(row=>['T'+(row.index+1)+' '+row.title,row.agent,tokenNumber(row.input),row.input==null?'—':tokenNumber(row.output),row.input==null?'—':tokenNumber(row.input+row.output)]));
  document.getElementById('token-usage-note').textContent=`작업 ${rows.length}개 중 ${reported.length}개가 사용량을 보고했습니다. 재시도를 포함해 작업마다 보고된 사용량을 모두 더합니다.`;
+ document.getElementById('token-usage-goal').textContent='Goal · '+(goal?.name||document.getElementById('saved-goal-title')?.textContent||'');
  dialog.showModal();
 }
 document.getElementById('token-usage-close').onclick=()=>document.getElementById('token-usage-dialog').close();

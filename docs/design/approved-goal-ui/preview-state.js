@@ -161,7 +161,7 @@ function renderWorkspaceGoals(){
   row.onclick=event=>{if(!event.target.closest('button,a,input,select,textarea'))inspect();};
   row.onkeydown=event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();inspect();}};
   const state=document.createElement('div');state.className='goal-row-state';state.textContent=(goal.state==='completed'?'✓ 완료':goal.state==='draft'?'준비 중':'● 실행 중');
-  const position=document.createElement('small');position.style.display='block';position.style.color='var(--soft)';position.textContent=goal.position;state.append(position);
+  const position=document.createElement('small');position.className='goal-row-position';position.textContent=goal.position;state.append(position);
   const action=document.createElement('button');action.className='btn q';action.textContent=goal.state==='completed'?'결과 보기':'이어서 진행';
   action.onclick=()=>{if(goal.state==='completed')showGoalResult(goal.id);else enterGoal(goal);};
   const actions=document.createElement('div');actions.className='goal-row-actions';
@@ -173,7 +173,11 @@ function renderWorkspaceGoals(){
   const trash=document.createElement('button');trash.type='button';trash.className='goal-folder goal-trash';trash.title='Goal 폴더 영구 삭제';trash.setAttribute('aria-label',goal.name+' 영구 삭제');
   trash.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>';
   trash.onclick=()=>{pendingGoalDelete=goal.id;document.getElementById('delete-goal-name').textContent=goal.name;document.getElementById('delete-goal-path').textContent=project+'/'+goal.slug;document.getElementById('delete-goal-dialog').showModal();};
-  actions.append(action,folder);row.append(trash,info,state,actions);list.append(row);
+  /* GitHub #1169: a run Goal's token usage opens from its row. */
+  const tokens=document.createElement('button');tokens.type='button';tokens.className='goal-folder goal-tokens';tokens.title='토큰 사용량';tokens.setAttribute('aria-label',goal.name+' 토큰 사용량');tokens.hidden=goal.state==='draft';tokens.onclick=()=>openTokenUsage(goal);
+  tokens.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg>';
+  /* State and actions share one compact column so the Goal text keeps the row width. */
+  actions.append(action,tokens,folder);const tools=document.createElement('div');tools.className='goal-row-tools';tools.append(actions,trash);const side=document.createElement('div');side.className='goal-row-side';side.append(state,tools);row.append(info,side);list.append(row);globalThis.updateActionIcon?.(action);
  });
 }
 
