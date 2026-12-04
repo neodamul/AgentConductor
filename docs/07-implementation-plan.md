@@ -4648,12 +4648,13 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 - [x] Plan: an out-of-scope file that appears after verification fails the run with the out-of-scope error instead of re-offering the same approval.
 - [x] Task: `refuse_out_of_scope` in approval and merge; the Room's scope recovery shows the paths.
+- [x] Task: `agent_cli_config` leaves `.claude/`, `.codex/` and `.opencode/` out of the changed paths, so a CLI's own config neither refuses approval nor enters a candidate (the app passes Codex options as `-c` flags and writes no config itself).
 - [x] Verify: folder workflow regression with an agent CLI config file written after verification.
 - [ ] Completed: include the fix in the 0.2.28 grouped build.
 
 ## 0.2.28 release preparation
 
-- [x] Plan: release #1159 (PR #1160), #1161 (PR #1162), #1163 (PR #1164), #1165 (PR #1166), #1167 (PR #1168), #1169 (PR #1172) and #1170 (PR #1171), all ordered into 0.2.28.
+- [x] Plan: release #1159 (PR #1160), #1161 (PR #1162), #1163 (PR #1164), #1165 (PR #1166), #1167 (PR #1168), #1169 (PR #1172) and #1170 (PR #1171, PR #1174), all ordered into 0.2.28.
 - [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
 - [ ] Verify: run the full local suite, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.28 and publish.

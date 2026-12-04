@@ -297,17 +297,14 @@ async fn a_new_agent_cli_config_does_not_block_approval_or_merge() {
     let run = root.join("run");
     let report = workflow::run(plan, &project, &run, 10).await.unwrap();
     assert_eq!(report.state, "waiting_approval", "{:?}", report.error);
-    for dir in [".codex", ".claude"] {
+    for dir in [".codex", ".claude", ".opencode"] {
         std::fs::create_dir_all(project.join(dir)).unwrap();
         std::fs::write(project.join(dir).join("config.toml"), b"model = \"x\"\n").unwrap();
     }
     let candidate = report.candidate.unwrap();
-    assert!(
-        !candidate
-            .changed
-            .iter()
-            .any(|p| p.starts_with(".codex") || p.starts_with(".claude"))
-    );
+    assert!(!candidate.changed.iter().any(|p| p.starts_with(".codex")
+        || p.starts_with(".claude")
+        || p.starts_with(".opencode")));
     workflow::approve(&run, &candidate.commit).unwrap();
     workflow::merge(&run).unwrap();
     assert_eq!(workflow::load(&run).unwrap().state, "completed");

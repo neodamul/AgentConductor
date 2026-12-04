@@ -12,7 +12,7 @@ the GitHub Release notes for its tag.
 - The Room verification card folds each test row like the plan screen Phases and shows the test command as a readable command line (#1159).
 - The coordinator report folds again in the desktop app, and the direct-write notice no longer takes run space (#1161); the running-tool status and the direct-write notice move to the app footer (#1163).
 - Notification and other safe settings can be saved while a workspace job runs, and a refused save keeps your edits in the dialog (#1167).
-- A file outside the owned paths that appears after verification (for example an agent CLI config) now stops the approval with its path and the scope recovery, instead of silently offering the same approval again (#1170).
+- An agent CLI's own config in the project (`.codex/`, `.claude/`, `.opencode/`) no longer blocks the merge: it is ignored by the scope check and left out of the candidate. Any other file outside the owned paths that appears after verification stops the approval with its path and the scope recovery, instead of silently offering the same approval again (#1170).
 
 ## v0.2.27
 
