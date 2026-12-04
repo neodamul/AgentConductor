@@ -37,6 +37,7 @@ try{
   else if(listeners.has(message.method)){const resolve=listeners.get(message.method);listeners.delete(message.method);resolve(message.params);}
  });
  await call('Page.enable');
+ await call('Emulation.setFocusEmulationEnabled',{enabled:true});
  const completedOnly=process.argv.includes('--completed-only');
  const script=await readFile(join(root,completedOnly?'interaction-completed-checks.js':'interaction-checks.js'),'utf8');
  const reports=[];
@@ -95,7 +96,7 @@ try{
   if(mode==='mcp-add')action='openMcp();openMcpEditor(null)';
   if(mode==='plan-replan-unchanged')action='workspaceGoals[0].nextPhase={number:2,total:2,unchanged:true};showGoalResult("rotation");document.getElementById("result-to-workspace").click()';
   if(mode==='plan-replan'||mode==='plan-replan-auto')action='workspaceGoals[0].nextPhase={number:2,total:2};showGoalResult("rotation");document.getElementById("result-to-workspace").click()'+(mode==='plan-replan-auto'?';document.getElementById("auto-merge").click()':'');
-  if(mode==='plan-replan-pending')action='workspaceGoals[0].nextPhase={number:3,total:3,pending:true};showGoalResult("rotation");document.getElementById("result-to-workspace").click()';
+  if(mode==='plan-replan-pending')action='i=2;show();previewReplan(4,5,false,true)';
   if(mode==='review-file-diff')action='i=7;show();document.querySelector(".files .file-diff-toggle").click()';
   if(mode==='result-next-phase')action='workspaceGoals[0].nextPhase={number:2,total:2};showGoalResult("rotation")';
   if(mode.startsWith('quota-')){

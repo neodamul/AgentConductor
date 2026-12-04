@@ -158,7 +158,7 @@ header.titlebar #start-workspace-menu{font-size:13px}#start-mcp-controls.source-
 
 #start-goal-section .team-brief-button,#run-screen .goal-bar .team-brief-button{border-color:var(--line-strong);background:var(--surface)}
 
-#start-goal-info{height:36px;min-height:36px;max-height:36px;flex:none;display:flex;align-items:center;gap:12px;margin-bottom:12px}
+#start-goal-info{height:36px;min-height:36px;max-height:36px;flex:none;display:flex;align-items:center;gap:12px;margin-bottom:6px}
 #start-goal-info .goal-info-content{flex:1;min-width:0;height:30px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 
 .startup-main{padding-top:14px}.startup-heading h1{letter-spacing:-.2px}
@@ -182,7 +182,7 @@ footer.statusbar{gap:10px;line-height:1;padding-right:16px}
 .room-footer #connection{flex:0 0 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .room-footer .footer-status:not([hidden]){display:flex;align-items:center;min-width:0;gap:4px;border-inline-start:1px solid var(--line);padding-inline-start:8px}
 .footer-status-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:18px;font-variant-numeric:tabular-nums}
-.footer-status:has(.footer-status-text:focus-visible)::after{content:attr(data-full);position:absolute;inset-inline:15px;bottom:calc(100% + 4px);z-index:4;padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.footer-status:has(.footer-status-text:focus)::after{content:attr(data-full);position:absolute;inset-inline:15px;bottom:calc(100% + 4px);z-index:4;padding:8px 10px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);white-space:normal;overflow-wrap:anywhere;line-height:1.5}
 #live-write-notice{color:var(--warn)}
 #live-write-dismiss{flex:none;min-width:24px;min-height:24px;border:0;padding:0;background:transparent;color:inherit;font:inherit;font-size:16px}
 .status-repository{display:flex;align-items:center;gap:14px;min-width:0;max-width:65%;margin-left:auto;height:24px}
@@ -228,7 +228,7 @@ dialog{padding:24px;border-radius:12px}dialog h2{font-weight:700}
 /* GitHub #580: the Room's step content is one card under the step tabs, like the mock's `.main>.card`. */
 .center{display:flex;flex-direction:column;min-height:0}
 .room-card{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:20px 24px;display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:auto}
-.room-card .session-heading{align-items:flex-start;padding:0 0 12px}.room-card .session-heading>.agent-symbol{display:none}.room-card .session-heading h2{margin:4px 0 2px;line-height:23px}.room-card .session-heading .eyebrow{font-size:11.5px;line-height:13.5px}.room-card #selected-task{font-size:12.5px;line-height:14.5px}
+.room-card .session-heading{align-items:flex-start;padding:0 0 6px}.room-card .session-heading>.agent-symbol{display:none}.room-card .session-heading h2{margin:4px 0 2px;line-height:23px}.room-card .session-heading .eyebrow{font-size:11.5px;line-height:13.5px}.room-card #selected-task{font-size:12.5px;line-height:14.5px}
 .room-card .view-tabs{margin:0 0 8px}.room-card .view{min-height:160px;padding:8px 2px}
 /* GitHub #597: the verify card's per-task test rows, like the mock's `.row`. */
 .verify-rows{margin-bottom:8px}.verify-row{display:grid;grid-template-columns:28px 1.6fr 1fr 1fr auto;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px}

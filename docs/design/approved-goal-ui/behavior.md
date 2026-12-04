@@ -83,6 +83,10 @@ prepare/run/finish group. Prepare, Run, and Finish are visible icons inside thre
 retain the group name. Avoid large pastel tab backgrounds. Selected tabs visually join their content. Tab labels remain single-line:
 use ellipsis when constrained, with full text on hover; preserve complete accessible names.
 
+During a run, the footer places current task activity and direct-write guidance immediately after the connection label. Each line truncates independently and reveals its full text on hover or keyboard focus. Dismissing guidance leaves task activity visible. Inactive messages clear individually.
+
+While the next Phase is being planned, keep the Phase number, title, explanation and coordinator progress visible. Tighten the gaps around these labels and above the step tabs. Use compact heading and step-tab spacing through all six workflow stages.
+
 Within every step card, keep the eyebrow/title/explanation header and action footer stationary.
 Only the middle body scrolls. Long content must not push actions below the visible card.
 Workspace and Goal are separate sections, each with breathing room above its heading.

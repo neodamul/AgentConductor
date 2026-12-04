@@ -53,6 +53,10 @@ async function main() {
     const footer = documentId => q(documentId)+".closest('footer.statusbar')";
     const activity = q('task-activity'), message = q('live-write-message');
     assert.equal(await browser.eval(footer('live-write-notice')+'=== '+footer('connection')+' && '+footer('task-activity')+'=== '+footer('connection')),true,'both lines are in the connection footer');
+    for (const tab of ['review','logs','knowledge','activity']) {
+      await browser.eval(`document.querySelector('[data-tab="${tab}"]').click()`);
+      assert.equal(await browser.eval(`!${notice}.hidden&&!${activity}.parentElement.hidden`),true,`footer statuses persist in ${tab}`);
+    }
     const placement = await browser.eval(`[ ${q('connection')},${activity},${message} ].map(e=>e.getBoundingClientRect().left)`);
     assert.ok(placement[0]<placement[1] && placement[1]<placement[2], 'connection followed by tool and direct-write status');
     assert.match(await browser.eval(activity+'.title'), /Bash/);

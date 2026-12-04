@@ -4488,8 +4488,9 @@ Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Footer
 - [x] Plan: take task activity and passive direct-write guidance out of the Room content.
 - [x] Task: place both lines by the connection status with hover and keyboard disclosure and independent cleanup.
 - [x] Verify: exercise narrow-window clipping, all owned paths, keyboard focus, dismissal, real-edit warnings and end-of-run cleanup.
-- [x] Task: compact the Phase replan heading, coordinator progress and space above the step tabs.
+- [x] Task: compact headings and step-tab spacing throughout the workflow and keep coordinator progress close to the pending replan heading.
 - [x] Verify: exercise pending and ready Phase transitions at narrow and regular widths in both themes.
+- [x] Task and Verify: mirror both changes in the approved interactive design and recapture the light and dark references.
 - [ ] Complete: integrate with #1162 in the 0.2.28 grouped validation.
 
 ## #1098 — Release disk cleanup
