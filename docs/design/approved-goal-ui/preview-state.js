@@ -47,6 +47,13 @@ const outlineTasks=[
  {title:'재사용 탐지 테스트',agent:'codex',id:'task-2',path:'tests/auth/',instruction:'재사용된 토큰 거부와 동시 요청의 경계 조건을 검증합니다.',dependency:'task-1 완료 후 시작',test:'cargo test rotation'},
  {title:'보안 정책 노트',agent:'custom-cli',id:'task-3',path:'docs/security.md',instruction:'토큰 회전 정책과 마이그레이션 안내를 문서화합니다.',dependency:'없음 · 병렬 실행',test:'문서 검토'}
 ];
+function togglePreviewVerifyRow(button, index) {
+ const detail=document.getElementById(button.getAttribute('aria-controls')), task=outlineTasks[index];
+ const description=document.createElement('div'), command=document.createElement('code');
+ description.textContent=task.instruction;command.textContent=task.test||'—';detail.replaceChildren(description,command);
+ detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));
+ setDisclosure(button.lastElementChild,!detail.hidden);
+}
 function selectRail(panel){
 
 
