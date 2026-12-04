@@ -1303,6 +1303,7 @@
   "room.accepted_complete": "Changes accepted. This run is complete.",
   "room.accept_existing_files": "Accept the exact verified files already in the project and record them in local history.",
   "room.reject_restores_baseline": "Reject and restore owned files to their state before this run. Later manual edits prevent automatic restoration and remain preserved.",
+  "room.dismiss_live_write_notice": "Dismiss direct-write notice",
   "room.owned_edit_warning": "This run writes directly to the project. Avoid manual edits to its owned paths while tasks run: {paths}",
   "room.owned_edit_detected": "Files differ from the last worker checkpoint: {paths}. Inspect external edits before continuing; acceptance and restoration recheck the files.",
   "room.local_history": "Local project history",

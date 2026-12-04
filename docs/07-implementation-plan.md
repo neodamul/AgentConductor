@@ -4481,6 +4481,15 @@ Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the origin
 
 Local evidence: 32 Rust tests, four browser regression scripts, 28 approved-style comparisons, and Clippy with warnings denied.
 
+## #1161 Room report fold and direct-write notice
+
+Trace: R-120 / UC-110 / QAS-100 / DD-129; Workspace and Room behavior also follows UC-202.
+
+- [x] Plan: trace report rendering and isolate the passive direct-write notice from external-edit evidence.
+- [x] Task: use Goal-local fold memory with best-effort persistence and a dismissible run-local notice.
+- [x] Verify: reproduce the storage denial, then test repeated rendering, spacing, dismissal and actual-edit warnings.
+- [ ] Complete: add the fix to 0.2.28 grouped validation.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.

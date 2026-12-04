@@ -136,7 +136,8 @@ function selectCoordinator() {
   coordinatorView=true;$('feedback').value=drafts.get(COORDINATOR_DRAFT)||'';renderSnapshot();loadTask();
 }
 function changeTab(tab) {
-  activeTab=tab;for(const el of document.querySelectorAll('[data-tab]')){const active=el.dataset.tab===tab;el.classList.toggle('active',active);el.setAttribute('aria-selected',String(active));}
+  activeTab=tab;
+  for(const el of document.querySelectorAll('[data-tab]')){const active=el.dataset.tab===tab;el.classList.toggle('active',active);el.setAttribute('aria-selected',String(active));}
   for(const name of ['activity','review','logs','knowledge'])$(name+'-view').hidden=name!==tab;
   if(tab==='activity')activityTimelineShown();
   if(tab==='logs'){formatRawLog($('stdout'));formatRawLog($('stderr'));}
@@ -276,6 +277,7 @@ async function poll(background=false) {
     }}renderSnapshot();setTimeout(autoQuotaRefresh,0);await loadTask();
   }catch(e){if(roomStopped)return;pollFailed(e,background);}finally{polling=false;}
 }
+$('live-write-dismiss').onclick=dismissLiveWriteNotice;
 for(const el of document.querySelectorAll('[data-tab]'))el.onclick=()=>el.dataset.tab==='review'?loadReview():changeTab(el.dataset.tab);
 $('brief-team').onclick=briefTeam;$('quota-agent').onchange=()=>{quotaAgent=$('quota-agent').value;renderQuota(profile());};$('quota-refresh').onclick=()=>refreshQuota($('quota-agent').value);$('review-latest').onclick=loadReview;$('open-review').onclick=loadReview;$('goal-toggle').onclick=()=>setRoomHeaderExpanded($('goal-full').hidden);$('task-instruction-toggle').onclick=()=>{$('task-instruction').classList.toggle('folded');syncInstructionFold($('task-instruction').dataset.text||'');};$('show-result').onclick=()=>openResult().catch(e=>notice(e.message,true));$('open-tools').onclick=()=>{const waiting=(snapshot?.tool_requests||[]).find(r=>r.status==='pending'),index=waiting?snapshot.report.tasks.findIndex(t=>t.id===waiting.context.task):-1;if(index>=0&&(index!==selected||coordinatorView))selectTask(index);(waiting?$('tool-decision'):$('tool-requests')).scrollIntoView({behavior:'smooth',block:'center'});};
 // Input-method composition (e.g. Korean) must finish before text is replaced or sent.
