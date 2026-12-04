@@ -6,6 +6,12 @@
  async function closeDialog(dialog,value){const closed=new Promise(resolve=>dialog.addEventListener('close',resolve,{once:true}));dialog.close(value);await closed;}
  const initialTheme=document.documentElement.dataset.theme;
  const inspector=document.getElementById('task-inspector-panel');
+ {const view=i;i=3;show();const notice=document.getElementById('preview-live-write');
+  notice.focus();
+  const focusText=getComputedStyle(notice.parentElement,'::after').content;
+  check('#1163 keyboard focus discloses the complete notice',document.activeElement===notice&&focusText.includes('tests/auth/'));
+  notice.blur();i=view;show();
+ }
  check('right inspector defaults closed',inspector.hidden);
  check('right inspector has no close button',!inspector.querySelector('.panel-close,[data-panel-close]'));
  check('no body Details tab',![...document.querySelectorAll('.ttabs>*')].some(el=>el.textContent==='상세'));
@@ -127,13 +133,13 @@
    sort.value='created-desc';sort.dispatchEvent(new Event('change'));workspaceGoals.splice(1,extra.length);renderWorkspaceGoals();
   }
  }
- const resultButton=document.querySelector('.goal-row-actions button');resultButton.click();
+ const resultButton=document.querySelector('.goal-row-main');resultButton.click();
  check('list uses shared result popup',document.getElementById('goal-result-dialog').open);
  {const sections=[...document.querySelectorAll('#result-detail details.result-section')];check('result sections start collapsed',sections.length===3&&sections.every(d=>!d.open));sections[0].querySelector('summary').click();check('a result section expands on click',sections[0].open&&sections[0].querySelector('li').offsetHeight>0);sections[0].querySelector('summary').click();check('a result section collapses again',!sections[0].open);}
  document.getElementById('goal-result-dialog').close();
  check('result leaves list in place',document.getElementById('workspace-overview').classList.contains('is-open'));
  const trash=document.querySelector('.goal-trash'),row=trash.closest('.goal-list-row');
- check('trash separated from result/folder',row.firstElementChild===trash&&!row.querySelector('.goal-row-actions').contains(trash));
+ check('trash separated from result/folder',!row.querySelector('.goal-row-actions').contains(trash)&&trash.parentElement.classList.contains('goal-row-tools')&&trash.previousElementSibling?.classList.contains('goal-row-actions'));
  trash.click();const deletion=document.getElementById('delete-goal-dialog');
  check('delete confirmation and safe focus',deletion.open&&document.activeElement.value==='cancel');
  await closeDialog(deletion,'cancel');check('cancel preserves goal',workspaceGoals.length===1);
@@ -148,6 +154,18 @@
   if(document.getElementById('goal-result-dialog').open)document.getElementById('goal-result-dialog').close();
   i=index;show();
   arrowPositions.push(['prev','next'].map(id=>{const r=document.getElementById(id).getBoundingClientRect();return[r.x,r.y]}));
+ }
+ {const view=i,steps=[0,1,2,3,6,7];
+  check('#1163 all six workflow tabs share compact heading spacing',steps.every(step=>{
+   i=step;show();
+   const goal=document.getElementById('preview-goal-info'),tabs=document.querySelector('.tabs');
+   const header=[...document.querySelectorAll('.main>.card>.cardhead')].find(header=>header.offsetHeight);
+   const title=header.querySelector('h2'),description=header.querySelector('.sub');
+   return (goal.hidden||tabs.getBoundingClientRect().top-goal.getBoundingClientRect().bottom<=6)
+    &&Number.parseFloat(getComputedStyle(header).paddingBottom)<=6
+    &&description.getBoundingClientRect().top-title.getBoundingClientRect().bottom<=6;
+  }));
+  i=view;show();
  }
  check('preview arrows stable',arrowPositions.every(pos=>JSON.stringify(pos)===JSON.stringify(arrowPositions[0])));
  check('pager below image',getComputedStyle(document.querySelector('.pager')).position==='static');
@@ -166,6 +184,25 @@
  check('tab captions left aligned',[...document.querySelectorAll('.tabs .tab-label,.ttabs>button,.rail-tabs button')].every(tab=>getComputedStyle(tab).textAlign==='left'));
  check('card actions have leading icons',[...document.querySelectorAll('.main>.card button')].filter(button=>!button.closest('.ttabs')&&!button.classList.contains('file-diff-toggle')&&!button.querySelector('svg')).every(button=>!!button.dataset.actionIcon));
  i=3;show();check('task rows show progress tags',[...document.querySelectorAll('.outline-state-badge')].map(tag=>tag.textContent).join('/')==='실행 중/대기/완료');
+ {const rect=el=>el.getBoundingClientRect(),status=document.querySelector('.status'),view=i;
+  selectedOutlineTask=0;show();
+  const activity=document.getElementById('preview-task-activity'),notice=document.getElementById('preview-live-write');
+  check('#1163 footer shows full tool and ownership text',
+   !!activity&&!!notice&&!activity.parentElement.hidden&&!notice.parentElement.hidden&&activity.closest('.status')===status
+   &&activity.title===activity.textContent&&notice.title===notice.textContent&&notice.title.includes('tests/auth/'));
+  if(notice){
+   check('#1163 footer stays single-line beside the connection',rect(status).height===30
+    &&getComputedStyle(notice).textOverflow==='ellipsis'&&rect(notice).left>rect(status.querySelector('.status-connection')).right);
+   i=6;show();
+   check('#1163 verification keeps applicable guidance in the same footer',!notice.parentElement.hidden&&activity.parentElement.hidden);
+   i=view;show();
+   document.getElementById('preview-live-write-dismiss').click();
+   document.querySelector('[data-task-index="1"]').click();
+   check('#1163 dismiss hides only guidance and pending task status remains',notice.parentElement.hidden&&activity.textContent.includes('대기'));
+   i=7;show();check('#1163 transient messages clear after the run',notice.parentElement.hidden&&activity.parentElement.hidden);
+   i=view;selectedOutlineTask=0;show();
+  }
+ }
  check('tasks look selectable',document.querySelectorAll('.outline-task .outline-open-icon').length===3);
  check('task avatars stay compact beside tags',[...document.querySelectorAll('.outline-agent')].every(icon=>getComputedStyle(icon).width==='28px')&&document.querySelectorAll('.outline-agent .agent-brand-logo').length===2);
  i=5;show();const blockedTag=document.querySelectorAll('.outline-state-badge')[2],tone=document.createElement('span');tone.style.cssText='color:var(--err);background:var(--err-bg)';document.body.append(tone);check('blocked task keeps red semantic tag',blockedTag.textContent==='막힘'&&getComputedStyle(blockedTag).color===getComputedStyle(tone).color&&getComputedStyle(blockedTag).backgroundColor===getComputedStyle(tone).backgroundColor);tone.remove();
@@ -178,8 +215,8 @@
   mcpField('kind').value='local';mcpField('kind').dispatchEvent(new Event('change'));check('local MCP form asks for command and environment',mcpField('url-label').hidden&&!mcpField('command-label').hidden&&mcpField('secret-title').textContent==='환경 변수');
   mcpField('edit-cancel').click();mcpField('close').click();check('MCP dialog closes',!mcpDialog.open);mcpServers.splice(0,mcpServers.length,...saved);mcpDiscoverDelay=delay;}
  {const added=!workspaceGoals.some(item=>item.id==='rotation');if(added)workspaceGoals.push({id:'rotation',name:'리프레시 토큰 회전을 추가한다',slug:'refresh-token-rotation',state:'running',step:3,position:'Phase 1/2',summary:'',commit:'3f9a1c2'});const goal=workspaceGoals.find(item=>item.id==='rotation'),saved={state:goal.state,step:goal.step,position:goal.position,summary:goal.summary},view=i;goal.nextPhase={number:2,total:2};showGoalResult('rotation');
-  const sections=[...document.querySelectorAll('#result-detail .result-section')];check('result sections show counts and explicit expand toggles',sections.length===3&&sections.every(section=>{const summary=section.querySelector('summary'),count=summary.querySelector('.result-section-count'),toggle=summary.querySelector('.result-section-toggle');return !section.open&&summary.getAttribute('aria-expanded')==='false'&&count.textContent.trim().endsWith(String(section.querySelectorAll('li').length))&&toggle.textContent==='펼치기';}));
-  const first=sections[0],summary=first.querySelector('summary');summary.click();await wait();check('result heading expands and updates accessible state',first.open&&summary.getAttribute('aria-expanded')==='true'&&summary.querySelector('.result-section-toggle').textContent==='접기');summary.click();await wait();check('result heading collapses and updates accessible state',!first.open&&summary.getAttribute('aria-expanded')==='false'&&summary.querySelector('.result-section-toggle').textContent==='펼치기');
+  const sections=[...document.querySelectorAll('#result-detail .result-section')];check('result sections show counts and explicit expand toggles',sections.length===3&&sections.every(section=>{const summary=section.querySelector('summary'),count=summary.querySelector('.result-section-count'),toggle=summary.querySelector('.result-section-toggle');return !section.open&&summary.getAttribute('aria-expanded')==='false'&&count.textContent.trim().endsWith(String(section.querySelectorAll('li').length))&&toggle.getAttribute('aria-label')==='펼치기'&&!toggle.textContent&&toggle.classList.contains('disclosure');}));
+  const first=sections[0],summary=first.querySelector('summary');summary.click();await wait();check('result heading expands and updates accessible state',first.open&&summary.getAttribute('aria-expanded')==='true'&&summary.querySelector('.result-section-toggle').getAttribute('aria-label')==='접기'&&summary.querySelector('.result-section-toggle').classList.contains('open'));summary.click();await wait();check('result heading collapses and updates accessible state',!first.open&&summary.getAttribute('aria-expanded')==='false'&&summary.querySelector('.result-section-toggle').getAttribute('aria-label')==='펼치기');
   const action=document.getElementById('result-to-workspace');check('a Phase with Phases left offers the next Phase plan',document.getElementById('goal-result-eyebrow').textContent==='Phase 1/2 완료'&&action.textContent.trim()==='다음 Phase 계획 (2/2)');
   action.click();check('the next Phase plan opens step 3',!document.getElementById('goal-result-dialog').open&&i===2&&!document.getElementById('workspace-overview').classList.contains('is-open'));
   delete goal.nextPhase;showGoalResult('rotation');check('the last Phase offers the Goal list',document.getElementById('goal-result-eyebrow').textContent==='목표 완료'&&action.textContent.trim()==='목표 목록으로');
@@ -204,14 +241,15 @@
   sessionsField('clean-finished').click();sessionsField('confirm-ok').click();check('confirmed cleanup removes finished sessions and updates the card',document.querySelectorAll('#sessions-list .session-row').length===0&&button.querySelector('.session-count').textContent==='0'&&sessionsField('clean-finished').disabled);
   sessionsField('close').click();document.querySelector('[data-sessions="custom-cli"]').click();check('an agent without sessions shows an empty state',document.querySelector('#sessions-list .panel-note')?.textContent.includes('세션이 없습니다'));sessionsField('close').click();
   Object.keys(agentSessions).forEach(k=>agentSessions[k]=saved[k]);renderSessionButtons();check('sessions close',!sessionsDialog.open);}
+ {const view=i;i=3;show();openWorkspace();const entry=document.querySelector('.goal-list-row .goal-tokens');check('#1169 token usage opens from the Goal list row',!!entry&&!entry.hidden&&entry.getAttribute('aria-label').endsWith('토큰 사용량')&&entry.textContent.trim()==='토큰'&&!!entry.querySelector('svg'));entry.click();const dialog=document.getElementById('token-usage-dialog'),agents=[...document.querySelectorAll('#token-usage-agents tr')].slice(1);check('#1169 token usage sums reported tasks by agent and by task',dialog.open&&document.getElementById('token-usage-total').textContent.includes('299,935')&&agents.length===3&&agents[0].textContent.includes('194,820')&&agents[2].textContent.includes('보고되지 않음')&&document.querySelectorAll('#token-usage-tasks tr').length===4);dialog.close();closeSidePanel('workspace-overview');i=view;show();}
  {const view=i;i=3;show();const toggle=document.getElementById('goal-title-toggle'),text=document.getElementById('goal-title-text');
-  check('the task step shows the Goal folded with an Expand toggle',getComputedStyle(toggle).display!=='none'&&toggle.textContent==='▸ 펼치기'&&text.hidden&&getComputedStyle(document.getElementById('saved-goal-title')).whiteSpace==='nowrap');
+  check('the task step shows the Goal folded with an Expand toggle',getComputedStyle(toggle).display!=='none'&&toggle.getAttribute('aria-label')==='펼치기'&&!toggle.textContent&&text.hidden&&getComputedStyle(document.getElementById('saved-goal-title')).whiteSpace==='nowrap');
   const head=toggle.closest('.head'),info=document.querySelector('.goal-info'),tabs=document.querySelector('.main>.tabs');
   const top=tabs.getBoundingClientRect().top;
   check('#1105: folded header seats status with Goal List and briefing',info.hidden&&!!head.querySelector('.pill[data-show="b"]')&&tabs.getBoundingClientRect().top-head.getBoundingClientRect().bottom<=6);
-  toggle.click();check('Expand shows the whole Goal',!text.hidden&&text.textContent===(selectedGoal().description||selectedGoal().name)&&text.textContent.length>0&&toggle.textContent==='▾ 접기'&&toggle.getAttribute('aria-expanded')==='true');
+  toggle.click();check('Expand shows the whole Goal',!text.hidden&&text.textContent===(selectedGoal().description||selectedGoal().name)&&text.textContent.length>0&&toggle.getAttribute('aria-label')==='접기'&&toggle.classList.contains('open')&&toggle.getAttribute('aria-expanded')==='true');
   check('#1105: expanding restores Goal metadata and moves the stepper down',!info.hidden&&!!info.querySelector('.pill[data-show="b"]')&&tabs.getBoundingClientRect().top>top+24);
-  toggle.click();check('Collapse folds it again',text.hidden&&toggle.textContent==='▸ 펼치기');
+  toggle.click();check('Collapse folds it again',text.hidden&&toggle.getAttribute('aria-label')==='펼치기'&&!toggle.classList.contains('open'));
   const row=document.querySelector('.card[data-show="b"] .ev');
   check('#1105: activity reduces separator padding',row&&parseFloat(getComputedStyle(row).paddingTop)<=6&&parseFloat(getComputedStyle(row.querySelector('b')).marginBottom)<=1);
   openRawLogs();check('#1105: logs show Markdown and preserved line breaks',document.querySelector('#preview-stdout strong')&&document.querySelector('#preview-stdout br')&&document.querySelector('#preview-stdout pre').textContent.includes('이전 토큰'));
@@ -237,6 +275,16 @@
  {const previous=window.open;let opened;try{window.open=(url,target,features)=>{opened={url,target,features};return null;};const items=[...document.querySelectorAll('#submenu-help > button')].map(b=>b.id);document.getElementById('menu-release-notes').click();check('#921: Release notes sits between Check for updates and Report a bug and opens the release page',items.indexOf('menu-release-notes')===items.indexOf('menu-update')+1&&items.indexOf('menu-report-bug')===items.indexOf('menu-release-notes')+1&&opened?.url.startsWith('https://github.com/neodamul/AgentConductor/releases/tag/v')&&opened.target==='_blank');}finally{window.open=previous;}}
  {show();const option=document.querySelector('.auto-merge-option'),singleHidden=option.hidden&&getComputedStyle(option).display==='none';workspaceGoals[0].nextPhase={number:2,total:2};showGoalResult('rotation');document.getElementById('result-to-workspace').click();const shown=!option.hidden&&getComputedStyle(option).display!=='none';check('#954: Merge automatically is hidden on a single-phase plan and shown when there is a next phase to re-plan',singleHidden&&shown);delete workspaceGoals[0].nextPhase;show();}
  {workspaceGoals[0].nextPhase={number:3,total:3,pending:true};showGoalResult('rotation');document.getElementById('result-to-workspace').click();const heading=document.getElementById('plan-heading').textContent,rows=[...document.querySelectorAll('#plan-rows .row')],approve=[...document.querySelectorAll('#plan-card .dir .btn')];check('#958: while Phase 3 is re-planned from Phase 2 the card says so and shows no previous-phase rows or approval',heading.includes('Phase 2 결과로 Phase 3')&&heading.includes('중')&&rows.length===1&&rows[0].classList.contains('plan-pending')&&approve.length>0&&approve.every(b=>b.disabled));delete workspaceGoals[0].nextPhase;show();}
+ {i=2;show();const box=id=>document.getElementById(id).getBoundingClientRect(),tabs=document.querySelector('.tabs');
+  previewReplan(4,5,false,true);
+  const gaps=[tabs.getBoundingClientRect().top-box('preview-goal-info').bottom,box('plan-heading').top-box('plan-eyebrow').bottom,
+   box('plan-sub').top-box('plan-heading').bottom,document.querySelector('.row.plan-pending').getBoundingClientRect().top-box('plan-sub').bottom];
+  check('#1163 pending replan keeps all text with compact gaps',gaps.every((gap,index)=>gap>=0&&gap<=[6,6,6,12][index])
+   &&document.getElementById('plan-heading').textContent.includes('Phase 3 결과로 Phase 4'));
+  check('#1163 pending Phase has no stale task list',document.getElementById('outline-total').textContent.includes('Phase 4/5')
+   &&getComputedStyle(document.querySelector('#rail-tasks-panel .phase-tree')).display==='none');
+  show();
+ }
  {const view=i;i=7;show();const rows=[...document.querySelectorAll('.files .file-diff-row')],first=rows[0],button=first?.querySelector('.file-diff-toggle'),pre=first?.querySelector('.file-diff');const counts=!!button?.querySelector('.add')&&!!button?.querySelector('.del');const closed=pre?.hidden;button?.click();const opened=!pre?.hidden&&button?.getAttribute('aria-expanded')==='true'&&!!pre?.querySelector('.diff-line.add')&&getComputedStyle(pre).display!=='none';button?.click();check('#957: Step 6 changed files keep +/- counts and unfold the file diff in place on click, folding again on a second click',rows.length===4&&counts&&closed&&opened&&pre.hidden);i=view;show();}
  {workspaceGoals[0].nextPhase={number:2,total:2};showGoalResult('rotation');document.getElementById('result-to-workspace').click();const rows=[...document.querySelectorAll('#plan-rows .row')];const tags=rows.map(r=>r.querySelector('.plan-change')?.dataset.change);const box=document.getElementById('auto-merge');const before=document.getElementById('plan-approve-note').textContent;box.click();const after=document.getElementById('plan-approve-note').textContent;check('#943: the next phase is re-planned from the merged result with changed/added/removed tasks and reasons, and Merge automatically keeps the blocking gates',document.getElementById('plan-heading').textContent.includes('다시 계획')&&tags.join()==='changed,added,removed'&&rows.every(r=>r.querySelector('.plan-change-reason')?.textContent.trim())&&box.checked&&before!==after&&after.includes('검증 실패')&&after.includes('도구 승인'));box.click();delete workspaceGoals[0].nextPhase;i=2;show();workspaceGoals[0].nextPhase={number:2,total:2,unchanged:true};showGoalResult('rotation');document.getElementById('result-to-workspace').click();check('#943: an unchanged re-plan skips the plan stop and starts the next phase',views[i][0]==='b'&&document.getElementById('run-meta').textContent.includes('변경이 없어 바로 시작'));delete workspaceGoals[0].nextPhase;i=2;show();check('#943: the first plan has no change tags',!document.querySelector('#plan-rows .plan-change')&&!document.getElementById('plan-heading').textContent.includes('다시'));}
  {const hint=document.getElementById('mcp-import-format'),advanced=document.getElementById('mcp-advanced');

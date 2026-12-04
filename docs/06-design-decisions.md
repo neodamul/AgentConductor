@@ -982,6 +982,7 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-34/UC-61 -> FR-28/NFR-17 -> QAS-35/QAS-66 ->
 - **Deferred to phase 2 (DD-51):** inbound decisions, linked approvers, signatures, Socket Mode, OS credential store.
 - Rejected: an HTTP/TLS crate (new dependency and binary size), polling from the window (stops when the window is hidden or closed, DD-71).
 
+For #1167, only the messenger save with no credential update bypasses the job guard. It retains the workspace mutex and revision check. The dialog reads the current revision on open and keeps its failed draft in memory; it clears credential inputs on close. Runs retain their launch notification configuration.
 
 ## DD-78 Windows launchers, ConPTY and provider badges
 Prefer platform launchers over extensionless npm shell scripts. Resolve quota executables at launch so existing profiles recover without re-registration. Use Windows ConPTY with a contained job, bounded output and deadline for Claude interactive /usage; preserve macOS collector. Original provider monogram badges fill installed-artwork gaps; retain installed artwork when available, correct legacy zero alpha. No vendor images are bundled. Trace: R-72 → BG-28 → SF-60 → UC-60 → FR-56/NFR-28 → QAS-65.
@@ -1244,6 +1245,8 @@ Trace: R-119 -> BG-74 -> SF-106 -> UC-109 -> FR-104 -> QAS-115 -> DD-128. Source
 
 ### DD-129 Interruptions and silent workers are visible
 room.js transcript() merges adjacent system/thinking_tokens events; the room snapshot carries per-task last-output time (task_activity document observed_at_ms) and owner liveness; the banner reads auto_recovery audit records. Blocked on Codex's i18n migration of room.js; new strings go through the message catalogs.
+GitHub #1161: use a Goal-keyed in-memory report fold with best-effort local storage. Place the passive direct-write notice immediately below the Activity report and allow run-local dismissal. Keep external-edit warnings in the existing diagnostics region.
+GitHub #1163: move transient task activity and the passive direct-write notice to the Room footer as separately clipped text. Use the existing visible content for hover titles and a keyboard focus disclosure. Clear each item when inactive without changing external-edit diagnostics. Use shared compact heading and step-tab spacing in every workflow tab. Keep the pending replan progress close to its heading, preserving its phase number, explanation and coordinator status.
 Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Source: user request, 2026-10-13.
 
 ### DD-130 Reassign tasks that have not started while the run is working
@@ -1272,6 +1275,8 @@ The existing stepper nav (start-step-tabs) gains tabs 4-6 and is moved between t
 Amendment #439 (2026-11-04): Extend the existing pinned brand assets/templates to OpenCode; clone only the trusted embedded SVG through the shared renderer, keep the upstream bytes and MIT notice, and perform no runtime artwork lookup.
 GitHub #1096: keep the Room stepper’s top rhythm and remove its bottom margin so its baseline joins the card border. The shared Workspace layout continues to use its existing styles.
 GitHub #1148: use the existing 160px wrapping footer basis for the Workspace save hint, expose the existing display name via its title, darken the light success token for Add contrast, gate the quota spinner on no motion reduction preference, and make agent tool targets at least 24 CSS pixels in height and icon-only targets at least 24 pixels in width.
+GitHub #1159: use a native button with an independently visible test status and log action. Read disclosure and focus from the previous verification rows by task ID when polling redraws the card. The existing run-change reset clears both. Join the configured argument array for display only.
+Render the approved accent disclosure using a shared stylesheet and localized state binding, keeping the existing toggle behavior and focus ownership (#1165).
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 GitHub #424: scope compact button geometry to the agent action strip. Use border-box height 22px, 13px non-shrinking SVGs, 4px horizontal padding for labeled actions and zero horizontal padding for icon-only actions; use two shrink-safe label columns followed by fixed 23px/22px/22px remove/reorder targets. Ellipsize label spans while preserving accessible names and tooltips, so Windows font metrics cannot wrap or compress icons. Do not alter other button surfaces or add runtime layout work.

@@ -3,13 +3,13 @@ function renderTaskDetails(card){
  const task=outlineTasks[selectedOutlineTask],view=views[i][0],state=(agentStates[view]||idleState)[selectedOutlineTask];
  panel.querySelector('[data-detail-field="ownership"]').textContent=task.path;
  panel.querySelector('[data-detail-field="session"]').textContent=task.id+' · 세션: mock-'+task.agent+'-'+task.id;
- {const box=panel.querySelector('[data-detail-field="instruction"]'),toggle=panel.querySelector('.instruction-toggle');if(box.dataset.text!==task.instruction){box.dataset.text=task.instruction;box.classList.add('folded');}box.textContent=task.instruction;const open=!box.classList.contains('folded');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'▾ 접기':'▸ 펼치기';toggle.hidden=task.instruction.split('\n').length<=4&&task.instruction.length<=240;toggle.onclick=()=>{box.classList.toggle('folded');renderTaskDetails(panel);};}
+ {const box=panel.querySelector('[data-detail-field="instruction"]'),toggle=panel.querySelector('.instruction-toggle');if(box.dataset.text!==task.instruction){box.dataset.text=task.instruction;box.classList.add('folded');}box.textContent=task.instruction;const open=!box.classList.contains('folded');toggle.setAttribute('aria-expanded',String(open));setDisclosure(toggle,open);toggle.hidden=task.instruction.split('\n').length<=4&&task.instruction.length<=240;toggle.onclick=()=>{box.classList.toggle('folded');renderTaskDetails(panel);};}
  panel.querySelector('[data-detail-field="dependency"]').textContent=task.dependency;
  panel.querySelector('[data-detail-field="test"]').textContent=task.test;
  const limited=state[3]==='limited';
  panel.querySelector('[data-detail-field="restriction"]').textContent=state[0]==='error'||limited?state[1]:'기록된 사용 제한이 없습니다.';
  panel.querySelector('[data-detail-field="tools"]').textContent=view==='g'?'승인 대기 1건 · npm install jsonwebtoken@9 · 네트워크 접근':'대기 중인 도구 요청이 없습니다.';
- panel.querySelector('[data-detail-field="tokens"]').textContent='보고되지 않음';
+ {const usage=tokenUsageFor(task.id);panel.querySelector('[data-detail-field="tokens"]').textContent=usage.input==null?'보고되지 않음':`입력 ${tokenNumber(usage.input)} / 출력 ${tokenNumber(usage.output)}`;}
  panel.querySelector('[data-detail-field="duration"]').textContent=document.getElementById('outline-elapsed').textContent;
  panel.querySelector('[data-detail-field="completion"]').textContent=document.getElementById('outline-completed').textContent;
  const agent=panel.querySelector('[data-detail-agent]');agent.value=task.previewAgent||task.agent;
@@ -27,7 +27,7 @@ document.querySelectorAll('.main>.card[data-show="b"],.main>.card[data-show="g"]
  const body=card.querySelector('.card-body'),tabs=card.querySelector('.ttabs'),activity=document.createElement('div'),details=document.createElement('div');activity.className='task-activity-content';details.className='task-detail-content';details.hidden=true;
  [...body.children].filter(child=>child!==tabs).forEach(child=>activity.append(child));tabs.after(activity,details);
  details.innerHTML=`<p class="panel-note">선택한 작업의 상세정보</p>
- <section><h3>소유 경로와 작업</h3><code data-detail-field="ownership"></code><p class="detail-muted" data-detail-field="session"></p><button type="button" class="instruction-toggle" aria-expanded="false" hidden>▸ 펼치기</button><p class="detail-instruction folded" data-detail-field="instruction"></p><dl><dt>의존성</dt><dd data-detail-field="dependency"></dd><dt>검증 명령</dt><dd><code data-detail-field="test"></code></dd></dl></section>
+ <section><h3>소유 경로와 작업</h3><code data-detail-field="ownership"></code><p class="detail-muted" data-detail-field="session"></p><button type="button" class="instruction-toggle disclosure" aria-expanded="false" aria-label="펼치기" title="펼치기" hidden></button><p class="detail-instruction folded" data-detail-field="instruction"></p><dl><dt>의존성</dt><dd data-detail-field="dependency"></dd><dt>검증 명령</dt><dd><code data-detail-field="test"></code></dd></dl></section>
  <section><h3>담당과 모델</h3><label>에이전트<div class="detail-inline"><select data-detail-agent><option>claude</option><option>codex</option><option>custom-cli</option></select><button class="btn q" data-detail-assign>재배정</button></div></label><p class="detail-guide" data-detail-guide hidden>사용 한도로 기다리는 중입니다. Fallback이 있으면 자동으로 넘어가고, 없거나 넘어가지 않으면 다른 에이전트를 골라 재배정하세요.</p><label>세션 모델<div class="detail-inline"><select><option>에이전트 기본값 · claude-opus-5-5</option><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option></select><button class="btn q" data-detail-model-save>적용</button></div></label><label>Effort<div class="detail-inline"><select data-detail-effort><option>에이전트 기본값 · high</option><option>low</option><option>medium</option><option>xhigh</option><option>max</option></select><button class="btn q" data-detail-effort-save>적용</button></div></label><p class="detail-muted">해당 에이전트가 제공하는 모델 목록을 사용합니다. 모델이 지원하지 않는 Effort는 낮춰서 실행하고 경고로 알립니다.</p></section>
  <section><h3>가용성과 재개 예약</h3><p data-detail-field="restriction"></p><label>재개 시각 · 로컬 시간<div class="detail-inline"><input type="datetime-local" data-detail-resume required><button class="btn q" data-detail-schedule>예약</button></div></label></section>
  <section><h3>검토 후보</h3><p class="detail-muted">검증을 마친 통합 후보의 diff와 테스트를 확인한 뒤 승인합니다.</p><div class="detail-inline"><button class="btn q" data-detail-review>검토·병합로 이동</button><button class="btn q" disabled>승인</button><button class="btn q" disabled>거절</button></div><p class="detail-muted">현재 작업 단계에서는 머지할 수 없습니다.</p></section>
@@ -218,7 +218,7 @@ function syncGoalTitle(open){
  const destination=room&&!expanded?head:previewGoalInfo;
  if(previewStatusPills[0].parentElement!==destination)destination.append(...previewStatusPills);
  text.textContent=goal.description||goal.name;text.hidden=!expanded;
- previewGoalTitle.setAttribute('aria-expanded',String(expanded));previewGoalTitle.textContent=expanded?'▾ 접기':'▸ 펼치기';
+ previewGoalTitle.setAttribute('aria-expanded',String(expanded));setDisclosure(previewGoalTitle,expanded);
 }
 previewGoalTitle.onclick=()=>syncGoalTitle(previewGoalTitle.getAttribute('aria-expanded')!=='true');
 syncGoalTitle(false);

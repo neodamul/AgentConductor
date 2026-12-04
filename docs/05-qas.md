@@ -240,6 +240,8 @@ QAS-58 measurement amendment (NFR-05 clarification): verified 2026-10-11 on the 
 
 Given a workspace with Slack enabled, a run that reaches `waiting_approval` sends exactly one POST whose body is `{"text": …}` with workspace name, event and task counts; a second save of the same state sends nothing; a company webhook receives the template with `{{text}}`, `{{event}}`, `{{workspace}}`, `{{state}}`, `{{goal}}` JSON-escaped; the goal text is absent unless allowed; an `http://` URL is refused; an unreachable endpoint leaves the run state and timing unchanged; the exported settings contain no webhook URL. Trace: FR-28 / NFR-17 / QAS-35.
 
+With a planner held open, save notification preferences, verify the job ID does not change and verify that a credential update and execution configuration write are refused. Simulate a save failure and reopen Messenger and Settings to verify draft retention and retry (#1167).
+
 ### QAS-65 Windows metadata and artwork
 Given extensionless and .cmd npm launchers, choose .cmd. Given no desktop apps, each built-in provider returns a distinct bounded PNG badge. Given a Windows terminal fixture, send /usage only after the ready prompt, parse the reported windows, accept the folder trust prompt at most twice and reap the process tree. Verify the Windows build and tests in CI; actual enterprise subscription acceptance remains separately recorded. Trace: FR-56/NFR-28.
 
@@ -405,6 +407,8 @@ Measure: Snapshot, error and notice text containing \\?\C:\…, \\?\UNC\server\s
 
 ### QAS-100 Activity tab reads like the CLI
 The Activity tab shows agent output the way the CLI shows it: assistant messages as text, tool calls as a one-line action with its key input, tool results as short summaries and errors highlighted. Raw JSON is never shown there; it remains in the Raw logs tab.
+For #1161, make browser storage throw on the Activity screen. The report still folds, stays folded as new reports arrive, and leaves Activity usable. Dismiss the direct-write notice and confirm polling does not bring it back, an external-edit warning still appears, and a different run shows a fresh notice.
+For #1163, both lines appear after the footer connection indicator. A narrow footer clips the text to one line and exposes every owned path on hover and keyboard focus. The lines clear when the run stops. Keep compact heading and step-tab spacing throughout the workflow. During a pending Phase replan, also tighten the gap above coordinator progress. All three replan labels remain visible and readable.
 Trace: R-104 -> BG-59 -> SF-91 -> UC-94 -> FR-89 -> QAS-100 -> DD-112. Source: user request, 2026-10-13.
 Measure: Claude stream-json, Codex JSONL and OpenCode events render as text, "● Bash(cargo test)"-style tool lines and result summaries; an unrecognised event shows its type label, never a JSON object.
 
@@ -517,6 +521,8 @@ Stimulus: the operator opens a run from the Workspace screen and uses tabs 1 to 
 Amendment #439 (2026-11-04): Given an OpenCode profile without its desktop application, native snapshots and both avatar factories use the pinned SVG locally. Verify source revision/SHA-256, a valid inline mark in light/dark at 840/1280px, bounded data URLs and unchanged custom fallback.
 For #1096, the Room stepper bottom and card top share a boundary in light and dark themes at 840px and 1280px.
 For #1148, the Workspace save hint stays readable at 640 CSS pixels. Agent cards expose full names, reorder and remove targets measure at least 24 by 24 CSS pixels, Add text reaches 4.5:1 in both themes, and the quota glyph stays static when reduced motion is enabled.
+For #1159, a long description at 640 CSS pixels stays on one line with the command hidden. Expansion reveals the full text and space-separated arguments. Run polling preserves the expanded row and keyboard focus. Switching runs resets expansion.
+For #1165, verify the 28 px icon, right/down states, disabled and focus states, localized labels, and reduced-motion behavior in the applicable workflow rows.
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 ### QAS-121 Documentation language and release consistency

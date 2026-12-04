@@ -67,6 +67,28 @@ pub(super) fn binding(dir: &Path, report: &Report) -> Result<String, String> {
     ))
 }
 
+/// GitHub #1170: a file outside the owned paths that appeared after verification (for example an agent CLI's config)
+/// fails the run with the out-of-scope error, so the Room shows the paths and the scope recovery instead of offering
+/// the same approval again.
+fn refuse_out_of_scope(
+    dir: &Path,
+    report: &mut Report,
+    bound: Result<String, String>,
+) -> Result<String, String> {
+    let Err(error) = bound else { return bound };
+    if error.starts_with("out-of-scope change:") {
+        report.state = "failed".into();
+        report.error = Some(error.clone());
+        let mut store = Store::open(dir.join("state.sqlite"))?;
+        store.record(
+            "approval",
+            &serde_json::Value::Null,
+            "Approval refused: a change outside the owned paths appeared after verification",
+        )?;
+        save(&mut store, dir, report)?;
+    }
+    Err(error)
+}
 pub fn approve(dir: &Path, candidate: &str) -> Result<(), String> {
     let _lock = Lock::acquire(dir)?;
     let mut report = load(dir)?;
@@ -77,7 +99,8 @@ pub fn approve(dir: &Path, candidate: &str) -> Result<(), String> {
         return Err("approval requires the exact candidate SHA".into());
     }
     let _repository_lease = crate::leases::WorkspaceLease::acquire(&report.repo, dir)?;
-    let fingerprint = binding(dir, &report)?;
+    let bound = binding(dir, &report);
+    let fingerprint = refuse_out_of_scope(dir, &mut report, bound)?;
     let mut store = Store::open(dir.join("state.sqlite"))?;
     store.record(
         "approval",
@@ -145,7 +168,8 @@ pub fn merge(dir: &Path) -> Result<(), String> {
     {
         return Err("Stop revoked merge approval".into());
     }
-    let fingerprint = binding(dir, &report)?;
+    let bound = binding(dir, &report);
+    let fingerprint = refuse_out_of_scope(dir, &mut report, bound)?;
     if approval["fingerprint"] != fingerprint {
         return Err("approval no longer matches candidate and evidence".into());
     }

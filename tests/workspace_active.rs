@@ -68,6 +68,28 @@ fn active_planning_and_running_rooms_survive_creating_and_reopening_workspaces()
     let running = call(&room, json!({"kind":"snapshot"})).unwrap();
     assert_eq!(running["job"]["state"], "running");
     let job = running["job"]["id"].clone();
+    let messenger = json!({"enabled":true,"kind":"webhook","events":["completed"]});
+    let messenger_revision = call(&room, json!({"kind":"messenger"})).unwrap()["revision"].clone();
+    let stale_messenger_change = call(
+        &room,
+        json!({"kind":"save_messenger","revision":"stale","settings":messenger}),
+    );
+    let saved_during_plan = call(
+        &room,
+        json!({"kind":"save_messenger","revision":messenger_revision,"settings":messenger}),
+    );
+    let after_save = call(&room, json!({"kind":"snapshot"})).unwrap();
+    let secret_during_plan = call(
+        &room,
+        json!({"kind":"save_messenger","revision":after_save["revision"],"settings":messenger,
+               "url":"https://example.test/token"}),
+    );
+    let execution_change = call(
+        &room,
+        json!({"kind":"save","revision":after_save["revision"],"config":after_save["config"]}),
+    );
+    let display_change = call(&room, json!({"kind":"set_theme","theme":"dark"}));
+
     let first = workspace.canonicalize().unwrap();
     let occupied = root.join("occupied");
     let other = Room::startup(&occupied, exe).unwrap();
@@ -121,6 +143,22 @@ fn active_planning_and_running_rooms_survive_creating_and_reopening_workspaces()
         call(&room, json!({"kind":"snapshot"})).unwrap()["job"]["state"],
         "completed"
     );
+    assert!(
+        stale_messenger_change.is_err(),
+        "a stale draft still fails revision checking"
+    );
+    assert_eq!(saved_during_plan.unwrap()["settings"]["enabled"], true);
+    assert_eq!(after_save["job"]["id"], job);
+    assert_eq!(after_save["config"]["messenger"]["enabled"], true);
+    assert!(
+        secret_during_plan.is_err(),
+        "an active job keeps its credential route"
+    );
+    assert!(
+        execution_change.is_err(),
+        "execution changes stay protected"
+    );
+    assert_eq!(display_change.unwrap()["theme"], "dark");
     drop(room);
     let run = first.join("run-navigation");
     fs::create_dir(&run).unwrap();

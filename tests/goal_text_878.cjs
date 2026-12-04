@@ -11,6 +11,11 @@ for(const width of [840,1280])for(const theme of ['light','dark']){
  const full=q('goal-full'),toggle=q('goal-toggle'),info=q('run-goal-info'),bar=toggle.closest('.goal-bar'),tabs=q('start-step-tabs'),pill=q('run-pill');
  const compactTop=tabs.getBoundingClientRect().top;
  check('Goal starts collapsed',full.hidden&&toggle.getAttribute('aria-expanded')==='false');
+ check('#1165: Goal has a labelled 20px chevron',
+  toggle.textContent.trim()===''&&toggle.title===toggle.getAttribute('aria-label')
+  &&/Expand|펼치기/.test(toggle.title)&&toggle.getBoundingClientRect().width===20
+  &&getComputedStyle(toggle,'::before').width==='12px');
+
  check('#1105: compact header keeps list, briefing, and status in one row',info.hidden&&bar.contains(pill)&&bar.contains(q('start-goal-list-open'))&&bar.contains(q('brief-team'))&&compactTop-bar.getBoundingClientRect().bottom<=6);toggle.click();
  check('#1105: expanded Room restores its details',!info.hidden&&info.contains(pill)&&tabs.getBoundingClientRect().top>compactTop+24);
  await until(()=>!!document.querySelector("#activity .event"));

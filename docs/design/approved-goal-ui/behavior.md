@@ -83,6 +83,10 @@ prepare/run/finish group. Prepare, Run, and Finish are visible icons inside thre
 retain the group name. Avoid large pastel tab backgrounds. Selected tabs visually join their content. Tab labels remain single-line:
 use ellipsis when constrained, with full text on hover; preserve complete accessible names.
 
+During a run, the footer places current task activity and direct-write guidance immediately after the connection label. Each line truncates independently and reveals its full text on hover or keyboard focus. Dismissing guidance leaves task activity visible. Inactive messages clear individually.
+
+While the next Phase is being planned, keep the Phase number, title, explanation and coordinator progress visible. Tighten the gaps around these labels and above the step tabs. Use compact heading and step-tab spacing through all six workflow stages.
+
 Within every step card, keep the eyebrow/title/explanation header and action footer stationary.
 Only the middle body scrolls. Long content must not push actions below the visible card.
 Workspace and Goal are separate sections, each with breathing room above its heading.
@@ -323,3 +327,12 @@ row. The step tabs follow immediately. Expand to reveal the full Goal and the
 secondary run details. Collapse to reclaim that space without affecting selection.
 Activity rows use less padding above their timestamps and messages. The Raw Logs
 tab renders Markdown with hard line breaks and keeps structured records readable.
+
+Goal token usage (GitHub #1169): each run Goal row in the Goal list has a "토큰" button
+(bar-chart icon plus label, accessible name "<Goal> 토큰 사용량") beside the folder button; draft Goals have
+none. The row's right column stacks the state (two lines), the main action (icon plus label), then the tools
+row: tokens, folder, and the bordered delete button set apart by a divider. The task inspector keeps the
+selected task's reported input/output tokens. The button opens a dialog with the Goal total (input, output,
+total), a by-agent table (agent, task count, input, output, total) and a by-task table (T#, summary, agent,
+input, output, total). A task's tokens are the sum of every usage report across its attempts; tasks that never
+reported usage say "보고되지 않음" and are left out of the totals, and the note says how many tasks reported.

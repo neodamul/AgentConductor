@@ -1,3 +1,5 @@
+/* GitHub #1165: expand/collapse toggles show a chevron; the words stay the accessible name and tooltip. */
+function setDisclosure(el,open){el.classList.add('disclosure');el.classList.toggle('open',!!open);el.textContent='';if(el.tagName!=='BUTTON')el.setAttribute('role','img');const word=open?'접기':'펼치기';el.setAttribute('aria-label',word);el.title=word;}
 // A changed file row unfolds that file's diff in place; clicking again folds it (result dialog, #957 Step 6 review).
 const mockDiffs={'src/auth/refresh.rs':['@@ -41,7 +41,12 @@ pub fn refresh(store: &Store, token: &str) -> Result<Session>',' let session = store.find(token)?;','-store.extend(&session)?;','+if session.used {','+    store.revoke_family(&session.family)?;','+    return Err(Error::Reused);','+}','+let next = store.rotate(&session)?;','+Ok(next)'],'src/auth/store.rs':['@@ -88,4 +88,9 @@ impl Store',' pub fn find(&self, token: &str) -> Result<Session> {','+pub fn rotate(&self, session: &Session) -> Result<Session> {','+    self.mark_used(session)?;','+    self.issue(session.family)','+}'],'tests/auth/rotation.rs':['@@ -0,0 +1,6 @@','+#[test]','+fn reused_refresh_token_revokes_the_family() {','+    let store = Store::memory();','+    assert!(refresh(&store, &used_token(&store)).is_err());','+}'],'docs/security.md':['@@ -12,2 +12,4 @@ ## Sessions','-Refresh tokens are reusable until they expire.','+Each refresh issues a new token; the old one is marked used.','+Reusing a used token signs out every session of that family.']};
 function fileDiffToggle(content,path){const button=document.createElement('button'),pre=document.createElement('pre');
@@ -45,6 +47,13 @@ const outlineTasks=[
  {title:'재사용 탐지 테스트',agent:'codex',id:'task-2',path:'tests/auth/',instruction:'재사용된 토큰 거부와 동시 요청의 경계 조건을 검증합니다.',dependency:'task-1 완료 후 시작',test:'cargo test rotation'},
  {title:'보안 정책 노트',agent:'custom-cli',id:'task-3',path:'docs/security.md',instruction:'토큰 회전 정책과 마이그레이션 안내를 문서화합니다.',dependency:'없음 · 병렬 실행',test:'문서 검토'}
 ];
+function togglePreviewVerifyRow(button, index) {
+ const detail=document.getElementById(button.getAttribute('aria-controls')), task=outlineTasks[index];
+ const description=document.createElement('div'), command=document.createElement('code');
+ description.textContent=task.instruction;command.textContent=task.test||'—';detail.replaceChildren(description,command);
+ detail.hidden=!detail.hidden;button.setAttribute('aria-expanded',String(!detail.hidden));
+ setDisclosure(button.lastElementChild,!detail.hidden);
+}
 function selectRail(panel){
 
 
@@ -54,6 +63,28 @@ document.querySelectorAll('[data-rail]').forEach(button=>button.setAttribute('ar
  const quota=document.getElementById('usage-popover');if(quota)quota.hidden=true;
  document.querySelectorAll('[data-usage]').forEach(button=>button.setAttribute('aria-expanded','false'));
 }
+const dismissedFooterWrites=new Set();
+function setFooterStatus(id,text){
+ const label=document.getElementById(id),slot=label.parentElement;
+ label.textContent=label.title=slot.dataset.full=text;
+ slot.hidden=!text;
+}
+function renderFooterStatus(view){
+ const active=['b','g','h','f'].includes(view);
+ const activity=view==='b' ? ['● Edit(src/auth/refresh.rs) · 마지막 출력 8초 전','task-1 완료 대기',''][selectedOutlineTask]
+   : view==='g' ? '도구 승인 대기' : '';
+ setFooterStatus('preview-task-activity',activity);
+ const paths=outlineTasks.map(task=>task.path).join(', ');
+ const notice=active&&!dismissedFooterWrites.has(selectedGoalId)
+   ? '작업이 워크스페이스에 직접 씁니다. 실행 중 소유 경로를 수정하지 마세요. '+paths : '';
+ setFooterStatus('preview-live-write',notice);
+}
+document.getElementById('preview-live-write-dismiss').onclick=()=>{
+ dismissedFooterWrites.add(selectedGoalId);
+ setFooterStatus('preview-live-write','');
+ document.querySelector('.status-connection').focus({preventScroll:true});
+};
+
 function updateTaskOutline(view){
  selectRail(['i','j','e'].includes(view)?'agents':'tasks');
  const complete=['f','c','d'].includes(view);
@@ -72,6 +103,7 @@ function updateTaskOutline(view){
  button.setAttribute('aria-label',outlineTasks[index].id+' '+outlineTasks[index].title+' — '+description);
  });
  renderOutlineSelection(view);
+ renderFooterStatus(view);
 }
 function renderOutlineSelection(view){
  const task=outlineTasks[selectedOutlineTask];
@@ -148,10 +180,10 @@ function renderWorkspaceGoals(){
   if(goal.references?.length){const refs=document.createElement('small');refs.className='goal-history-refs';refs.textContent=goal.references.map(([kind,id])=>(kind==='jira'?'Jira':'Confluence')+': '+id).join(' · ');info.append(refs,slug);}
   // GitHub #753/#1152: the goal text keeps its line breaks and shows collapsed; Phase states are part of the expandable content.
   // The toggle is only enabled when there is something to expand; a click on the row itself inspects it (separate from 이어서 진행).
-  const text=goal.description?document.createElement('p'):null,phases=goal.phases?.length?document.createElement('ul'):null,toggle=document.createElement('button'),label=open=>(open?'▾ 접기':'▸ 펼치기');
+  const text=goal.description?document.createElement('p'):null,phases=goal.phases?.length?document.createElement('ul'):null,toggle=document.createElement('button');
   if(text){text.className='goal-row-text';text.textContent=goal.description;}
   if(phases){phases.className='goal-phases';phases.hidden=true;goal.phases.forEach(phase=>{const li=document.createElement('li'),tag=document.createElement('span'),name=document.createElement('span'),detail=document.createElement('small');li.className='phase-'+phase.state;tag.className='phase-tag';tag.textContent=phase.state==='completed'?'완료':phase.state==='running'?'진행 중':'예정';name.textContent=phase.name;detail.textContent=phase.detail||'';li.append(tag,name,detail);phases.append(li);});}
-  const setOpen=open=>{toggle.setAttribute('aria-expanded',String(open));text?.classList.toggle('open',open);if(phases)phases.hidden=!open;toggle.textContent=label(open);};
+  const setOpen=open=>{toggle.setAttribute('aria-expanded',String(open));text?.classList.toggle('open',open);if(phases)phases.hidden=!open;setDisclosure(toggle,open);};
   toggle.type='button';toggle.className='goal-row-toggle';setOpen(goal.id===inspectedGoalId);toggle.onclick=()=>setOpen(toggle.getAttribute('aria-expanded')!=='true');
   if(text||phases){info.append(toggle);if(text)info.append(text);if(phases)info.append(phases);}/* GitHub #1022: the toggle stays above the text, so Collapse is where Expand was. */
   const expandable=()=>!!phases||!!text&&(text.classList.contains('open')||text.scrollHeight>text.clientHeight+1);
@@ -161,8 +193,8 @@ function renderWorkspaceGoals(){
   row.onclick=event=>{if(!event.target.closest('button,a,input,select,textarea'))inspect();};
   row.onkeydown=event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();inspect();}};
   const state=document.createElement('div');state.className='goal-row-state';state.textContent=(goal.state==='completed'?'✓ 완료':goal.state==='draft'?'준비 중':'● 실행 중');
-  const position=document.createElement('small');position.style.display='block';position.style.color='var(--soft)';position.textContent=goal.position;state.append(position);
-  const action=document.createElement('button');action.className='btn q';action.textContent=goal.state==='completed'?'결과 보기':'이어서 진행';
+  const position=document.createElement('small');position.className='goal-row-position';position.textContent=goal.position;state.append(position);
+  const action=document.createElement('button');action.className='btn q goal-row-main';action.textContent=goal.state==='completed'?'결과 보기':'이어서 진행';
   action.onclick=()=>{if(goal.state==='completed')showGoalResult(goal.id);else enterGoal(goal);};
   const actions=document.createElement('div');actions.className='goal-row-actions';
   const folder=document.createElement('a');folder.className='goal-folder';
@@ -173,7 +205,12 @@ function renderWorkspaceGoals(){
   const trash=document.createElement('button');trash.type='button';trash.className='goal-folder goal-trash';trash.title='Goal 폴더 영구 삭제';trash.setAttribute('aria-label',goal.name+' 영구 삭제');
   trash.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6"/></svg>';
   trash.onclick=()=>{pendingGoalDelete=goal.id;document.getElementById('delete-goal-name').textContent=goal.name;document.getElementById('delete-goal-path').textContent=project+'/'+goal.slug;document.getElementById('delete-goal-dialog').showModal();};
-  actions.append(action,folder);row.append(trash,info,state,actions);list.append(row);
+  /* GitHub #1169: a run Goal's token usage opens from its row. */
+  const tokens=document.createElement('button');tokens.type='button';tokens.className='btn q goal-tokens';tokens.title='토큰 사용량';tokens.setAttribute('aria-label',goal.name+' 토큰 사용량');tokens.hidden=goal.state==='draft';tokens.onclick=()=>openTokenUsage(goal);
+  tokens.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg><span>토큰</span>';
+  /* State and actions share one compact column so the Goal text keeps the row width. */
+  /* Two button rows keep the column narrow: the labelled main action, then the icon tools with delete set apart. */
+  actions.append(tokens,folder);const tools=document.createElement('div');tools.className='goal-row-tools';tools.append(actions,trash);const side=document.createElement('div');side.className='goal-row-side';side.append(state,action,tools);row.append(info,side);list.append(row);globalThis.updateActionIcon?.(action);
  });
 }
 
@@ -215,7 +252,7 @@ function showGoalResult(id){
  [[rotation?'4':'3','변경 파일'],[rotation?'3/3':'8/8','테스트 통과'],[rotation?'2':'1','기록한 교훈']].forEach(([value,label])=>{const tile=document.createElement('div'),number=document.createElement('strong'),caption=document.createElement('span');number.textContent=value;caption.textContent=label;tile.append(number,caption);stats.append(tile);});summary.append(stats);
  document.getElementById('result-lesson').textContent='';
  const detail=document.getElementById('result-detail');detail.replaceChildren();detail.hidden=false;
- const section=(heading,rows)=>{const box=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('h3'),count=document.createElement('span'),toggle=document.createElement('span');box.className='result-section';summary.setAttribute('aria-expanded','false');title.textContent=heading;count.className='result-section-count';count.textContent=' · '+rows.length;toggle.className='result-section-toggle';toggle.textContent='펼치기';summary.append(title,count,toggle);box.append(summary);const list=document.createElement('ul');rows.forEach(value=>{const item=document.createElement('li');item.textContent=value;list.append(item);});box.append(list);box.addEventListener('toggle',()=>{summary.setAttribute('aria-expanded',String(box.open));toggle.textContent=box.open?'접기':'펼치기';});detail.append(box);};
+ const section=(heading,rows)=>{const box=document.createElement('details'),summary=document.createElement('summary'),title=document.createElement('h3'),count=document.createElement('span'),toggle=document.createElement('span');box.className='result-section';summary.setAttribute('aria-expanded','false');title.textContent=heading;count.className='result-section-count';count.textContent=' · '+rows.length;toggle.className='result-section-toggle';setDisclosure(toggle,false);summary.append(title,count,toggle);box.append(summary);const list=document.createElement('ul');rows.forEach(value=>{const item=document.createElement('li');item.textContent=value;list.append(item);});box.append(list);box.addEventListener('toggle',()=>{summary.setAttribute('aria-expanded',String(box.open));setDisclosure(toggle,box.open);});detail.append(box);};
  section('변경 파일',rotation?['src/auth/refresh.rs · +84 / −12','src/auth/store.rs · +21 / −3','tests/auth/rotation.rs · +66 / −0','docs/security.md · +18 / −2']:['src/health.rs','tests/health.rs','docs/health.md']);
  {const list=detail.querySelector('.result-section ul');[...list.children].forEach(item=>{const label=item.textContent;item.replaceChildren(...fileDiffToggle(label,label.split(' · ')[0]));});}
  section('검증 결과',rotation?['cargo test auth · 통과','cargo test rotation · 통과','보안 정책 문서 검토 · 통과']:['상태 확인 및 의존 서비스 실패 테스트 · 8/8 통과']);

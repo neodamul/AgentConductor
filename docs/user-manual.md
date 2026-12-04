@@ -1,6 +1,6 @@
 # AgentConductor User Manual
 
-Version **0.2.27** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
+Version **0.2.28** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
 
 ## Part 1 — Desktop application
 
@@ -14,7 +14,7 @@ There is no model API key registration or local UI web server.
 Download your platform archive and `SHA256SUMS` from GitHub Releases. Verify the archive,
 extract it and open `AgentConductor.app` or `agentconductor.exe`.
 Packages include the standalone executable, both manuals, screenshots, dependency licenses and SBOM.
-The app version is beside the title. Version 0.2.27 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
+The app version is beside the title. Version 0.2.28 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
 
 ### 1.1a Application updates
 
@@ -70,7 +70,7 @@ Use **☰ → Help → User manual** for offline help in the current interface l
 - **Clear cache…**: review paths and sizes before permanently removing eligible disposable metadata.
 - **Tool check timeout · seconds** (default 60, 5–600): how long the Git status check before an agent's tool call may take. When it runs out only that tool call is denied; raise it if the repository is large or Git starts slowly.
 
-**☰ → Messenger…** saves notification preferences only after local persistence succeeds. While saving, the dialog remains open and prevents duplicate submission. Failure keeps your draft and shows an error inside the dialog; retry Save or Cancel. Already saved workspace preferences survive restart. Importing settings from another machine intentionally requires local notification setup. No notification is sent just by saving the settings.
+**☰ → Messenger…** saves notification preferences only after local persistence succeeds. You can save preferences during a run for future runs. Changing messenger credentials requires an idle workspace. If a save fails, reopening the dialog restores your unsaved preferences; enter any unsaved credentials again. While saving, the dialog remains open and prevents duplicate submission. Failure keeps your draft and shows an error inside the dialog; retry Save or Cancel. Already saved workspace preferences survive restart. Importing settings from another machine intentionally requires local notification setup. No notification is sent just by saving the settings.
 
 Settings has **Agent tools guide…** for optional agentmemory, RTK, Ponytail, Graphify and CocoIndex installation instructions. These tools are not bundled or required by the app.
 
@@ -230,6 +230,8 @@ Each newly opened run starts on Activity. Within the same run, periodic refresh 
 
 In Review and merge, selecting a task in the Steps/Tasks list shows that task without the integration summary. Select the integration row to return to its changed files, tests and decision controls.
 
+In the Room footer, the current task activity and direct-write notice appear beside **Connected: local run**. Hover over either line or focus it with Tab to read the full text, including every owned path. You can dismiss the direct-write notice for the current run. AgentConductor still warns if it detects an external edit.
+
 ### 1.7 Tool decisions and verification
 
 The following tool gates apply to guarded `native_callback` profiles. Confirmed full-access Claude/Codex profiles bypass native per-tool prompts; plan review and final candidate approval still apply.
@@ -248,6 +250,8 @@ Tool decisions do not approve integration.
 Review **Changes & tests**. A changed verification report containing a Blocking/차단 section fails integration
 for the responsible task. Fix it and rerun verification.
 Large patches show a shortened preview and a command such as `agentconductor diff "<run-directory>"` for the complete patch. Truncation alone does not disable approval: verification hashes the entire patch, including omitted lines. Inspect the complete diff before approving when needed.
+During **Integration verification**, each test shows one line and its status. Choose **Expand** to read the full task and its command.
+
 When the run waits for approval, the task list moves to **Integration verification** and the card shows the test result and the changed files; **Review changes** opens the exact evidence (after which **Approve** is offered), **Request changes** opens the direction field and **Reject** declines.
 **Approve** binds the exact candidate, baseline, complete diff hash and passing tests.
 Then use **Merge approved candidate** for Git, **Accept changes** for direct ordinary-folder execution, or **Apply changes** for legacy private-copy runs. Rejecting a direct-folder candidate restores owned files to their recorded baseline only when later manual edits would not be overwritten.

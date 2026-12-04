@@ -101,6 +101,8 @@ Before planning, report repository cleanliness and changed files; on the operato
 
 A provider-neutral notification and decision channel with a Slack connector and a generic company-messenger connector (outgoing webhook plus signed inbound callbacks or polling), per-workspace channel mapping, redaction policy and linked approvers. Trace: BG-18 / R-43.
 
+Keep notification preference writes independent of active jobs when all delivery credentials are unchanged (#1167).
+
 ### SF-38 Planning progress indicator
 
 Job state with start time and log location; review area shows coordinator, elapsed time, ready notice with scroll, and failure reason. Trace: BG-12 / R-45.
@@ -393,6 +395,7 @@ Trace: R-119 -> BG-74 -> SF-106 -> UC-109 -> FR-104 -> QAS-115 -> DD-128. Source
 
 ### SF-107 Interruptions and silent workers are visible
 The Agent Room shows when a run was interrupted and recovered (banner history and coordinator Activity), collapses a worker's consecutive thinking_tokens events into one line (Thinking… n updates, last at hh:mm) instead of empty Thinking tokens rows, and warns when a running task has produced no output for several minutes or its process is gone, suggesting Recover.
+Use the Room footer for transient run status and compact the visible active replan header (#1163).
 Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Source: user request, 2026-10-13.
 
 ### SF-108 Reassign tasks that have not started while the run is working
@@ -419,6 +422,7 @@ Trace: R-209 -> BG-164 -> SF-197 -> UC-201 -> FR-203 -> QAS-208 -> DD-221. Sourc
 ### SF-198 One goal screen with a single six-step stepper
 A single six-step stepper element is shared by the Workspace screen and the Agent Room; it replaces the three Workspace tabs and the five-stage Room strip.
 Amendment #439 (2026-11-04): The existing bundled icon map and trusted inline renderer include a pinned MIT OpenCode SVG; both native documents and the simulator carry the same asset without a new dependency.
+Use the same disclosure cue for Goal details and history, task instructions, plan rows, integration verification, and result evidence (#1165).
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 ### SF-112 Bilingual release documentation

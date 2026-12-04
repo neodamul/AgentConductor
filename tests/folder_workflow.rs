@@ -258,3 +258,32 @@ async fn files_created_outside_owned_paths_are_moved_out_of_the_project() {
     drop(store);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+// GitHub #1170: a file outside the owned paths that appears after verification fails the run with the out-of-scope
+// error and offers the scope recovery, instead of leaving the run waiting for the same approval.
+#[tokio::test]
+async fn an_out_of_scope_file_after_verification_fails_the_approval_with_its_path() {
+    let (root, plan) = support::setup("shared");
+    let project = root.join("repo");
+    std::fs::remove_dir_all(project.join(".git")).unwrap();
+    let run = root.join("run");
+    let report = workflow::run(plan, &project, &run, 10).await.unwrap();
+    assert_eq!(report.state, "waiting_approval", "{:?}", report.error);
+    std::fs::create_dir_all(project.join(".codex")).unwrap();
+    std::fs::write(project.join(".codex/config.toml"), b"model = \"x\"\n").unwrap();
+    let error = workflow::approve(&run, &report.candidate.unwrap().commit).unwrap_err();
+    assert_eq!(error, "out-of-scope change: .codex/config.toml");
+    let failed = workflow::load(&run).unwrap();
+    assert_eq!(failed.state, "failed");
+    assert_eq!(failed.error.as_deref(), Some(error.as_str()));
+    let recovery = workflow::scope_failure(&run).unwrap();
+    assert!(
+        recovery["offending"]
+            .as_array()
+            .unwrap()
+            .contains(&".codex/config.toml".into()),
+        "{recovery}"
+    );
+    std::fs::remove_dir_all(folder::history_directory(&project).unwrap()).unwrap();
+    std::fs::remove_dir_all(root).unwrap();
+}

@@ -3827,6 +3827,15 @@ Trace: R-210 / UC-202 / DD-222.
 
 Trace: R-210 / UC-202 / DD-222.
 
+### Collapsible Integration verification rows — GitHub #1159 (0.2.28)
+
+Trace: R-210 / BG-165 / SF-198 / UC-202 / FR-204 / QAS-209 / DD-222.
+
+- [x] Plan: trace verification rendering, Room polling, and the approved Step 5 mock.
+- [x] Task: keep one-line summaries, add keyboard-operable details, and join command arguments for display.
+- [x] Verify: 640px behavior and all four light/dark 840px/1280px Step 5 design comparisons passed locally.
+- [ ] Complete: include the fix in the grouped release validation and refresh affected screenshots.
+
 ### Optimize prompt uses the coordinator chosen on the screen — GitHub #680
 
 - [x] Plan: `optimizeUi` captures and saves the draft before `optimize_goal` (the worker reads the saved coordinator), sends the new revision, stops when the save fails, and without a coordinator shows `startup.optimize_coordinator_required` and opens the Workspace step.
@@ -4472,6 +4481,27 @@ Version 0.2.21 ships #1095 and #1096 (see CHANGELOG). The batch keeps the origin
 
 Local evidence: 32 Rust tests, four browser regression scripts, 28 approved-style comparisons, and Clippy with warnings denied.
 
+## #1161 Room report fold and direct-write notice
+
+Trace: R-120 / UC-110 / QAS-100 / DD-129; Workspace and Room behavior also follows UC-202.
+
+- [x] Plan: trace report rendering and isolate the passive direct-write notice from external-edit evidence.
+- [x] Task: use Goal-local fold memory with best-effort persistence and a dismissible run-local notice.
+- [x] Verify: reproduce the storage denial, then test repeated rendering, spacing, dismissal and actual-edit warnings.
+- [ ] Complete: add the fix to 0.2.28 grouped validation.
+
+## #1163 Room footer transient status
+
+Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Footer and replan layout checks also extend QAS-100.
+
+- [x] Plan: take task activity and passive direct-write guidance out of the Room content.
+- [x] Task: place both lines by the connection status with hover and keyboard disclosure and independent cleanup.
+- [x] Verify: exercise narrow-window clipping, all owned paths, keyboard focus, dismissal, real-edit warnings and end-of-run cleanup.
+- [x] Task: compact headings and step-tab spacing throughout the workflow and keep coordinator progress close to the pending replan heading.
+- [x] Verify: exercise pending and ready Phase transitions at narrow and regular widths in both themes.
+- [x] Task and Verify: mirror both changes in the approved interactive design and recapture the light and dark references.
+- [ ] Complete: integrate with #1162 in the 0.2.28 grouped validation.
+
 ## #1098 — Release disk cleanup
 
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.
@@ -4588,3 +4618,42 @@ Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / D
 - [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
 - [x] Verify: run the full local suite, then the single release PR CI.
 - [x] Complete: merge, tag v0.2.27 and publish.
+
+## #1165 Common disclosure controls
+
+Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222.
+
+- [x] Plan: follow the approved 20 px accent chevron in the Goal, task instruction, plan history, results and integration verification disclosures.
+- [x] Task: retain localized accessible labels, expanded state, disabling and reduced motion in the shared control.
+- [x] Verify: exercise disclosure and disabled states in both locales, focused verification rows at 640 px, and approved visual parity in twelve checks. Verify the reference in both themes at 840 and 1280 px.
+- [ ] Completed: include the verified change in the 0.2.28 grouped build.
+
+## #1167 Save settings during a workspace job
+
+Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
+
+- [x] Plan: separate safe preference saves from changes to execution and delivery credentials.
+- [x] Task: maintain validated, revision-checked notification saves and preserve failed dialog edits.
+- [x] Verify: hold a real planner open and exercise rejection, persistence and retry in the Rust and browser regressions.
+- [ ] Completed: include the change in the 0.2.28 grouped build.
+
+## #1169 Goal token usage by agent and by task
+
+- [x] Plan: open a Goal's token usage from its Goal list row (labelled Tokens button), as in the approved mock; the row stacks state, main action and tools on the right.
+- [x] Task: add the read-only `goal_usage` startup request over the Goal's Phase runs and selected run; sum each task's reported usage over every attempt (Result events summed, else the last report).
+- [x] Verify: Store usage regression, browser dialog check in light/ko and dark/en, Goal row layout, design parity for the Tokens button.
+- [ ] Completed: include the change in the 0.2.28 grouped build.
+
+## #1170 Out-of-scope approval refusal (DD-172)
+
+- [x] Plan: an out-of-scope file that appears after verification fails the run with the out-of-scope error instead of re-offering the same approval.
+- [x] Task: `refuse_out_of_scope` in approval and merge; the Room's scope recovery shows the paths.
+- [x] Verify: folder workflow regression with an agent CLI config file written after verification.
+- [ ] Completed: include the fix in the 0.2.28 grouped build.
+
+## 0.2.28 release preparation
+
+- [x] Plan: release #1159 (PR #1160), #1161 (PR #1162), #1163 (PR #1164), #1165 (PR #1166), #1167 (PR #1168), #1169 (PR #1172) and #1170 (PR #1171), all ordered into 0.2.28.
+- [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
+- [ ] Verify: run the full local suite, then the single release PR CI.
+- [ ] Complete: merge, tag v0.2.28 and publish.

@@ -6,7 +6,7 @@
 //   direct  everything else; AC_WAIT marks the pressed button and names the request after 1 s
 const fs = require('node:fs'), assert = require('node:assert/strict');
 const read = f => fs.readFileSync(`src/ui/${f}`, 'utf8').replace(/\r\n/g, '\n');
-const pages = ['startup.js', 'workspace_controls.js', 'room.js', 'room_render.js', 'room_recovery.js', 'mcp.js', 'chat.js', 'optimize.js', 'manual.js', 'team_briefing.js', 'markdown.js', 'update_ui.js'];
+const pages = ['startup.js', 'startup_settings.js', 'workspace_controls.js', 'room.js', 'room_render.js', 'room_recovery.js', 'mcp.js', 'chat.js', 'optimize.js', 'manual.js', 'team_briefing.js', 'markdown.js', 'update_ui.js'];
 const found = new Set();
 for (const page of pages) for (const m of read(page).matchAll(/\bkind:\s*'([a-z_]+)'/g)) found.add(m[1]);
 

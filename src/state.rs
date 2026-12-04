@@ -6,6 +6,7 @@ const SQLITE_BUSY_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(
 mod activity;
 mod memory;
 mod records;
+mod usage;
 pub(crate) use records::record_transaction;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]

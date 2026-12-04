@@ -253,6 +253,7 @@ Pick **Alternate agent · on account restriction** → agent; the model list sho
 
 From the workspace menu choose **Messenger…**, pick Slack or Company messenger (webhook), paste the webhook URL, choose events, optionally edit the JSON body template (company) and allow the goal text, press **Send test message**, then **Save**. Afterwards the channel receives one message per event, for example "AgentConductor · Payments team: candidate ready for review (3/3 tasks completed)". Trace: SF-37 / UC-34.
 
+During a job, save notification preferences for subsequent runs. If saving fails, reopen the dialog to find the unsaved non-secret values marked for retry. Enter credentials again after closing the dialog (#1167).
 
 ### UC-60 Inspect agents on Windows
 The operator registers an installed CLI and sees its provider badge, then refreshes capacity. The collector returns actual reported windows or an explicit authentication/trust/timeout error; it never generates a model turn or accepts trust automatically. Trace: SF-60.
@@ -480,6 +481,8 @@ Trace: R-119 -> BG-74 -> SF-106 -> UC-109 -> FR-104 -> QAS-115 -> DD-128. Source
 ### UC-110 Interruptions and silent workers are visible
 Status: Amended by UC-149 (R-159).
 The Agent Room shows when a run was interrupted and recovered (banner history and coordinator Activity), collapses a worker's consecutive thinking_tokens events into one line (Thinking… n updates, last at hh:mm) instead of empty Thinking tokens rows, and warns when a running task has produced no output for several minutes or its process is gone, suggesting Recover.
+During a shared direct-write run, the operator may dismiss the Activity notice for that run. A detected external edit still appears as a warning.
+For #1163, the operator can disclose the complete footer text and continue to see the active Phase and coordinator progress during a replan.
 Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Source: user request, 2026-10-13.
 
 ### UC-111 Reassign tasks that have not started while the run is working
@@ -507,6 +510,8 @@ Trace: R-209 -> BG-164 -> SF-197 -> UC-201 -> FR-203 -> QAS-208 -> DD-221. Sourc
 The operator prepares a goal in steps 1-3, starts the run, and sees steps 4-6 advance in the same stepper; from the Room, a step 1-3 tab returns to that Workspace panel, and a step 4-6 tab is available only while a run exists.
 Amendment #439 (2026-11-04): After registering OpenCode, the operator recognizes its brand in agent, task and selected-agent surfaces in either theme, even without its desktop app. Custom registrations retain their current initials.
 In the Room, the numbered tabs meet the task card directly.
+On the Integration verification step, the operator sees each test as a one-line row and can expand it to read the complete task instructions and command. A status refresh preserves the selected disclosures.
+In #1165, the operator can open and close expandable content with its control and identify its current action from its tooltip or accessibility label.
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 Agent action strip: edit, models, remove and reorder remain distinct, readable targets at both reference widths. Reducing button padding must preserve tooltips, focus, disabled states and the icon content (GitHub #424).

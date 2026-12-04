@@ -18,8 +18,10 @@ function renderPlanCard(){
   document.getElementById('plan-heading').textContent='Phase '+(next.number-1)+' 결과로 Phase '+next.number+'을 다시 계획하는 중입니다';
   document.getElementById('plan-sub').textContent='코디네이터가 Phase '+(next.number-1)+' 병합 결과와 남은 계획을 검토하고 있습니다. 계획이 나오면 처음 계획과 달라진 작업에 표시와 이유가 붙습니다.';
   const row=document.createElement('div');row.className='row plan-pending';row.setAttribute('role','status');row.textContent='Phase '+(next.number-1)+' 병합 결과(변경 4개 파일 · 통합 테스트 통과)를 읽고 Phase '+next.number+' 작업을 만드는 중…';rows.replaceChildren(row);
-  document.querySelectorAll('[data-current-position]').forEach(e=>e.textContent='현재 Phase '+next.number+'/'+next.total+' · 계획 중');
-  document.querySelector('.auto-merge-option').hidden=false;document.getElementById('plan-approve-note').textContent='계획이 나오면 검토하고 승인할 수 있습니다.';return;
+  const position='현재 Phase '+next.number+'/'+next.total+' · 계획 중';
+  document.querySelectorAll('[data-current-position],#outline-total').forEach(e=>e.textContent=position);
+  document.getElementById('outline-total').title=position;
+  document.querySelector('.auto-merge-option').hidden=true;document.getElementById('plan-approve-note').textContent='계획이 나오면 검토하고 승인할 수 있습니다.';return;
  }
  document.getElementById('plan-eyebrow').textContent=next?'3단계 · 계획 · Phase '+next.number+'/'+next.total:'3단계 · 계획';
  document.getElementById('plan-heading').textContent=next?'Phase '+(next.number-1)+' 결과로 Phase '+next.number+'을 다시 계획했습니다':'계획을 검토하고 실행을 시작합니다';
@@ -31,7 +33,7 @@ function renderPlanCard(){
    const t=document.createElement('span');t.className='t';t.textContent=item.t;
    const tag=document.createElement('span');tag.className='plan-tag plan-change';tag.dataset.change=item.change;tag.textContent=changeLabel[item.change];t.append(tag);
    row.append(n,t,...item.s.map(text=>{const s=document.createElement('span');s.className='s';s.textContent=text;return s;}));
-   const fold=document.createElement('span');fold.className='s fold';fold.textContent='▸ 펼치기';row.append(fold);const reason=document.createElement('span');reason.className='plan-change-reason';reason.textContent=item.reason;row.append(reason);
+   const fold=document.createElement('span');fold.className='s fold';setDisclosure(fold,false);row.append(fold);const reason=document.createElement('span');reason.className='plan-change-reason';reason.textContent=item.reason;row.append(reason);
    return row;
   }));
  }
@@ -53,3 +55,7 @@ function previewReplan(number,total,unchanged,pending){
 renderPlanCard();
 // Any other navigation shows the first plan again; previewReplan runs after show() on the next-phase path.
 const showFirstPlan=show;show=function(){replanPhase=null;showFirstPlan();document.getElementById('run-meta').replaceChildren();renderPlanCard();};
+
+if(new URLSearchParams(location.search).get('state')==='plan-replan-pending'){
+ i=2;show();previewReplan(4,5,false,true);
+}

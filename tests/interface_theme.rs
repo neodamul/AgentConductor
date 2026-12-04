@@ -14,7 +14,7 @@ const STARTUP_CSS: &str = include_str!("../src/ui/startup.css");
 const ROOM_LAYOUT_CSS: &str = include_str!("../src/ui/room_layout.css");
 const RUN_CSS: &str = include_str!("../src/ui/run_screen.css");
 const HTML: &str = include_str!("../src/ui/startup.html");
-const STARTUP_JS: &str = include_str!("../src/ui/startup.js");
+const SETTINGS_JS: &str = include_str!("../src/ui/startup_settings.js");
 const ROOM_JS: &str = concat!(
     include_str!("../src/ui/room.js"),
     include_str!("../src/ui/room_render.js")
@@ -88,8 +88,8 @@ fn settings_offer_light_and_dark() {
     assert!(
         dialog.contains("<option value=\"light\"") && dialog.contains("<option value=\"dark\"")
     );
-    assert!(STARTUP_JS.contains("kind:'set_theme'"));
-    assert!(STARTUP_JS.contains("document.documentElement.dataset.theme="));
+    assert!(SETTINGS_JS.contains("kind:'set_theme'"));
+    assert!(SETTINGS_JS.contains("document.documentElement.dataset.theme ="));
 }
 
 #[test]

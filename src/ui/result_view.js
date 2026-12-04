@@ -28,8 +28,7 @@ window.acResultView = (() => {
   }
   function syncSection(section) {
     const summary = section.querySelector('summary'), toggle = summary.querySelector('.result-section-toggle');
-    summary.setAttribute('aria-expanded', String(section.open));
-    AC_I18N.bind(toggle, () => acMessage(section.open ? 'room.result_collapse' : 'room.result_expand'));
+    acDisclosure(toggle, section.open, 'room.result', summary);
   }
   function fileRow(f, tag='li') {
     const item = node(tag, undefined, tag==='li'?'file-row':'file-diff-row'), button = node('button', undefined, 'file-diff-toggle'), pre = node('pre', undefined, 'file-diff');
