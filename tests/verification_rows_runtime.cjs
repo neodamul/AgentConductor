@@ -51,7 +51,7 @@ async function main() {
     assert.equal(query.tag, 'BUTTON', 'a test row has a keyboard-operable toggle');
     assert.equal(query.expanded, 'false');
     assert.equal(query.detail, true);
-    assert.equal(query.icon, 28);
+    assert.equal(query.icon, 20);
     assert.match(query.tooltip, /Expand|펼치기/);
     assert.equal(query.overflow, 'ellipsis');
     assert.equal(query.wraps, 'nowrap');

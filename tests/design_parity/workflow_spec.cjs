@@ -150,7 +150,8 @@ module.exports=[
   { name: 'workspace-goal-controls-in-heading', assert: "(() => { const h = document.querySelector('.startup-heading'), g = document.getElementById('start-goal-list-open'), b = document.getElementById('brief-team'), n = document.getElementById('start-new-goal'); return h.contains(g) && h.contains(b) && g.nextElementSibling === b && !h.contains(n) && g.getBoundingClientRect().width > 0; })()",
     app: { run: "document.getElementById('start-tab-workspace')?.click()" } },
   // GitHub #827: the folded Goal heading's Expand toggle matches the mock.
-  { name: 'goal-title-toggle', props: ['fontSize', 'color', 'paddingLeft', 'backgroundColor', 'borderTopWidth'], keys: ['fontSize', 'color', 'paddingLeft', 'backgroundColor', 'borderTopWidth'], pixel: false,
+  // GitHub #1165: Expand/Collapse is a 20px accent chevron button with a 5px radius.
+  { name: 'goal-title-toggle', props: ['fontSize', 'color', 'paddingLeft', 'backgroundColor', 'borderTopWidth', 'borderTopLeftRadius'], keys: ['width', 'height', 'fontSize', 'color', 'paddingLeft', 'backgroundColor', 'borderTopWidth', 'borderTopLeftRadius'], pixel: false,
     mock: { url: '?theme=light#3', selector: '#goal-title-toggle' }, app: { setup: "SIM.home.run_available=true;SIM.home.run_state='running';", run: "document.getElementById('start-tab-tasks').click()", selector: '#goal-toggle' } },
   { name: 'goal-expanded-text', props: ['whiteSpace','maxHeight','overflowY','fontSize','lineHeight'], keys: ['whiteSpace','maxHeight','overflowY','fontSize','lineHeight'], pixel: false,
     mock: { url: '?theme=light#3', run: "document.getElementById('goal-title-toggle').click()", selector: '.goal-title-text' },
