@@ -19,7 +19,10 @@ impl Repository {
             self.command(&["ls-files", "--others", "--exclude-standard", "-z"])?,
         ] {
             for part in bytes.split(|b| *b == 0).filter(|p| !p.is_empty()) {
-                paths.insert(String::from_utf8(part.to_vec()).map_err(|e| e.to_string())?);
+                let path = String::from_utf8(part.to_vec()).map_err(|e| e.to_string())?;
+                if !agent_cli_config(&path) {
+                    paths.insert(path);
+                }
             }
         }
         Ok(paths.into_iter().collect())
@@ -154,4 +157,12 @@ impl Repository {
         self.command(&["read-tree", candidate])?;
         Ok(())
     }
+}
+
+/// GitHub #1170: an agent CLI's own project config (Claude, Codex, OpenCode) at the root. Tools may not write there
+/// (guard::spelling::metadata), so a change is CLI runtime state: neither a scope breach nor part of a candidate.
+pub fn agent_cli_config(path: &str) -> bool {
+    [".claude/", ".codex/", ".opencode/"]
+        .iter()
+        .any(|dir| path.starts_with(dir))
 }
