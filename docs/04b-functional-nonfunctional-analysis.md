@@ -345,6 +345,7 @@ Trace: R-209 -> BG-164 -> SF-197 -> UC-201 -> FR-203 -> QAS-208 -> DD-221. Sourc
 ### FR-204 One goal screen with a single six-step stepper
 The stepper has six tabs with single-line labels and the group names Prepare / Run / Finish as accessible names; the Room maps task states to steps 4 (tasks), 5 (verify) and 6 (review, merge, complete); tabs 1-3 keep arrow, Home and End navigation; tabs 4-6 are reached with Tab and activated with Enter or Space and are disabled while no run exists.
 Amendment #439 (2026-11-04): Built-in OpenCode profiles resolve the locally embedded licensed mark; reuse the existing inline avatar path, preserve custom fallback behavior and avoid executable or network discovery.
+Disclosure controls preserve expanded state and localized labels; the icon has no transition when reduced motion is requested (#1165).
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222. Source: user, approved design #387, 2026-11-04.
 
 ### FR-110 Validate both language references

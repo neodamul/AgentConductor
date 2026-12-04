@@ -20,14 +20,13 @@
 /* GitHub #726: one line per task (number, title, agent · paths, check or dependency, expand); the fields open under it. */
 #start-panel-review .startup-tasks{gap:0;margin-top:0}
 #start-panel-review .startup-task{border:1px solid var(--line);padding:10px 12px;margin-top:8px;background:var(--surface)}
-#start-panel-review details.startup-task>summary.task-summary{grid-template-columns:28px 1.6fr 1fr 1fr 90px;grid-template-rows:auto;gap:10px;font-size:13px}
+#start-panel-review details.startup-task>summary.task-summary{grid-template-columns:28px 1.6fr 1fr 1fr 28px;grid-template-rows:auto;gap:10px;font-size:13px}
 #start-panel-review details.startup-task>summary::before{content:none;display:none}
 #start-panel-review summary .task-num{width:22px;height:22px;border-radius:5px;background:var(--fill);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 #start-panel-review summary .task-oneline{grid-column:auto;font-size:13px;font-weight:600;color:var(--ink)}
-#start-panel-review summary :is(.task-owner,.task-check,.task-toggle){min-width:0;font-size:12px;color:var(--soft);overflow-wrap:anywhere}
+#start-panel-review summary :is(.task-owner,.task-check){min-width:0;font-size:12px;color:var(--soft);overflow-wrap:anywhere}
 /* #948: keep collapsed metadata on one line; full text stays in tooltips and editors. */
 #start-panel-review summary :is(.task-owner,.task-check){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#start-panel-review details.startup-task[open]>summary .task-expand,#start-panel-review details.startup-task:not([open])>summary .task-collapse{display:none}
 /* Adding tasks is an editing tool: it shows with an opened row or when there is no task yet. */
 #start-panel-review:has(.startup-task):not(:has(.startup-task[open])) #start-task-tools{display:none}
 /* GitHub #738: the mock's title bar names only the workspace, and the plan footer has only Regenerate / Approve and run (steps 4-6 open the run). */
@@ -51,7 +50,6 @@
 #start-plan-phases .plan-phase>summary .plan-tag{margin-left:auto}
 #start-plan-phases .plan-phase-list{counter-reset:plan-task}
 #start-plan-phases .plan-phase-tasks>li{counter-increment:plan-task;display:grid;grid-template-columns:28px minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto auto;align-items:center;gap:14px;padding:11px 12px;cursor:pointer}
-#start-plan-phases .plan-phase-tasks .task-toggle{font-size:12px;color:var(--soft);white-space:nowrap}
 #start-plan-phases .plan-phase-tasks .task-detail{grid-column:2 / -1;border-top:1px solid var(--line);padding-top:8px;cursor:auto}
 #start-plan-phases .plan-phase-tasks .task-detail[hidden]{display:none}
 #start-plan-phases .plan-phase-tasks .task-prompt{white-space:pre-wrap;margin:0 0 6px;font-size:12.5px;line-height:1.6}
@@ -79,7 +77,7 @@
 .plan-change{margin-left:6px;font-size:13px;font-weight:600;padding:0}.plan-change[data-change="changed"]{background:var(--warn-bg);color:var(--warn)}.plan-change[data-change="added"]{background:var(--ok-bg);color:var(--ok)}.plan-change[data-change="removed"]{background:var(--fill);color:var(--soft)}
 .plan-change-reason{grid-column:2/-1;margin-top:-4px;font-size:11.5px;line-height:1.5;color:var(--soft)}
 .plan-removed .task-oneline{text-decoration:line-through;color:var(--soft)}
-#start-panel-review .plan-removed>summary{display:grid;grid-template-columns:28px 1.6fr 1fr 1fr 90px;gap:10px;cursor:pointer}
+#start-panel-review .plan-removed>summary{display:grid;grid-template-columns:28px 1.6fr 1fr 1fr 28px;gap:10px;cursor:pointer}
 #start-panel-review .plan-removed .task-oneline{grid-column:2/-1}
 
 #start-panel-review.plan-pending :is(#start-plan-phases,#start-plan-summary,#start-task-tools,.plan-sources){display:none}

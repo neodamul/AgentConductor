@@ -43,6 +43,11 @@
 .row{display:grid;grid-template-columns:28px 1.6fr 1fr 1fr 90px;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:13px}
 .row .n{width:22px;height:22px;border-radius:5px;background:var(--fill);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .row .t{font-weight:600}.row .s{color:var(--soft);font-size:12px}
+.row.verify-row{grid-template-columns:28px minmax(0,1fr) auto auto}
+.verify-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:24px;padding:0;border:0;background:transparent;color:inherit;text-align:start;font:inherit;cursor:pointer}
+.verify-toggle .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.verify-toggle .s{flex:none}
+.verify-detail{grid-column:1/-1;min-width:0;border-top:1px solid var(--line);padding-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}.verify-detail[hidden]{display:none}
+.verify-detail code{display:block;margin-top:6px;color:var(--soft)}
 .phase{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--soft);margin-top:12px}
 .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.st{background:var(--bg);border-radius:8px;padding:12px 14px}.st .l{font-size:12px;color:var(--soft)}.st .v{font-size:20px;font-weight:700;margin-top:3px}
 .files{margin-top:12px;font-size:12.5px;border:1px solid var(--line);border-radius:8px}.files div{display:flex;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line)}.files div:last-child{border:0}.add{color:var(--ok);margin-left:auto}.del{color:var(--err)}
@@ -310,7 +315,7 @@ button.add{font-family:inherit;cursor:pointer;line-height:inherit}button.add:hov
 .titlebar .workspace-home{cursor:default;pointer-events:none}
 
 /* The result sections of a completed Goal expand and collapse; they start collapsed. */
-#result-detail .result-section summary{display:flex;align-items:center;gap:6px;margin:15px 0 7px;cursor:pointer;list-style:none}#result-detail .result-section summary::-webkit-details-marker{display:none}#result-detail .result-section summary::before{content:'\25B8';color:var(--soft);font-size:11px}#result-detail .result-section[open] summary::before{content:'\25BE'}#result-detail .result-section summary h3{flex:1;min-width:0;margin:0}#result-detail .result-section-count{font-size:12px;color:var(--soft);font-weight:400}#result-detail .result-section-toggle{margin-left:auto;color:var(--accent-text);font-size:12px;font-weight:600;white-space:nowrap}
+#result-detail .result-section summary{display:flex;align-items:center;gap:6px;margin:15px 0 7px;cursor:pointer;list-style:none}#result-detail .result-section summary::-webkit-details-marker{display:none}#result-detail .result-section summary h3{flex:1;min-width:0;margin:0}#result-detail .result-section-count{font-size:12px;color:var(--soft);font-weight:400}#result-detail .result-section-toggle{margin-left:auto;color:var(--accent-text);font-size:12px;font-weight:600;white-space:nowrap}
 
 /* MCP servers: saved-server rows, a short add/edit form and tool dropdowns for Goal documents. */
 #mcp-dialog .profile-editor-fields select{width:100%;min-width:0;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);font:inherit;padding:7px 9px}
@@ -514,3 +519,12 @@ button.add{font-family:inherit;cursor:pointer;line-height:inherit}button.add:hov
 .token-table{width:100%;border-collapse:collapse;font-size:12.5px}.token-table th{text-align:left;font-weight:600;color:var(--soft);padding:4px 8px 6px 0;border-bottom:1px solid var(--line)}.token-table td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.token-table .tn{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #token-usage-dialog .panel-note{margin:10px 0 0}#token-usage-dialog .result-actions{justify-content:flex-end;margin-top:14px}
 [data-detail-usage]{margin-top:8px}
+/* GitHub #1165: Expand/Collapse is a chevron (right folded, down open); the words are its accessible name and tooltip. */
+.disclosure{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;border-radius:5px;background:var(--accent-soft);text-decoration:none!important}
+.disclosure,.row .s.disclosure,#result-detail .result-section-toggle.disclosure,.goal-list-row .goal-row-toggle.disclosure{color:var(--accent-ink);background:var(--accent);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 25%,transparent)}
+.disclosure::before{content:'';width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/12px no-repeat;transition:transform .15s ease}
+.disclosure.open::before{transform:rotate(90deg)}
+.disclosure.disclosure:hover{filter:brightness(1.12)}button.disclosure.disclosure:disabled{box-shadow:none;background:var(--fill)!important;color:var(--soft)!important}
+/* Block toggles sit on their own line: pull the 24px target back so the chevron lines up with the text below. */
+.goal-list-row .goal-row-toggle.disclosure,.instruction-toggle.disclosure{margin-left:0}
+@media (prefers-reduced-motion:reduce){.disclosure::before{transition:none}}

@@ -15,6 +15,7 @@ for(const theme of ['light','dark']){
  assert.equal(await b.eval(`${q('task-instruction')}.classList.contains('folded')`),true,'long instruction starts folded');
  assert.equal(await b.eval(`${q('task-instruction-toggle')}.hidden`),false,'toggle shown for long text');
  assert.equal(await b.eval(`getComputedStyle(${q('task-instruction')}).whiteSpace`),'pre-wrap','line breaks kept');
+ assert.equal(await b.eval(`${q('task-instruction-toggle')}.textContent.trim()===''&&/Expand|펼치기/.test(${q('task-instruction-toggle')}.title)`),true,'icon-only toggle keeps its localized tooltip');
  const folded=await b.eval(`${q('task-instruction')}.getBoundingClientRect().height`);
  const toggleTop=()=>b.eval(`${q('task-instruction-toggle')}.getBoundingClientRect().top`),before=await toggleTop();
  await b.eval(`${q('task-instruction-toggle')}.click()`);await new Promise(r=>setTimeout(r,200));

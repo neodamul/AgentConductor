@@ -31,7 +31,7 @@ function renderPlanCard(){
    const t=document.createElement('span');t.className='t';t.textContent=item.t;
    const tag=document.createElement('span');tag.className='plan-tag plan-change';tag.dataset.change=item.change;tag.textContent=changeLabel[item.change];t.append(tag);
    row.append(n,t,...item.s.map(text=>{const s=document.createElement('span');s.className='s';s.textContent=text;return s;}));
-   const fold=document.createElement('span');fold.className='s fold';fold.textContent='▸ 펼치기';row.append(fold);const reason=document.createElement('span');reason.className='plan-change-reason';reason.textContent=item.reason;row.append(reason);
+   const fold=document.createElement('span');fold.className='s fold';setDisclosure(fold,false);row.append(fold);const reason=document.createElement('span');reason.className='plan-change-reason';reason.textContent=item.reason;row.append(reason);
    return row;
   }));
  }

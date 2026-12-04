@@ -5,8 +5,7 @@ function setRoomHeaderExpanded(open) {
   const destination = open ? info : toggle.closest('.goal-bar');
   if (pill.parentElement !== destination) destination.append(pill);
   $('goal-full').hidden = info.hidden = !open;
-  toggle.setAttribute('aria-expanded', String(open));
-  AC_I18N.bind(toggle.firstElementChild, () => acMessage(open ? 'room.goal_collapse' : 'room.goal_expand'));
+  acDisclosure(toggle, open, 'room.goal');
 }
 function renderSnapshot() {
   if(!snapshot)return;syncInspector();watchResult(snapshot);const r=snapshot.report;if(selected>=r.tasks.length)selected=0;
@@ -229,7 +228,7 @@ function toolView(request) {
 }
 
 // GitHub #1011: the inspector folds a long task instruction; another task folds again, and the toggle shows only when text is cut.
-function syncInstructionFold(text){const box=$('task-instruction'),toggle=$('task-instruction-toggle');if(box.dataset.text!==text){box.dataset.text=text;box.classList.add('folded');}const open=!box.classList.contains('folded');toggle.setAttribute('aria-expanded',String(open));toggle.hidden=!open&&box.scrollHeight<=box.clientHeight+1;AC_I18N.bind(toggle.firstElementChild,()=>acMessage(open?'room.goal_collapse':'room.goal_expand'));}
+function syncInstructionFold(text){const box=$('task-instruction'),toggle=$('task-instruction-toggle');if(box.dataset.text!==text){box.dataset.text=text;box.classList.add('folded');}const open=!box.classList.contains('folded');toggle.hidden=!open&&box.scrollHeight<=box.clientHeight+1;acDisclosure(toggle,open,'room.goal');}
 
 function transferDetail(transfer) {
   if (!transfer?.from || !transfer?.to) return '';

@@ -248,6 +248,8 @@ Tool decisions do not approve integration.
 Review **Changes & tests**. A changed verification report containing a Blocking/차단 section fails integration
 for the responsible task. Fix it and rerun verification.
 Large patches show a shortened preview and a command such as `agentconductor diff "<run-directory>"` for the complete patch. Truncation alone does not disable approval: verification hashes the entire patch, including omitted lines. Inspect the complete diff before approving when needed.
+During **Integration verification**, each test shows one line and its status. Choose **Expand** to read the full task and its command.
+
 When the run waits for approval, the task list moves to **Integration verification** and the card shows the test result and the changed files; **Review changes** opens the exact evidence (after which **Approve** is offered), **Request changes** opens the direction field and **Reject** declines.
 **Approve** binds the exact candidate, baseline, complete diff hash and passing tests.
 Then use **Merge approved candidate** for Git, **Accept changes** for direct ordinary-folder execution, or **Apply changes** for legacy private-copy runs. Rejecting a direct-folder candidate restores owned files to their recorded baseline only when later manual edits would not be overwritten.

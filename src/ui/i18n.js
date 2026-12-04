@@ -128,3 +128,14 @@ function acCoordinatorFallbackText(route) {
   }) : '';
   return acMessage('room.coordinator_fallback_detail', {from:route.from,to:route.to,reason}) + reset;
 }
+
+// #1165: localize the icon and expose the state on the control that owns the action.
+function acDisclosure(icon, open, prefix, control = icon) {
+  icon.classList.add('disclosure');
+  icon.classList.toggle('open', open);
+  if (icon !== control) icon.setAttribute('role', 'img');
+  control.setAttribute('aria-expanded', String(open));
+  const label = () => acMessage(prefix + (open ? '_collapse' : '_expand'));
+  AC_I18N.bind(icon, label, 'aria-label');
+  AC_I18N.bind(icon, label, 'title');
+}
