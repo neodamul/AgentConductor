@@ -68,10 +68,9 @@ window.acGoalRows = (() => {
     // the expandable content. The toggle is enabled only when there is something to expand.
     const text = info.querySelector('.small.muted'), phases = !s.active ? info.querySelector('.goal-phases') : null;
     const toggle = document.createElement('button'); toggle.type = 'button'; toggle.className = 'goal-row-toggle';
-    const label = () => acMessage(toggle.getAttribute('aria-expanded') === 'true' ? 'startup.goal_row_collapse' : 'startup.goal_row_expand');
     const setOpen = open => {
-      toggle.setAttribute('aria-expanded', String(open)); text?.classList.toggle('open', open); if (phases) phases.hidden = !open;
-      if (open) opened.add(s.slug); else opened.delete(s.slug); AC_I18N.bind(toggle, label);
+      acDisclosure(toggle, open, 'startup.goal_row'); text?.classList.toggle('open', open); if (phases) phases.hidden = !open;
+      if (open) opened.add(s.slug); else opened.delete(s.slug);
     };
     if (text && text.textContent.trim()) text.classList.add('goal-row-text');
     if (text?.textContent.trim() || phases) {
@@ -81,7 +80,8 @@ window.acGoalRows = (() => {
         const open = text?.classList.contains('open'); text?.classList.remove('open');
         const clamped = !!text && text.scrollHeight > text.clientHeight + 1; if (open) text.classList.add('open');
         toggle.disabled = !(clamped || phases); if (toggle.disabled) setOpen(false);
-        AC_I18N.bind(toggle, () => toggle.disabled ? acMessage('startup.goal_row_nothing_to_expand') : '', 'title');
+        if (toggle.disabled) AC_I18N.bind(toggle, () => acMessage('startup.goal_row_nothing_to_expand'), 'title');
+        else acDisclosure(toggle, toggle.getAttribute('aria-expanded') === 'true', 'startup.goal_row');
       });
     }
     // GitHub #1152: a click on the row outside its buttons (or Enter/Space on the focused row) inspects the Goal: the row is

@@ -19,11 +19,11 @@ const preset=`SIM.home.proposal=SIM.proposal('ready');SIM.home.slugs=[{slug:'g',
  if(JSON.stringify(first.railOpen)!=='[false,true]')fail('the rail must open only the current Phase: '+JSON.stringify(first.railOpen));
  await b.eval("document.querySelector('#start-tasks textarea[data-key=prompt]').value='Preserved operator edit'");
  await b.eval("document.querySelectorAll('#rail-outline-body .phase-tree summary')[0].click()");await wait(500);
- const second=await b.eval("({tasks:[...document.querySelectorAll('#start-plan-phases .plan-phase-tasks li')].map(l=>l.textContent.replace(/\\s+/g,' ')),heading:document.querySelector('#start-plan-phases .plan-phase summary strong')?.textContent,railOpen:[...document.querySelectorAll('#rail-outline-body .phase-tree')].map(t=>t.open),toggles:document.querySelectorAll('#start-plan-phases .task-toggle').length})");
+ const second=await b.eval("({tasks:[...document.querySelectorAll('#start-plan-phases .plan-phase-tasks li')].map(l=>l.textContent.replace(/\\s+/g,' ')),heading:document.querySelector('#start-plan-phases .plan-phase summary strong')?.textContent,railOpen:[...document.querySelectorAll('#rail-outline-body .phase-tree')].map(t=>t.open),toggles:[...document.querySelectorAll('#start-plan-phases button.task-toggle')].map(b=>b.getAttribute('aria-label'))})");
  if(!/Spec/.test(second.heading)||second.tasks.length!==2)fail('picking Phase 1 in the rail must list its two tasks: '+JSON.stringify(second));
  if(JSON.stringify(second.railOpen)!=='[true,false]')fail('the rail must open only the picked Phase: '+JSON.stringify(second.railOpen));
  if(await b.eval("!!document.querySelector('#start-plan-phases .plan-phase-brief')"))fail('history must omit task-ID-only briefs');
- if(second.toggles!==2||!second.tasks.every(t=>/펼치기|Expand/i.test(t)))fail('every task row needs its expand button: '+JSON.stringify(second));
+ if(second.toggles.length!==2||!second.toggles.every(t=>/펼치기|Expand/i.test(t))||second.tasks.some(t=>/펼치기|Expand/i.test(t)))fail('every task row needs its expand button: '+JSON.stringify(second));
  if(!second.tasks.every(t=>/완료|Completed/i.test(t)))fail('every task row shows its state: '+JSON.stringify(second.tasks));
  await b.eval("document.querySelector('#start-plan-phases .plan-phase-tasks li').click()");
  const open=await b.eval("(()=>{const d=document.querySelector('#start-plan-phases .plan-phase-tasks li .task-detail');return !d.hidden&&/Write the spec/.test(d.textContent)&&/docs\\/spec\\.md/.test(d.textContent);})()");

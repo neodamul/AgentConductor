@@ -4588,3 +4588,12 @@ Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / D
 - [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
 - [x] Verify: run the full local suite, then the single release PR CI.
 - [x] Complete: merge, tag v0.2.27 and publish.
+
+## #1165 Common disclosure controls
+
+Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222.
+
+- [x] Plan: follow the approved 28 px accent chevron in the Goal, task instruction, plan history, results and integration verification disclosures.
+- [ ] Task: retain localized accessible labels, expanded state, disabling and reduced motion in the shared control.
+- [ ] Verify: exercise collapsed, expanded and disabled states in both locales and compare the rendered control with the approved design.
+- [ ] Completed: include the verified change in the 0.2.28 grouped build.

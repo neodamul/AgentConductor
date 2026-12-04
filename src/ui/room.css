@@ -103,7 +103,7 @@ body.rail-hidden .workbench{grid-template-columns:0 minmax(390px,1fr) 306px}body
 dialog.quiet-focus :focus-visible{outline:none}
 
 /* GitHub #799: the result popup's sections expand and collapse; they start collapsed, as in the mock. */
-.result-section summary{display:flex;align-items:center;gap:6px;margin:15px 0 7px;cursor:pointer;list-style:none}.result-section summary::-webkit-details-marker{display:none}.result-section summary::before{content:'\25B8';color:var(--soft);font-size:11px}.result-section[open] summary::before{content:'\25BE'}.result-section summary h3{flex:1;min-width:0;margin:0;font-size:13px;font-weight:700}.result-section-count{font-size:12px;color:var(--soft);font-weight:400}.result-section-toggle{margin-left:auto;color:var(--accent-text);font-size:12px;font-weight:600;white-space:nowrap}
+.result-section summary{display:flex;align-items:center;gap:6px;margin:15px 0 7px;cursor:pointer;list-style:none}.result-section summary::-webkit-details-marker{display:none}.result-section summary h3{flex:1;min-width:0;margin:0;font-size:13px;font-weight:700}.result-section-count{font-size:12px;color:var(--soft);font-weight:400}.result-section-toggle{margin-left:auto}
 
 /* GitHub #826: a changed file in the Goal result unfolds its diff in place, as in the mock. */
 #result-files .file-row{display:block}
@@ -120,7 +120,7 @@ dialog.quiet-focus :focus-visible{outline:none}
 .result-section .file-diff .diff-line.hunk{color:var(--soft)}
 
 /* #878: Workspace and standalone Room share the same bounded multiline Goal. */
-.goal-bar .goal-title-toggle{flex:none;border:0;background:transparent;color:var(--accent-text);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;margin-right:auto}.goal-bar .goal-title-toggle:hover{text-decoration:underline}.goal-title-text{margin:-4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:160px;overflow:auto}.goal-title-text[hidden]{display:none}
+.goal-bar .goal-title-toggle{margin-right:auto}.goal-title-text{margin:-4px 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:160px;overflow:auto}.goal-title-text[hidden]{display:none}
 /* GitHub #914: step panels take focus (tabindex, dialogs returning focus) but draw no WebKit focus ring; the mock has none. */
 [role="tabpanel"]:focus{outline:none}
 #run-context p{margin:0 0 4px}#run-error{white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto;font-family:Menlo,Consolas,monospace}
@@ -138,3 +138,13 @@ dialog.quiet-focus :focus-visible{outline:none}
 .phase-handoff div{min-width:0;overflow-wrap:anywhere}
 .phase-handoff p{margin:3px 0 0;color:var(--soft)}
 .phase-handoff button{flex:0 0 auto;max-width:45%;white-space:normal}
+
+/* #1165: use the approved disclosure icon across Goal, plan, Room and results. */
+
+.disclosure.disclosure{display:inline-flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;padding:0;border:0;border-radius:7px;background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 25%,transparent)}
+.disclosure[hidden]{display:none}
+.disclosure::before{content:'';width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .15s ease}
+.disclosure.open::before{transform:rotate(90deg)}
+:where(button,summary,li):hover>.disclosure.disclosure,.disclosure.disclosure:hover{filter:brightness(1.12)}
+button.disclosure.disclosure:disabled{box-shadow:none;background:var(--fill);color:var(--soft);opacity:1;filter:none}
+@media(prefers-reduced-motion:reduce){.disclosure::before{transition:none}}
