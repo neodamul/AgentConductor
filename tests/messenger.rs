@@ -241,7 +241,10 @@ fn workspace_menu_opens_the_messenger_dialog() {
         assert!(dialog.contains(&format!("id=\"{id}\"")), "missing {id}");
     }
     assert!(dialog.contains("type=\"password\""), "the URL is masked");
-    assert!(SCRIPT.contains("kind:'save_messenger'") && SCRIPT.contains("kind:'test_messenger'"));
+    let settings = include_str!("../src/ui/startup_settings.js");
+    assert!(
+        settings.contains("kind:'save_messenger'") && settings.contains("kind:'test_messenger'")
+    );
 }
 
 /// Live check against a local HTTPS receiver: `LIVE_MESSENGER_URL=https://localhost:8443/hook

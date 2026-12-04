@@ -11,7 +11,7 @@ mod support;
 mod test_env;
 
 const HTML: &str = include_str!("../src/ui/startup.html");
-const SCRIPT: &str = include_str!("../src/ui/startup.js");
+const SCRIPT: &str = include_str!("../src/ui/startup_settings.js");
 
 #[test]
 fn codes_replies_and_signatures() {

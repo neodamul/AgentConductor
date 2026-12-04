@@ -4588,3 +4588,12 @@ Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / D
 - [x] Task: bump the version, CHANGELOG, README and manuals; recapture the screens from the integrated source.
 - [x] Verify: run the full local suite, then the single release PR CI.
 - [x] Complete: merge, tag v0.2.27 and publish.
+
+## #1167 Save settings during a workspace job
+
+Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
+
+- [x] Plan: separate safe preference saves from changes to execution and delivery credentials.
+- [x] Task: maintain validated, revision-checked notification saves and preserve failed dialog edits.
+- [x] Verify: hold a real planner open and exercise rejection, persistence and retry in the Rust and browser regressions.
+- [ ] Completed: include the change in the 0.2.28 grouped build.

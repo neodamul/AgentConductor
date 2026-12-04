@@ -14,7 +14,8 @@ class SignalSettings(unittest.TestCase):
     def test_settings_load_asynchronously_and_save_the_preference(self):
         js = (ROOT / "src/ui/startup.js").read_text(encoding="utf-8")
         self.assertIn("request({kind:'signal_transport'})", js)
-        self.assertIn("request({kind:'set_signal_transport',preference:", js)
+        saving = (ROOT / "src/ui/startup_settings.js").read_text(encoding="utf-8")
+        self.assertRegex(saving, r"request\(\{kind:'set_signal_transport',\s*preference:")
         self.assertIn("startup.last_signal", js)
     def test_port_visibility_follows_transport_without_losing_value(self):
         js = (ROOT / "src/ui/startup.js").read_text(encoding="utf-8")
