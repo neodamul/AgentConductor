@@ -34,7 +34,9 @@ pub(crate) fn document() -> Result<String, String> {
         "\n",
         include_str!("../manual.js"),
         "\n",
-        include_str!("../update_ui.js")
+        include_str!("../update_ui.js"),
+        "\n",
+        include_str!("../startup_settings.js")
     );
     let script = include_str!("../role_choices.js").to_string()
         + &format!(

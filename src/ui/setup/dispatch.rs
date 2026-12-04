@@ -119,10 +119,9 @@ impl Startup {
             return self.chat_reset(&mut saved);
         }
         if let Request::Messenger {} = request {
-            return Ok(crate::messenger::status(
-                &self.broker.dir,
-                &saved.config.messenger,
-            ));
+            let mut status = crate::messenger::status(&self.broker.dir, &saved.config.messenger);
+            status["revision"] = self.revision(&saved)?.into();
+            return Ok(status);
         }
         if let Request::TestMessenger { settings, url } = &request {
             let name = saved.config.name.clone();
@@ -162,10 +161,28 @@ impl Startup {
             drop(saved);
             return self.delete_goal(&mut view, slug, goal, root);
         }
-        if self.job(&saved)?["state"] == "running" {
-            return Err(crate::ui::messages::text("native.startup_operation_still_running").into());
+        // A run has its own notification settings, but reads credentials from the
+        // workspace. Only a save that keeps all credentials can skip the job gate.
+        if !matches!(
+            request,
+            Request::SaveMessenger {
+                url: None,
+                token: None,
+                relay_url: None,
+                relay_secret: None,
+                ..
+            }
+        ) {
+            if self.job(&saved)?["state"] == "running" {
+                let key = if matches!(request, Request::SaveMessenger { .. }) {
+                    "native.messenger_credentials_wait_for_job"
+                } else {
+                    "native.startup_operation_still_running"
+                };
+                return Err(crate::ui::messages::text(key).into());
+            }
+            self.ensure_no_live_jobs()?;
         }
-        self.ensure_no_live_jobs()?;
         if matches!(
             request,
             Request::NewGoal { .. }

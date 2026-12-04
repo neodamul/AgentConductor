@@ -17,7 +17,7 @@
 #start-agent-dialog label.check-row{flex-direction:row}
 
 /* #890: persistence errors belong to the open editor, not the global toast layer. */
-#start-messenger-error{position:static;width:auto}
+#start-messenger-error,#start-settings-error{position:static;width:auto}
 
 /* #898: keep the source-tag layer visible through the only editable field. */
 #start-goal-field textarea{background:transparent}

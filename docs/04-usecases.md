@@ -253,6 +253,7 @@ Pick **Alternate agent · on account restriction** → agent; the model list sho
 
 From the workspace menu choose **Messenger…**, pick Slack or Company messenger (webhook), paste the webhook URL, choose events, optionally edit the JSON body template (company) and allow the goal text, press **Send test message**, then **Save**. Afterwards the channel receives one message per event, for example "AgentConductor · Payments team: candidate ready for review (3/3 tasks completed)". Trace: SF-37 / UC-34.
 
+During a job, save notification preferences for subsequent runs. If saving fails, reopen the dialog to find the unsaved non-secret values marked for retry. Enter credentials again after closing the dialog (#1167).
 
 ### UC-60 Inspect agents on Windows
 The operator registers an installed CLI and sees its provider badge, then refreshes capacity. The collector returns actual reported windows or an explicit authentication/trust/timeout error; it never generates a model turn or accepts trust automatically. Trace: SF-60.

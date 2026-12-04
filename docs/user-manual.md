@@ -70,7 +70,7 @@ Use **☰ → Help → User manual** for offline help in the current interface l
 - **Clear cache…**: review paths and sizes before permanently removing eligible disposable metadata.
 - **Tool check timeout · seconds** (default 60, 5–600): how long the Git status check before an agent's tool call may take. When it runs out only that tool call is denied; raise it if the repository is large or Git starts slowly.
 
-**☰ → Messenger…** saves notification preferences only after local persistence succeeds. While saving, the dialog remains open and prevents duplicate submission. Failure keeps your draft and shows an error inside the dialog; retry Save or Cancel. Already saved workspace preferences survive restart. Importing settings from another machine intentionally requires local notification setup. No notification is sent just by saving the settings.
+**☰ → Messenger…** saves notification preferences only after local persistence succeeds. You can save preferences during a run for future runs. Changing messenger credentials requires an idle workspace. If a save fails, reopening the dialog restores your unsaved preferences; enter any unsaved credentials again. While saving, the dialog remains open and prevents duplicate submission. Failure keeps your draft and shows an error inside the dialog; retry Save or Cancel. Already saved workspace preferences survive restart. Importing settings from another machine intentionally requires local notification setup. No notification is sent just by saving the settings.
 
 Settings has **Agent tools guide…** for optional agentmemory, RTK, Ponytail, Graphify and CocoIndex installation instructions. These tools are not bundled or required by the app.
 

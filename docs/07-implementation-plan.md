@@ -4623,7 +4623,16 @@ Trace: R-177 / BG-132 / SF-165 / UC-168 / FR-163 / NFR-73 / QAS-174 / DDR-37 / D
 
 Trace: R-210 -> BG-165 -> SF-198 -> UC-202 -> FR-204 -> QAS-209 -> DD-222.
 
-- [x] Plan: follow the approved 28 px accent chevron in the Goal, task instruction, plan history, results and integration verification disclosures.
+- [x] Plan: follow the approved 20 px accent chevron in the Goal, task instruction, plan history, results and integration verification disclosures.
 - [x] Task: retain localized accessible labels, expanded state, disabling and reduced motion in the shared control.
 - [x] Verify: exercise disclosure and disabled states in both locales, focused verification rows at 640 px, and approved visual parity in twelve checks. Verify the reference in both themes at 840 and 1280 px.
 - [ ] Completed: include the verified change in the 0.2.28 grouped build.
+
+## #1167 Save settings during a workspace job
+
+Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
+
+- [x] Plan: separate safe preference saves from changes to execution and delivery credentials.
+- [x] Task: maintain validated, revision-checked notification saves and preserve failed dialog edits.
+- [x] Verify: hold a real planner open and exercise rejection, persistence and retry in the Rust and browser regressions.
+- [ ] Completed: include the change in the 0.2.28 grouped build.
