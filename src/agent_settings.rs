@@ -13,6 +13,25 @@ pub struct AgentSettings {
     #[serde(default)]
     pub capabilities: Value,
     pub invocation: Invocation,
+    /// Optional event shape for cutting off a CLI's repeated connection retries.
+    #[serde(rename = "x-retry-event", default)]
+    pub retry_event: Option<RetryEvent>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct RetryEvent {
+    pub event_type: String,
+    #[serde(default = "retry_error_pointer")]
+    pub error_pointer: String,
+    #[serde(default = "three_retries")]
+    pub consecutive: usize,
+}
+
+fn retry_error_pointer() -> String {
+    "/error".into()
+}
+fn three_retries() -> usize {
+    3
 }
 
 #[derive(Debug, Clone, Deserialize)]

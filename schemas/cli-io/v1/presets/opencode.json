@@ -2,6 +2,11 @@
   "schema": "acio.agent/1",
   "preset": "opencode",
   "label": "OpenCode",
+  "x-retry-event": {
+    "event_type": "retry",
+    "error_pointer": "/error",
+    "consecutive": 3
+  },
   "capabilities": {
     "read_only": false,
     "workspace_write": true,

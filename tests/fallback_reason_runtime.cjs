@@ -10,6 +10,8 @@ const rows = [
   {from:'claude', to:'codex', trigger:'quota_fallback', restriction:{
     reason:'room.account_quota_exhausted', source:'structured_reset', available_at:1893513600}},
   {from:'codex', to:'claude', trigger:'handoff', handoff_summary:'Safe <checkpoint> reached'},
+  {from:'claude', to:'codex', trigger:'quota_fallback', restriction:{
+    source:'unreachable', reason:'ECONNREFUSED (private endpoint details)', available_at:1893513600}},
   null
 ].map((transfer,index)=>({seq:index+1, kind:'handoff', judgment:'reassigned',
   task:'task-1', detail:'old → path', transfer}));
@@ -42,13 +44,17 @@ const rows = [
         return {lines:[...q('activity').querySelectorAll('.event-body')].map(n=>n.textContent),
           inert:!q('activity').querySelector('checkpoint')};
       })()`);
-      const [quota,handoff,legacy]=result.lines.filter(line=>/Claude Code → Codex|Codex → Claude Code|old → path/.test(line));
+      const [quota,handoff,unreachable,legacy]=result.lines.filter(line=>/Claude Code → Codex|Codex → Claude Code|old → path/.test(line));
       assert.match(quota, language==='en'
         ? /Claude Code → Codex: Account usage limit reached.*resets/
         : /Claude Code → Codex: 계정 사용 한도.*초기화/);
       assert.match(handoff, language==='en'
         ? /Codex → Claude Code: handed off by the agent.*Safe <checkpoint> reached/
         : /Codex → Claude Code: 에이전트가 작업을 인계.*Safe <checkpoint> reached/);
+      assert.match(unreachable, language==='en'
+        ? /Claude Code → Codex: provider endpoint unreachable/
+        : /Claude Code → Codex: 제공자 엔드포인트 연결 실패/);
+      assert.ok(!unreachable.includes('private endpoint details'));
       assert.ok(legacy.includes('old → path'));
       assert.ok(result.inert);
       console.log(language,'quota fallback, completed handoff and legacy Activity passed');

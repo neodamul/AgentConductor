@@ -90,6 +90,31 @@ pub fn parse_time(text: &str) -> Result<i64, String> {
 
 /// Seconds before a run retries a model that reported it is at capacity.
 pub const TRANSIENT_RETRY_SECONDS: i64 = 60;
+/// Retry briefly before another agent takes over an endpoint that may be starting again.
+pub const UNREACHABLE_RETRY_SECONDS: i64 = 60;
+
+/// Connection failures that mean the configured provider endpoint cannot currently be reached.
+pub fn unreachable(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    [
+        "econnrefused",
+        "enotfound",
+        "ehostunreach",
+        "network is unreachable",
+        "connection refused",
+        "could not resolve host",
+        "couldn't resolve host",
+        "failed to resolve",
+        "name or service not known",
+        "temporary failure in name resolution",
+    ]
+    .iter()
+    .any(|phrase| lower.contains(phrase))
+        || lower.contains("etimedout")
+            && lower
+                .split(|ch: char| !ch.is_ascii_alphabetic())
+                .any(|word| matches!(word, "connect" | "connecting"))
+}
 
 /// "Selected model is at capacity. Please try a different model" and similar replies are
 /// momentary (user decision 2026-10-14): retried shortly, at most three times.
@@ -107,6 +132,14 @@ pub fn transient_capacity(text: &str) -> bool {
 pub fn detect(payload: &Value, message: &str, observed_at: i64) -> Option<Restriction> {
     let evidence = format!("{payload} {message}");
     let lower = evidence.to_ascii_lowercase();
+    if transport_error(payload) || unreachable(&evidence) {
+        return Some(Restriction {
+            available_at: Some(observed_at + UNREACHABLE_RETRY_SECONDS),
+            observed_at,
+            reason: message.chars().take(2048).collect(),
+            source: "unreachable".into(),
+        });
+    }
     if transient_capacity(&evidence) {
         return Some(Restriction {
             available_at: Some(observed_at + TRANSIENT_RETRY_SECONDS),
@@ -213,6 +246,17 @@ pub fn detect(payload: &Value, message: &str, observed_at: i64) -> Option<Restri
         }
         .into(),
     })
+}
+
+fn transport_error(value: &Value) -> bool {
+    match value {
+        Value::Object(fields) => fields.iter().any(|(key, child)| {
+            (key == "type" && child.as_str() == Some("provider.transport"))
+                || transport_error(child)
+        }),
+        Value::Array(values) => values.iter().any(transport_error),
+        _ => false,
+    }
 }
 
 fn temporary_status(value: &Value) -> bool {
