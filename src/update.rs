@@ -56,13 +56,13 @@ fn now_ms() -> u64 {
         .map_or(0, |d| d.as_millis() as u64)
 }
 
-/// Fourth version part of a hotfix release (0.2.24.1); Cargo versions have only three parts.
-/// Reset to "" when Cargo.toml moves to the next patch version.
-const HOTFIX: &str = "1";
+/// GitHub #1182: fourth version part of a hotfix release (0.2.28.1) from hotfix.txt; Cargo versions have only three parts.
+/// Empty the file when Cargo.toml moves to the next patch version.
+const HOTFIX: &str = include_str!("../hotfix.txt");
 
 /// The published release version without a company suffix, for example `0.2.24.1`.
 pub fn release() -> String {
-    match HOTFIX {
+    match HOTFIX.trim() {
         "" => env!("CARGO_PKG_VERSION").to_owned(),
         hotfix => format!("{}.{hotfix}", env!("CARGO_PKG_VERSION")),
     }

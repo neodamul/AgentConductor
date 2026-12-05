@@ -4698,5 +4698,33 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 - [x] Plan: release #1175, #1177, #1178, #1179 and #1180 as 0.2.28.1 (`update::HOTFIX = "1"`).
 - [x] Task: CHANGELOG, README and manuals name 0.2.28.1.
-- [ ] Verify: release PR CI.
-- [ ] Complete: merge, tag v0.2.28.1 and publish.
+- [x] Verify: release PR CI.
+- [x] Complete: merge, tag v0.2.28.1 and publish (tag moved to the screenshot recapture, PR #1181).
+
+## #1182 Hotfix version part from hotfix.txt
+
+- [x] Plan: `update::HOTFIX` was a code constant edited for every hotfix and reset.
+- [x] Task: `HOTFIX` is `include_str!("../hotfix.txt")`, trimmed; empty means no fourth part. Platform validation watches the file.
+- [x] Verify: release_docs checks `update::release()` against Cargo.toml and hotfix.txt.
+- [x] Completed: hotfix.txt is empty in the 0.2.29 release preparation.
+
+## #1185 Room footer fits the window
+
+- [x] Plan: Codex ad hoc testing found the Room footer 4 px below the window; every footer is 30 px (startup.css) but the workbench still subtracted 26 px.
+- [x] Task: the workbench height is `100vh - 82px` (52 px title + 30 px footer).
+- [x] Verify: room_footer_fit ties the offset to both heights; the UI sim shows the footer bottom at the window bottom at 960×610/700 and 1280×640.
+- [x] Completed.
+
+## #1186 New Goal editor text
+
+- [x] Plan: poll() leaves the Goal field alone while it is focused or an IME composition is open, so a stuck composition kept the old Goal's text after New Goal.
+- [x] Task: a successful Goal change writes the new Goal's text into the editor and clears the composing flag.
+- [x] Verify: goal_controls_runtime covers a pending composition; goal lifecycle, transition and completed-Goal runtimes pass.
+- [x] Completed.
+
+## 0.2.29 release preparation
+
+- [x] Plan: release #1182 (PR #1183) and the Codex-found fixes #1185 and #1186 on top of 0.2.28.1.
+- [x] Task: bump Cargo.toml to 0.2.29, empty hotfix.txt, CHANGELOG, README and manuals; recapture the screens.
+- [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [ ] Complete: merge, tag v0.2.29 and publish.
