@@ -117,7 +117,7 @@ pub(in crate::workflow) async fn worker(
                     let message=event.payload.to_string();
                     report.restriction=availability::detect(&event.payload,&message,(now()/1000) as i64).or(report.restriction.take());
                     if event.payload["denied"]==true {denied=denied.or(Some(message.clone()));}
-                    provider_error=Some(message);
+                    provider_error=Some(crate::coordinator::event_error(&event.payload));
                 }
                 if event.kind==EventKind::Denied {
                     denied = agent.denial_condition.as_ref().map(|d| d.describe(&event.payload)).or(denied);

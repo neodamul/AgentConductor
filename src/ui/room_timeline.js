@@ -41,6 +41,15 @@ function activityFoldKey() {
   return 'ac.activity.fold:' + (snapshot.phase?.goal_root || snapshot.run_dir);
 }
 
+// GitHub #1188: runs recorded before the fix stored a provider error as its raw JSON event; the report shows its message.
+function activityReportText(text) {
+  if (typeof text !== 'string' || !text.trimStart().startsWith('{')) return text;
+  try {
+    const e = JSON.parse(text), m = [e.error?.message, e.message, e.error, e.api_error].find(v => typeof v === 'string' && v);
+    return m || text;
+  } catch { return text; }
+}
+
 function renderActivityReport(reports, state) {
   const report = reports.at(-1), card = $('activity-report');
   card.hidden = !report;
@@ -51,16 +60,16 @@ function renderActivityReport(reports, state) {
   AC_I18N.text($('activity-report-kind'), acMessage(kind === 'review' ? 'room.activity_report_review' :
     kind === 'verification_failed' ? 'room.activity_report_failed' : 'room.activity_report_error'));
   const body = $('activity-report-body');
-  window.acMarkdown.set(body, report.text);
+  window.acMarkdown.set(body, activityReportText(report.text));
   const summary = $('activity-report-summary');
-  summary.textContent = taskLine(report.text);
+  summary.textContent = taskLine(activityReportText(report.text));
   summary.title = summary.textContent;
   $('activity-report-foot').hidden = history.length === 0;
   $('activity-history-clocks').replaceChildren(...history.slice(0,3).flatMap((item,i) =>
     i ? [' · ',activityClock(item.at,true)] : [activityClock(item.at,true)]));
   $('activity-report-history').replaceChildren(...history.map(item => {
     const el = node('article');
-    el.append(activityClock(item.at), narrative(item.text));
+    el.append(activityClock(item.at), narrative(activityReportText(item.text)));
     return el;
   }));
   const foldKey = activityFoldKey();

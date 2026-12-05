@@ -48,7 +48,8 @@ fn json_reply(text: &str, field: &str) -> Option<Value> {
     None
 }
 
-fn event_error(payload: &Value) -> String {
+/// The readable message of a provider error event; the raw event only when it has none (GitHub #1188 shows it in task reports too).
+pub(crate) fn event_error(payload: &Value) -> String {
     let text = [
         "/api_error",
         "/error/message",
