@@ -140,10 +140,11 @@ dialog.quiet-focus :focus-visible{outline:none}
 
 /* #1165: use the approved disclosure icon across Goal, plan, Room and results. */
 
-.disclosure.disclosure{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;border:0;border-radius:5px;font-size:12px;background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 2px color-mix(in srgb,var(--ink) 25%,transparent)}
+.disclosure.disclosure{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;border:0;border-radius:5px;font-size:12px;background:var(--accent-soft);color:var(--accent);box-shadow:none}
 .disclosure[hidden]{display:none}
 .disclosure::before{content:'';width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .15s ease}
 .disclosure.open::before{transform:rotate(90deg)}
-:where(button,summary,li):hover>.disclosure.disclosure,.disclosure.disclosure:hover{filter:brightness(1.12)}
+/* GitHub #1177: the soft accent tone, not a solid accent square. */
+:where(button,summary,li):hover>.disclosure.disclosure,.disclosure.disclosure:hover{background:color-mix(in srgb,var(--accent) 16%,var(--accent-soft))}
 button.disclosure.disclosure:disabled{box-shadow:none;background:var(--fill);color:var(--soft);opacity:1;filter:none}
 @media(prefers-reduced-motion:reduce){.disclosure::before{transition:none}}
