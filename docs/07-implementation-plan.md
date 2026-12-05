@@ -4700,3 +4700,10 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Task: CHANGELOG, README and manuals name 0.2.28.1.
 - [ ] Verify: release PR CI.
 - [ ] Complete: merge, tag v0.2.28.1 and publish.
+
+## #1182 Hotfix version part from hotfix.txt
+
+- [x] Plan: `update::HOTFIX` was a code constant edited for every hotfix and reset.
+- [x] Task: `HOTFIX` is `include_str!("../hotfix.txt")`, trimmed; empty means no fourth part. Platform validation watches the file.
+- [x] Verify: release_docs checks `update::release()` against Cargo.toml and hotfix.txt.
+- [ ] Completed: empty hotfix.txt when Cargo.toml moves to 0.2.29.
