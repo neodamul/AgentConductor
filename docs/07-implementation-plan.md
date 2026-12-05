@@ -4659,35 +4659,35 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Verify: run the full local suite, then the single release PR CI.
 - [x] Complete: merge, tag v0.2.28 and publish.
 
-## GitHub #1175: bottom status bar runs only for open requests
+## #1175 bottom status bar runs only for open requests
 
 - [x] Plan: a hold left on the hidden Workspace `start-run` button (and the automatic quota refresh) kept `ac-waiting` on in the Room while a run waited for approval or merge.
 - [x] Task: `acSyncWaiting` follows only `AC_WAIT.pending()`; held jobs show on their own button.
 - [x] Verify: busy button runtime test; UI simulator run start → Room approved, quota hold, open request.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
-## GitHub #1177: soft disclosure tone
+## #1177 soft disclosure tone
 
 - [x] Plan: expand/collapse buttons were solid accent squares with a shadow.
 - [x] Task: mock and app use an `--accent-soft` fill, an `--accent` chevron and no shadow; hover mixes in 16% accent.
 - [x] Verify: mock verify-and-capture, design manifest, parity for disclosure, goal, inspector and task controls in light and dark.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
-## GitHub #1178: provider retry rows
+## #1178 provider retry rows
 
 - [x] Plan: OpenCode `retry` events fell back to the bare event type.
 - [x] Task: a retry row names the attempt, the provider error and the next try time; consecutive retries collapse to the latest.
 - [x] Verify: thinking/retry collapse runtime test; UI simulator with eleven retries.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
-## GitHub #1179: activity view scrolls
+## #1179 activity view scrolls
 
 - [x] Plan: the activity view was `overflow:hidden`, so a failed task's notices cut off the coordinator report and the log.
 - [x] Task: the view scrolls; the log keeps at least 160px.
 - [x] Verify: UI simulator at 1280x892 with a tall notice, report and log; activity and task parity.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
-## GitHub #1180: report first, pause note in the footer
+## #1180 report first, pause note in the footer
 
 - [x] Plan: the coordinator report followed the task notice (the #1124 mock pins it under the tabs); the phase-pause banner sat above the card.
 - [x] Task: `#activity-report` is the first child of the activity view; `phasePauseNote` feeds the composer note in the warn tone and `runAttention` no longer repeats it.
