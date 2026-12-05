@@ -55,6 +55,8 @@ function formatRawLog(view) {
 // R-120 / DD-129: consecutive thinking updates read as one line; the grouped row uses the last event’s arrival time.
 const thinkingUpdate=e=>{const r=e?.payload||{};return r.type==='thinking_tokens'||(r.type==='system'&&r.subtype==='thinking_tokens');};
 // GitHub #1178: consecutive provider retries are one row showing the latest attempt.
+// GitHub #1189: a refused or unresolved connection means the provider endpoint is down; waiting for the next retry will not fix it.
+const providerUnreachable=e=>e?.type==='provider.transport'||/ECONNREFUSED|ENOTFOUND|EHOSTUNREACH/.test(String(e?.message||''));
 const retryEvent=e=>e?.payload?.type==='retry';
 function collapseThinking(events){const out=[];for(const e of events){const last=out.at(-1);if(retryEvent(e)&&retryEvent(last?.event))last.event=e;else if(!thinkingUpdate(e))out.push({event:e});else if(last?.thinking){last.thinking.count++;last.thinking.last=e.seq;last.thinking.at=e.at;}else out.push({thinking:{count:1,first:e.seq,last:e.seq,at:e.at}});}return out;}
 function interruptionText(list){if(!list?.length)return '';const last=list.at(-1);return acMessage("room.interrupted_recovered",{value1:list.length,value2:new Date(last.at).toLocaleTimeString(),value3:pretty(last.status)});}
