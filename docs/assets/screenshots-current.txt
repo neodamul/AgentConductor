@@ -1,3 +1,4 @@
+Recaptured 2026-12-05 for 0.2.28.1: seven current application UI sample renders refreshed with scripts/capture_docs.cjs, with the soft disclosure tone. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-04 for 0.2.28 (after merging the release batch): seven current application UI sample renders refreshed with scripts/capture_docs.cjs, including the 0.2.28 version. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-03 for 0.2.27 (after merging the release batch): seven current application UI sample renders refreshed with scripts/capture_docs.cjs, including the 0.2.27 version. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-02 for 0.2.26: seven current application UI sample renders refreshed with scripts/capture_docs.cjs, including the 0.2.26 version. Deterministic browser renders, not authenticated native-session evidence.
