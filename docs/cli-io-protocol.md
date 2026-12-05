@@ -270,6 +270,13 @@ of `acio.describe/1`, so a CLI's own `--acio-describe` can fill it. Sources, lat
 
 An in-house CLI has no preset: its owner fills the same fields in its agent settings (see `examples/valid/agent-inhouse.json`).
 
+**Endpoint retry cutoff (#1192).** `x-retry-event` optionally describes a JSONL retry event with `event_type`,
+`error_pointer` (default `/error`) and `consecutive` (default 3). The supervisor watches that event while the
+CLI runs; after the configured number of consecutive events that contain endpoint transport/unreachable evidence,
+it stops the owned process group and records an `unreachable` restriction for reviewed fallback. OpenCode's preset
+declares its `retry` event. A custom CLI can declare the same extension in its profile settings. This remains a
+data trait; connection evidence and the resulting restriction are provider-agnostic.
+
 | Field | What it replaces in code today |
 |---|---|
 | `invocation.executable`, `input`, `args`, `control_args`, `full_access` (`append` or `replace_argv`) | the per-provider argv templates and `full_access_args(Provider)` in `src/adapters.rs` |

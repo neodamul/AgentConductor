@@ -242,7 +242,9 @@ function transferDetail(transfer) {
   } else if (transfer.trigger === 'quota_fallback') {
     const restriction = transfer.restriction;
     const text = String(restriction?.reason || '').trim();
-    if (restriction?.source === 'quota_observation' || text === 'room.account_quota_exhausted') {
+    if (restriction?.source === 'unreachable') {
+      reason = acMessage('room.handoff_provider_unreachable');
+    } else if (restriction?.source === 'quota_observation' || text === 'room.account_quota_exhausted') {
       reason = acMessage('room.account_quota_exhausted');
     } else if (/rate[ _-]?limit|too many requests|\b429\b/i.test(text)) {
       reason = acMessage('room.handoff_rate_limited');

@@ -529,6 +529,7 @@
   "room.interrupted_recovered": "중단 후 복구 {value1}회, 마지막 {value2} ({value3})",
   "room.provider_retry": "재시도 중 · {value1}회째",
   "room.provider_retry_detail": "{value1} · 다음 시도 {value2}",
+  "room.handoff_provider_unreachable": "제공자 엔드포인트 연결 실패",
   "room.provider_unreachable": "제공자 엔드포인트에 연결할 수 없습니다. 서버를 켜거나 이 작업의 에이전트나 모델을 바꾸세요.",
   "room.thinking_updates": "생각 중… {value1}회 갱신",
   "room.in_progress": " 진행 중…",

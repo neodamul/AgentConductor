@@ -221,7 +221,9 @@ fn active(restriction: &Restriction, now: i64) -> bool {
 
 fn reason(restriction: &Restriction) -> String {
     let text = restriction.reason.to_ascii_lowercase();
-    if text.contains("rate_limit") || text.contains("rate limit") || text.contains("429") {
+    if restriction.source == "unreachable" {
+        "unreachable"
+    } else if text.contains("rate_limit") || text.contains("rate limit") || text.contains("429") {
         "rate_limit"
     } else if restriction.source == "transient_capacity"
         || text.contains("unavailable")
@@ -267,7 +269,7 @@ fn newer_available(view: &serde_json::Value, previous: i64) -> bool {
     view["status"] == "available" && view["observed_at"].as_i64().is_some_and(|at| at > previous)
 }
 
-pub(crate) use super::invoke::{process_restriction, run_read_only};
+pub(crate) use super::{endpoint_retry::process_restriction, invoke::run_read_only};
 
 fn individual_budget_limit(view: &serde_json::Value, now: i64) -> Option<Restriction> {
     if view["status"] != "available" {

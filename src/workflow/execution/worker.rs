@@ -77,17 +77,31 @@ pub(in crate::workflow) async fn worker(
         let run_dir=report.artifacts.parent().unwrap().to_path_buf();
         let live_spool=report.artifacts.join("process/stdout.jsonl");
         let live_db=run_dir.join("state.sqlite");
+        // Observe custom plain text without interrupting its process before the exit is known.
+        // The final decoder still enforces the reviewed profile's output rules.
+        let mut live_profile = agent.clone();
+        if agent.parser == crate::protocol::Provider::Custom {
+            live_profile.on_invalid_json = crate::plan::InvalidJson::Text;
+        }
+        let log_dir = spec.log_dir.clone();
+        let (process, cutoff) = crate::coordinator::watch_endpoint_retries(
+            &agent, &log_dir, Some(&stop_file), (now()/1000) as i64, |effective_stop| async {
+        let effective_stop = effective_stop.unwrap_or_else(|| stop_file.clone());
         let process=if guarded {
             let prompt=fs::read_to_string(&prompt_file).map_err(|e|e.to_string())?;
             let dir=report.artifacts.parent().unwrap().to_path_buf();
             let approved = match report.tool_request.as_deref() { Some(id) => crate::gates::Ledger::open(&dir.join("state.sqlite"))?.receipt(id)?.filter(|r| r.status == "approved"), None => None };
-            let outcome=crate::progress::observe_profile(crate::native_guard::run(spec,stop_file.clone(),&prompt,report.session_id.as_deref().unwrap(),&task.paths,crate::native_guard::Binding{dir,task:task.id.clone(),approved}),&live_spool,&live_db,&task.id,report.attempt as u64,&agent).await?;
+            let outcome=crate::progress::observe_profile(crate::native_guard::run(spec,effective_stop,&prompt,report.session_id.as_deref().unwrap(),&task.paths,crate::native_guard::Binding{dir,task:task.id.clone(),approved}),&live_spool,&live_db,&task.id,report.attempt as u64,&live_profile).await?;
             report.pending_tool=outcome.pending;
             report.session_established|=outcome.established;
             outcome.process?
-        }else{crate::progress::observe_profile(async {if agent.parser==crate::protocol::Provider::Claude&&agent.permission_mode=="full_access" {super::claude::run(spec,stop_file.clone()).await}else{process::run_until(spec,Some(stop_file.clone())).await}},&live_spool,&live_db,&task.id,report.attempt as u64,&agent).await.and_then(|result|result).inspect_err(|error|{permission_denied=crate::protocol::claude_permissions::is_policy_error(error);})?};
-        stopped=process.stopped;
-        timed_out=process.timed_out;
+        }else{crate::progress::observe_profile(async {if agent.parser==crate::protocol::Provider::Claude&&agent.permission_mode=="full_access" {super::claude::run(spec,effective_stop).await}else{process::run_until(spec,Some(effective_stop)).await}},&live_spool,&live_db,&task.id,report.attempt as u64,&live_profile).await.and_then(|result|result).inspect_err(|error|{permission_denied=crate::protocol::claude_permissions::is_policy_error(error);})?};
+        Ok::<_, String>(process)
+        }).await?;
+        // This stop belongs to the retry policy, whereas an operator stop ends the task.
+        stopped = process.stopped && (cutoff.is_none() || stop_file.exists());
+        timed_out = process.timed_out && cutoff.is_none();
+        report.restriction = cutoff;
         if timed_out {
             report.timeouts += 1;
         }
@@ -130,15 +144,20 @@ pub(in crate::workflow) async fn worker(
             }
             if n==0 {break;}
         }
-        let failed=process.exit_code!=Some(0)||process.timed_out||process.stopped||provider_error.is_some()||denied.is_some();
+        let failed=process.exit_code!=Some(0)||process.timed_out||process.stopped||report.restriction.is_some()||provider_error.is_some()||denied.is_some();
         if failed {
             let claude_denied = agent.parser == crate::protocol::Provider::Claude && denied.is_some();
             // An explicit policy denial wins over unrelated quota text in retained logs.
             if claude_denied { report.restriction = None; }
-            if !claude_denied && report.restriction.is_none() && !process.timed_out && !process.stopped {
-                let mut message=String::new();
-                fs::File::open(&process.stderr).map_err(|e|e.to_string())?.take(1024*1024).read_to_string(&mut message).map_err(|e|e.to_string())?;
-                report.restriction=availability::detect(&serde_json::Value::Null,&message,(now()/1000) as i64);
+            if !claude_denied && report.restriction.is_none() && !timed_out && !stopped {
+                report.restriction = crate::coordinator::fallback::process_restriction(&agent, &process, (now()/1000) as i64);
+            }
+            if report.restriction.as_ref().is_some_and(|r| r.source == "unreachable") {
+                if stopped || stop_file.exists() || denied.is_some() {
+                    report.restriction = None;
+                } else {
+                    return Err(crate::ui::messages::text("room.provider_unreachable").into());
+                }
             }
             // GitHub #341: a declared denial is its own state; a stop or a timeout still wins.
             permission_denied = denied.is_some() && !process.timed_out && !process.stopped;
@@ -192,8 +211,17 @@ pub(in crate::workflow) async fn worker(
                 "handoff"
             } else if report.pending_tool.is_some() {
                 "waiting_approval"
-            } else if report.restriction.is_some() {
-                "waiting_availability"
+            } else if let Some(restriction) = &report.restriction {
+                let has_fallback = match &task.fallback {
+                    Some(crate::plan::FallbackRule::Agent(_)) => true,
+                    Some(crate::plan::FallbackRule::Disabled(_)) => false,
+                    None => agent.fallback.is_some(),
+                };
+                if restriction.source == "unreachable" && !has_fallback {
+                    "failed"
+                } else {
+                    "waiting_availability"
+                }
             } else if timed_out {
                 report.error = Some(format!(
                     "Agent exceeded the {timeout}s task limit; partial work is retained for automatic resume."

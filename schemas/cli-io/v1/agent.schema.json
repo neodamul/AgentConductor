@@ -559,6 +559,17 @@
       "type": "string",
       "minLength": 1,
       "description": "Display name used in messages."
+    },
+    "x-retry-event": {
+      "type": "object",
+      "required": ["event_type"],
+      "properties": {
+        "event_type": {"type": "string", "minLength": 1},
+        "error_pointer": {"type": "string", "default": "/error"},
+        "consecutive": {"type": "integer", "minimum": 1, "default": 3}
+      },
+      "additionalProperties": false,
+      "description": "A JSONL event that repeats a connection failure; after this many consecutive matching events the supervisor routes to fallback."
     }
   },
   "patternProperties": {

@@ -123,6 +123,7 @@ function acAgentName(profile, profiles = []) {
 
 function acCoordinatorFallbackText(route) {
   const reason = acMessage(route.reason === 'rate_limit' ? 'room.handoff_rate_limited'
+    : route.reason === 'unreachable' ? 'room.provider_unreachable'
     : route.reason === 'unavailable' ? 'room.handoff_service_unavailable' : 'room.account_quota_exhausted');
   const reset = route.available_at ? ' ' + acMessage('room.handoff_reset_time', {
     time: new Date(route.available_at * 1000).toLocaleString(AC_I18N.current())

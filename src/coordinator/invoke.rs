@@ -2,6 +2,12 @@ use super::fallback::{Chain, Selection};
 use super::*;
 use crate::availability::Restriction;
 
+fn current_unix_time() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs() as i64)
+}
+
 pub async fn run_json(
     profile: &AgentProfile,
     cwd: &Path,
@@ -117,29 +123,42 @@ pub(super) async fn run_json_attempt(
         } else {
             timeout
         };
-        let result = process::run_until(
-            ProcessSpec {
-                executable: profile.executable.clone().into(),
-                args: args.clone(),
-                cwd: cwd.into(),
-                input: if profile.input_mode == InputMode::Stdin {
-                    prompt.as_bytes().to_vec()
-                } else {
-                    vec![]
-                },
-                log_dir: dir.join("process"),
-                timeout: attempt_timeout,
-                signal_grace,
-                environment: profile.environment.clone(),
+        let spec = ProcessSpec {
+            executable: profile.executable.clone().into(),
+            args: args.clone(),
+            cwd: cwd.into(),
+            input: if profile.input_mode == InputMode::Stdin {
+                prompt.as_bytes().to_vec()
+            } else {
+                vec![]
             },
-            stop_file.clone(),
+            log_dir: dir.join("process"),
+            timeout: attempt_timeout,
+            signal_grace,
+            environment: profile.environment.clone(),
+        };
+        let observed_at = capture
+            .as_ref()
+            .map_or_else(|| current_unix_time(), |(_, now)| *now);
+        let log_dir = spec.log_dir.clone();
+        let (result, retry_restriction) = super::watch_endpoint_retries(
+            profile,
+            &log_dir,
+            stop_file.as_deref(),
+            observed_at,
+            |stop| process::run_until(spec, stop),
         )
         .await?;
         if let Some((observed, now)) = capture.as_mut()
-            && let Some(restriction) = fallback::process_restriction(profile, &result, *now)
+            && let Some(restriction) =
+                retry_restriction.or_else(|| fallback::process_restriction(profile, &result, *now))
             && restriction.source != "transient_capacity"
         {
+            let unreachable = restriction.source == "unreachable";
             **observed = Some(restriction);
+            if unreachable {
+                return Err(crate::ui::messages::text("room.provider_unreachable").into());
+            }
             return Err(failure("coordinator", &result));
         }
         if first_rewrite
@@ -203,46 +222,8 @@ pub(super) async fn run_json_attempt(
     }
 }
 
-/// Pause before the coordinator asks a model that was at capacity again.
+/// Pause before the coordinator retries a model that was at capacity.
 const CAPACITY_RETRY_PAUSE: Duration = Duration::from_secs(30);
-
-/// Only failures emitted by the CLI can change routing; prompt/reply prose cannot.
-pub(crate) fn process_restriction(
-    profile: &AgentProfile,
-    result: &crate::process::ProcessResult,
-    now: i64,
-) -> Option<Restriction> {
-    if result.stopped || result.timed_out {
-        return None;
-    }
-    let stderr = super::log_tail(&result.stderr, 32 * 1024);
-    if crate::protocol::claude_permissions::is_policy_error(&stderr) {
-        return None;
-    }
-    let stdout = super::log_tail(&result.stdout, 64 * 1024);
-    let mut restriction = None;
-    for line in stdout.lines() {
-        let mut decoder = crate::protocol::Decoder::for_profile(profile, 128 * 1024);
-        let Ok(events) = decoder.push(format!("{line}\n").as_bytes()) else {
-            continue;
-        };
-        for event in events {
-            if event.kind == crate::protocol::EventKind::Denied || event.payload["denied"] == true {
-                return None;
-            }
-            if event.kind == crate::protocol::EventKind::Error {
-                let text = event.payload.to_string();
-                restriction =
-                    crate::availability::detect(&event.payload, &text, now).or(restriction);
-            }
-        }
-    }
-    restriction.or_else(|| {
-        (result.exit_code != Some(0))
-            .then(|| crate::availability::detect(&serde_json::Value::Null, &stderr, now))
-            .flatten()
-    })
-}
 
 pub(crate) async fn run_read_only(
     chain: &mut Chain,

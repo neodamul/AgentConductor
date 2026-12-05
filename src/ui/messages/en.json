@@ -529,6 +529,7 @@
   "room.interrupted_recovered": "Interrupted and recovered {value1} time(s); last at {value2} ({value3})",
   "room.provider_retry": "Retrying · attempt {value1}",
   "room.provider_retry_detail": "{value1} · next try {value2}",
+  "room.handoff_provider_unreachable": "provider endpoint unreachable",
   "room.provider_unreachable": "The provider endpoint cannot be reached. Start its server, or switch this task's agent or model.",
   "room.thinking_updates": "Thinking… {value1} updates",
   "room.in_progress": " in progress…",

@@ -1600,6 +1600,14 @@ Trace: amends R-92 (see docs/README.md, requirement areas).
 - [x] Verify: 59 local Rust tests and 72 Chromium checks across two widths and both themes. Packaged Windows verification remains pending.
 - [x] Complete: prepare the verified changes on the linked issue branch for the 0.2.29 milestone PR.
 
+### #1192 Provider endpoint fallback
+
+- [x] Plan: extend reviewed fallback, endpoint availability and Activity (R-127 → BG-82 → SF-114 → UC-117 → QAS-123 → DD-136; DD-43 and DD-177).
+- [x] Red: real subprocess fixtures reporting connection refusal on stderr or stdout fail without using the reviewed fallback.
+- [x] Task: detect transport errors, bound CLI retry sequences using profile traits, and show the endpoint reason on automatic handoff.
+- [x] Verify: local provider evidence, live retry, custom text and no-fallback scenarios plus bilingual Activity rendering.
+- [x] Complete: prepare the change on the linked 0.2.29 branch for batched release validation.
+
 ### DD-136 Quota resume coordinator (workflow / TDD)
 
 Persist account availability deadlines and coordinator instructions in the run store. Parse an explicit Claude reset timezone, reflect the local resume time and countdown, and resume due work once under run ownership. For usage restrictions, an available reviewed fallback is eligible immediately, even with a short or unknown reset (#925). Manual reservations and transient-capacity retries retain their own deadlines. Reassignment removes the task reservation; Stop cancels automatic continuation; completed work never restarts. App exit does not own the watcher; reopening restores a missing watcher with an exclusive lease. Unknown zones, incomplete reset windows and profile/model changes never invent a deadline.
