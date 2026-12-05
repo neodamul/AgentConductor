@@ -8,7 +8,7 @@ const context = vm.createContext({
   acMessage: (id, v = {}) => { assert.ok(messages[id], id); return messages[id].replace(/\{(\w+)\}/g, (_, k) => v[k]); },
   pretty: s => String(s).replaceAll('_', ' '),
 });
-vm.runInContext([pick('const thinkingUpdate='), pick('function collapseThinking('), pick('function interruptionText(')].join('\n') + '\nthis.out=[collapseThinking, interruptionText];', context);
+vm.runInContext([pick('const thinkingUpdate='), pick('const retryEvent='), pick('function collapseThinking('), pick('function interruptionText(')].join('\n') + '\nthis.out=[collapseThinking, interruptionText];', context);
 const [collapse, interruption] = context.out;
 const plain = x => JSON.parse(JSON.stringify(x));
 
@@ -22,6 +22,11 @@ assert.deepEqual(plain(collapse([said(1), think(2), think(3), think(4), said(5),
 ]);
 assert.deepEqual(plain(collapse([{ seq: 1, payload: { type: 'system', subtype: 'thinking_tokens' } }])), [{ thinking: { count: 1, first: 1, last: 1 } }]);
 assert.deepEqual(plain(collapse([])), []);
+// GitHub #1178: consecutive provider retries are one row carrying the latest attempt.
+const retry = (seq, attempt) => ({ seq, payload: { type: 'retry', attempt } });
+assert.deepEqual(plain(collapse([said(1), retry(2, 1), retry(3, 2), retry(4, 3), said(5), retry(6, 4)])), [
+  { event: said(1) }, { event: retry(4, 3) }, { event: said(5) }, { event: retry(6, 4) },
+]);
 
 assert.equal(interruption([]), '');
 assert.equal(interruption(undefined), '');
