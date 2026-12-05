@@ -104,9 +104,10 @@ const AC_WAIT=(()=>{
   function text(now=Date.now()){let first=null;for(const w of open.values())if(!first||w.at<first.at)first=w;return first&&now-first.at>=1000?acMessage('common.waiting_reply',{value1:first.kind.replaceAll('_',' '),value2:AC_ELAPSED(first.at,now)}):'';}
   return {watch,text,pending:()=>open.size>0};
 })();
-// GitHub #1112: any operator request or held background job also runs a bar along the bottom status bar,
+// GitHub #1112: any open operator request also runs a bar along the bottom status bar,
 // so a press is answered even when its button is small, hidden or was a native menu item.
-function acSyncWaiting(){const on=(typeof AC_WAIT!=='undefined'&&AC_WAIT.pending())||!!document.querySelector?.('button.is-busy');document.documentElement?.classList.toggle('ac-waiting',on);}
+// GitHub #1175: a held background job does not; its own button shows it, and a hold on a hidden page outlived the run.
+function acSyncWaiting(){const on=typeof AC_WAIT!=='undefined'&&AC_WAIT.pending();document.documentElement?.classList.toggle('ac-waiting',on);}
 
 // GitHub #654 (approved design): the UI shows "Claude Code", "Codex" and "OpenCode"; the profile id (`claude`) stays the internal name.
 // Two profiles of one CLI stay apart as "Claude Code · work".

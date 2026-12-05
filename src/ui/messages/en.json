@@ -527,6 +527,8 @@
   "room.in": "In",
   "room.in_out": "{value1} in / {value2} out",
   "room.interrupted_recovered": "Interrupted and recovered {value1} time(s); last at {value2} ({value3})",
+  "room.provider_retry": "Retrying · attempt {value1}",
+  "room.provider_retry_detail": "{value1} · next try {value2}",
   "room.thinking_updates": "Thinking… {value1} updates",
   "room.in_progress": " in progress…",
   "room.in_the_background": "In the background",

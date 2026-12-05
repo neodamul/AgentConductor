@@ -527,6 +527,8 @@
   "room.in": "위치",
   "room.in_out": "입력 {value1} / 출력 {value2}",
   "room.interrupted_recovered": "중단 후 복구 {value1}회, 마지막 {value2} ({value3})",
+  "room.provider_retry": "재시도 중 · {value1}회째",
+  "room.provider_retry_detail": "{value1} · 다음 시도 {value2}",
   "room.thinking_updates": "생각 중… {value1}회 갱신",
   "room.in_progress": " 진행 중…",
   "room.in_the_background": "백그라운드",

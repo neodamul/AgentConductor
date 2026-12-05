@@ -4,6 +4,14 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.28.1
+
+- The progress strip along the bottom status bar runs only while a request you sent is waiting for its answer. It no longer keeps moving while a run waits for approval or merge, and background work such as the automatic quota refresh shows only on its own button (#1175).
+- Expand/collapse buttons use the design's soft accent tone (a light accent fill with an accent chevron) in place of a solid blue square (#1177).
+- A provider retry in the activity log shows its attempt number, the provider error and the next try time, and consecutive retries are one row instead of a column of bare "Retry" lines (#1178).
+- The task card's activity view scrolls when notices and the coordinator report outgrow it, so the report and the log are no longer cut off below a failed task's notices (#1179).
+- The coordinator report card sits directly under the Activity tabs as designed, and "Automatic phase progression stopped" is shown in the composer footer note instead of a banner above the card (#1180).
+
 ## v0.2.28
 
 - Goal token usage: each run Goal in the Goal list has a Tokens button that shows the Goal's input, output and total tokens by agent and by task, summed over every retry; tasks that never reported usage are listed but left out of the totals (#1169).

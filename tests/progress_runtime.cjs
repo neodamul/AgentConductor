@@ -5,7 +5,7 @@ const grab = (source, head) => { const s = source.indexOf(head); assert.ok(s >= 
 const catalog = JSON.parse(fs.readFileSync('src/ui/messages/en.json', 'utf8'));
 const acMessage = (id, v = {}) => { assert.ok(catalog[id] !== undefined, `${id} is in the catalog`); return catalog[id].replace(/\{(\w+)\}/g, (_, k) => String(v[k])); };
 const context = vm.createContext({ acMessage });
-vm.runInContext(['function formatAge(', 'function pendingReason(', 'function verificationText('].map(h => grab(room, h)).join('') +
+vm.runInContext(['function formatAge(', 'function pendingReason(', 'function verificationText(', 'function phasePauseNote('].map(h => grab(room, h)).join('') +
   room.slice(room.indexOf('function runAttention('), room.indexOf('let activitySeen')) + grab(i18n, 'const AC_STALE=') + grab(startup, 'function startText(') + 'this.AC_STALE=AC_STALE;', context);
 const call = (fn, ...args) => vm.runInContext(`${fn}(...${JSON.stringify(args)})`, context);
 
@@ -37,6 +37,11 @@ assert.equal(call('runAttention', snap('running', { stopping: false, runner: 'ab
 assert.equal(call('runAttention', snap('running', { stopping: false, runner: 'absent', job: { state: 'running', kind: 'resume' } })), '', 'a resume that is starting the run is not a dead run');
 assert.equal(call('runAttention', snap('running', { stopping: false, runner: 'unknown' })), '', 'an unknown presence is not reported as absent');
 assert.equal(call('runAttention', snap('stopped', { stopping: true, runner: null })), '', 'a finished stop is not in progress');
+// GitHub #1180: a paused phase automation is said in the composer footer note, not in the banner.
+const paused = { report: { state: 'failed' }, phase_automation_pause: { reason: 'Verification requires operator action' } };
+assert.equal(call('runAttention', paused), '', 'the banner does not repeat the pause');
+assert.equal(call('phasePauseNote', paused), acMessage('room.phase_automation_pause_banner', { reason: 'Verification requires operator action' }));
+assert.equal(call('phasePauseNote', { ...paused, report: { state: 'running' } }), '', 'a running phase is not paused');
 
 // The pages say how long no new state came, after 5 s.
 assert.equal(context.AC_STALE(now - 4000, now), '');
