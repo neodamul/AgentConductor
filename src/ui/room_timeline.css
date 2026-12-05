@@ -81,3 +81,5 @@
   position:absolute; left:50%; bottom:12px; transform:translateX(-50%); background:var(--accent);
   color:var(--accent-ink); border:0; border-radius:16px; padding:6px 14px; font-size:12px; font-weight:650;
 }
+#composer-note.warn { color:var(--warn); font-weight:600; }
+#activity-report:not([hidden]) + #task-notice { margin-top:10px; }

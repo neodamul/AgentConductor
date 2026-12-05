@@ -4687,9 +4687,16 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Verify: UI simulator at 1280x892 with a tall notice, report and log; activity and task parity.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
+## GitHub #1180: report first, pause note in the footer
+
+- [x] Plan: the coordinator report followed the task notice (the #1124 mock pins it under the tabs); the phase-pause banner sat above the card.
+- [x] Task: `#activity-report` is the first child of the activity view; `phasePauseNote` feeds the composer note in the warn tone and `runAttention` no longer repeats it.
+- [x] Verify: progress runtime test; UI simulator failed-task screen; task, goal and inspector parity.
+- [ ] Completed: ship in hotfix 0.2.28.1.
+
 ## 0.2.28.1 hotfix preparation
 
-- [x] Plan: release #1175, #1177, #1178 and #1179 as 0.2.28.1 (`update::HOTFIX = "1"`).
+- [x] Plan: release #1175, #1177, #1178, #1179 and #1180 as 0.2.28.1 (`update::HOTFIX = "1"`).
 - [x] Task: CHANGELOG, README and manuals name 0.2.28.1.
 - [ ] Verify: release PR CI.
 - [ ] Complete: merge, tag v0.2.28.1 and publish.

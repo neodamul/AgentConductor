@@ -10,6 +10,7 @@ the GitHub Release notes for its tag.
 - Expand/collapse buttons use the design's soft accent tone (a light accent fill with an accent chevron) in place of a solid blue square (#1177).
 - A provider retry in the activity log shows its attempt number, the provider error and the next try time, and consecutive retries are one row instead of a column of bare "Retry" lines (#1178).
 - The task card's activity view scrolls when notices and the coordinator report outgrow it, so the report and the log are no longer cut off below a failed task's notices (#1179).
+- The coordinator report card sits directly under the Activity tabs as designed, and "Automatic phase progression stopped" is shown in the composer footer note instead of a banner above the card (#1180).
 
 ## v0.2.28
 
