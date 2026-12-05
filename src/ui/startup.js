@@ -192,6 +192,8 @@ q('read-plan').onclick=async()=>{if(busy()||state?.repository_busy)return;let pi
    try{if(!await action({kind:slug?'select_goal':'new_goal',...(slug?{slug}:{})}))return;
     workspaceEpoch++;window.stopRoom?.();window.__acRoomRun=null;draft=copy(state.config);dirty=false;planDirty=false;planStamp='';goalsStamp='';reviewedPlan=null;showStep('workspace');
     while(polling)await new Promise(resolve=>setTimeout(resolve,10));await poll();
+    // GitHub #1186: poll() skips the Goal field while it is focused or an IME composition never ended; the text belongs to the old Goal, so it is replaced here.
+    composing=false;q('goal').value=draft.goal||'';
     notice(()=>acMessage('startup.goal_context_changed'));
    }catch(e){notice(e.message,true);}finally{
     goalChanging=false;for(const node of document.querySelectorAll('[data-goal-changing]')){delete node.dataset.goalChanging;node.disabled=false;}
