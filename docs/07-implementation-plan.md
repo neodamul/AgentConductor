@@ -1592,6 +1592,14 @@ Trace: amends R-92 (see docs/README.md, requirement areas).
 - [ ] Complete: release; macOS bundle replacement verified on a Mac.
 
 
+### #1187 Retained coordinator records and update preflight
+
+- [x] Plan: R-126 → BG-81 → SF-113 → UC-116 → QAS-122 → DD-135.
+- [x] Red: a retained failed terminal job blocks installation when the numeric PID is reused.
+- [x] Task: honor recorded exits and add a named, confirmed cleanup action for inconclusive terminal records.
+- [x] Verify: 59 local Rust tests and 72 Chromium checks across two widths and both themes. Packaged Windows verification remains pending.
+- [x] Complete: prepare the verified changes on the linked issue branch for the 0.2.29 milestone PR.
+
 ### DD-136 Quota resume coordinator (workflow / TDD)
 
 Persist account availability deadlines and coordinator instructions in the run store. Parse an explicit Claude reset timezone, reflect the local resume time and countdown, and resume due work once under run ownership. For usage restrictions, an available reviewed fallback is eligible immediately, even with a short or unknown reset (#925). Manual reservations and transient-capacity retries retain their own deadlines. Reassignment removes the task reservation; Stop cancels automatic continuation; completed work never restarts. App exit does not own the watcher; reopening restores a missing watcher with an exclusive lease. Unknown zones, incomplete reset windows and profile/model changes never invent a deadline.

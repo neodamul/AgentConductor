@@ -14,6 +14,11 @@ pub enum Blocker {
         what: String,
         error: String,
     },
+    Retained {
+        job: String,
+        error: String,
+        digest: String,
+    },
 }
 
 fn clock(ms: u64) -> String {
@@ -44,7 +49,10 @@ pub fn message(language: &str, blockers: &[Blocker]) -> String {
                     ],
                 ));
             }
-            Blocker::Unknown { what, error } => unknown.push(interpolate(
+            Blocker::Unknown { what, error }
+            | Blocker::Retained {
+                job: what, error, ..
+            } => unknown.push(interpolate(
                 text("native.update_check_line"),
                 &[("what", what), ("error", error)],
             )),

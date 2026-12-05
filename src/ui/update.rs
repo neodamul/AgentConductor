@@ -7,7 +7,9 @@ impl Room {
         match kind {
             "check_update" => crate::update::check_async(),
             "apply_update" => {
-                self.ensure_update_idle()?;
+                if let Some(blocked) = self.update_blocked() {
+                    return Ok(blocked);
+                }
                 crate::update::apply_async()?;
             }
             _ => {}
@@ -34,7 +36,7 @@ impl Room {
 
     /// GitHub #331: running work (workspace, kind, time) and failed checks are named apart; a run
     /// whose coordinator is gone does not count.
-    fn ensure_update_idle(&self) -> Result<(), String> {
+    pub(super) fn update_blocked(&self) -> Option<serde_json::Value> {
         use crate::ui::update_guard::{Blocker, blocks_update, job_label, message, run_blocker};
         let language = crate::ui::language::load();
         let mut blockers = Vec::new();
@@ -90,9 +92,20 @@ impl Room {
             }),
         }
         if blockers.is_empty() {
-            Ok(())
+            None
         } else {
-            Err(message(&language, &blockers))
+            let jobs: Vec<_> = blockers
+                .iter()
+                .filter_map(|blocker| match blocker {
+                    Blocker::Retained { job, digest, .. } => {
+                        Some(serde_json::json!({"job": job, "digest": digest}))
+                    }
+                    _ => None,
+                })
+                .collect();
+            Some(
+                serde_json::json!({"blocked": message(&language, &blockers), "retained_jobs": jobs}),
+            )
         }
     }
 }
