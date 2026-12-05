@@ -1608,6 +1608,13 @@ Trace: amends R-92 (see docs/README.md, requirement areas).
 - [x] Verify: local provider evidence, live retry, custom text and no-fallback scenarios plus bilingual Activity rendering.
 - [x] Complete: prepare the change on the linked 0.2.29 branch for batched release validation.
 
+### #1191 Goal deletion contention regression
+
+- [x] Plan: keep the deletion gate held while snapshot succeeds and a competing mutation is refused (DD-36, QAS-18).
+- [x] Red: Windows run 47499280894, attempt 1, failed at the two-second receive watchdog before reaching either result assertion.
+- [x] Task: retain the explicit gate and use the receive timeout only as a deadlock guard.
+- [x] Verify: run the focused gate test and preserve both result assertions. Verify Windows in a batched CI run.
+
 ### DD-136 Quota resume coordinator (workflow / TDD)
 
 Persist account availability deadlines and coordinator instructions in the run store. Parse an explicit Claude reset timezone, reflect the local resume time and countdown, and resume due work once under run ownership. For usage restrictions, an available reviewed fallback is eligible immediately, even with a short or unknown reset (#925). Manual reservations and transient-capacity retries retain their own deadlines. Reassignment removes the task reservation; Stop cancels automatic continuation; completed work never restarts. App exit does not own the watcher; reopening restores a missing watcher with an exclusive lease. Unknown zones, incomplete reset windows and profile/model changes never invent a deadline.

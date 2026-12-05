@@ -17,7 +17,9 @@ fn snapshots_remain_available_while_competing_mutations_are_refused() {
         let mutation = worker.dispatch(br#"{"kind":"new_goal","revision":"ignored"}"#);
         tx.send((snapshot, mutation)).unwrap();
     });
-    let answer = rx.recv_timeout(std::time::Duration::from_secs(2));
+    // The timeout is only a deadlock guard. Snapshot construction can take longer
+    // on Windows CI, so do not make scheduler or cold-start latency the assertion.
+    let answer = rx.recv_timeout(std::time::Duration::from_secs(30));
     drop(gate);
     thread.join().unwrap();
     let (snapshot, mutation) = answer.expect("snapshot waited for deletion");
