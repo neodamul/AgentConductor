@@ -15,6 +15,17 @@ for(const width of [840,1280]){browser=await launch(chrome,{width});for(const th
  await manual({phase:'idle',current:'1.0.0',newer:false});check('up-to-date indicator stays hidden',q('update-button').hidden);q('update').close();
  await manual({phase:'idle',current:'1.0.0',latest:'1.1.0',newer:true});check('newer release reveals actionable indicator',!q('update-button').hidden&&q('update-button').getAttribute('aria-label').includes('1.1.0'));q('update').close();
  q('update-button').click();await until(()=>q('update').open,'indicator opens dialog');q('update').close();
+ const id='coordinator-ui-old-record';let installs=0,discards=0;
+ SIM.reply.apply_update=()=>++installs===1?{blocked:id+' could not be checked',retained_jobs:[{job:id,digest:'reviewed'}]}:{...window.updateFixture,phase:'installing'};
+ SIM.reply.discard_update_job=req=>{if(req.job!==id||req.digest!=='reviewed')throw Error('wrong record');discards++;return {};};
+ await manual({phase:'idle',current:'1.0.0',latest:'1.1.0',newer:true,installable:true});q('update-apply').click();
+ await until(()=>q('update-retained').querySelector('button'),'named retained job action');
+ check('blocker names the job',q('update-blocked').textContent.includes(id));
+ const discard=q('update-retained').querySelector('button');discard.click();
+ check('discard requires explicit confirmation',discards===0&&discard.textContent===acMessage('startup.update_confirm_discard_job'));
+ discard.click();await until(()=>q('update-preflight').hidden,'confirmed cleanup');
+ check('only the reviewed job was discarded and install was not automatic',discards===1&&installs===1);
+ q('update-apply').click();await until(()=>q('update-apply').disabled&&installs===2,'retry the install');q('update').close();
  await manual({phase:'idle',current:'1.0.0',newer:false,error:'offline'});check('failed check without a newer release hides indicator',q('update-button').hidden);q('update').close();
  await manual({phase:'checking',current:'1.0.0',newer:false});check('checking without a known update stays hidden',q('update-button').hidden);q('update').close();
  await manual({phase:'installing',current:'1.0.0',latest:'1.1.0',newer:true});check('known update stays visible during installation',!q('update-button').hidden);q('update').close();
