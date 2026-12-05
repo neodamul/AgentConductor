@@ -4722,9 +4722,23 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Verify: goal_controls_runtime covers a pending composition; goal lifecycle, transition and completed-Goal runtimes pass.
 - [x] Completed.
 
+## #1188 Readable provider errors in reports
+
+- [x] Plan: a task's provider error was recorded as the raw JSON event (`payload.to_string()`), so the coordinator report showed it verbatim.
+- [x] Task: the worker records `coordinator::event_error` (the event's message); the report card also reads the message out of reports stored before the fix.
+- [x] Verify: report_text_runtime; provider-error workflow tests and library tests pass.
+- [x] Completed.
+
+## #1189 Unreachable provider hint
+
+- [x] Plan: an OpenCode retry on ECONNREFUSED showed only "Retrying · attempt N"; waiting does not start a stopped local model server.
+- [x] Task: a retry with a `provider.transport` error or a refused/unresolved connection adds "start its server, or switch this task's agent or model".
+- [x] Verify: provider_unreachable_runtime; the UI sim shows the hint under the retry row.
+- [x] Completed.
+
 ## 0.2.29 release preparation
 
-- [x] Plan: release #1182 (PR #1183) and the Codex-found fixes #1185 and #1186 on top of 0.2.28.1.
+- [x] Plan: release #1182 (PR #1183) the Codex-found fixes #1185 and #1186, and the provider error fixes #1188 and #1189 on top of 0.2.28.1.
 - [x] Task: bump Cargo.toml to 0.2.29, empty hotfix.txt, CHANGELOG, README and manuals; recapture the screens.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.29 and publish.
