@@ -4698,12 +4698,19 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 - [x] Plan: release #1175, #1177, #1178, #1179 and #1180 as 0.2.28.1 (`update::HOTFIX = "1"`).
 - [x] Task: CHANGELOG, README and manuals name 0.2.28.1.
-- [ ] Verify: release PR CI.
-- [ ] Complete: merge, tag v0.2.28.1 and publish.
+- [x] Verify: release PR CI.
+- [x] Complete: merge, tag v0.2.28.1 and publish (tag moved to the screenshot recapture, PR #1181).
 
 ## #1182 Hotfix version part from hotfix.txt
 
 - [x] Plan: `update::HOTFIX` was a code constant edited for every hotfix and reset.
 - [x] Task: `HOTFIX` is `include_str!("../hotfix.txt")`, trimmed; empty means no fourth part. Platform validation watches the file.
 - [x] Verify: release_docs checks `update::release()` against Cargo.toml and hotfix.txt.
-- [ ] Completed: empty hotfix.txt when Cargo.toml moves to 0.2.29.
+- [x] Completed: hotfix.txt is empty in the 0.2.29 release preparation.
+
+## 0.2.29 release preparation
+
+- [x] Plan: release #1182 (PR #1183), the only issue in milestone 0.2.29, on top of 0.2.28.1.
+- [x] Task: bump Cargo.toml to 0.2.29, empty hotfix.txt, CHANGELOG, README and manuals; recapture the screens.
+- [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [ ] Complete: merge, tag v0.2.29 and publish.
