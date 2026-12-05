@@ -1,6 +1,5 @@
 use super::fallback::{Chain, Selection};
 use super::*;
-use crate::availability::Restriction;
 
 fn current_unix_time() -> i64 {
     std::time::SystemTime::now()
@@ -139,7 +138,7 @@ pub(super) async fn run_json_attempt(
         };
         let observed_at = capture
             .as_ref()
-            .map_or_else(|| current_unix_time(), |(_, now)| *now);
+            .map_or_else(current_unix_time, |(_, now)| *now);
         let log_dir = spec.log_dir.clone();
         let (result, retry_restriction) = super::watch_endpoint_retries(
             profile,
