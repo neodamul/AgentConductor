@@ -111,3 +111,45 @@ fn workspace_spend_cap_is_a_limit_not_a_plain_failure() {
     assert_eq!(payload.to_string(), raw);
     assert!(detect(&serde_json::Value::Null, raw, 100).is_some());
 }
+
+#[test]
+fn unreachable_endpoints_are_provider_agnostic_restrictions() {
+    assert_eq!(
+        detect(&json!({"error":{"type":"provider.transport"}}), "", 100)
+            .unwrap()
+            .source,
+        "unreachable"
+    );
+    for payload in [
+        json!({"type":"error","error":{"type":"provider.transport","message":"ECONNREFUSED 127.0.0.1:1234"}}),
+        json!({"type":"error","api_error":"ENOTFOUND"}),
+        json!({"type":"turn.failed","error":{"message":"EHOSTUNREACH"}}),
+        json!({"type":"error","message":"connect ETIMEDOUT"}),
+    ] {
+        let restriction = detect(&payload, &payload.to_string(), 100).unwrap();
+        assert_eq!(restriction.source, "unreachable");
+        assert_eq!(
+            restriction.available_at,
+            Some(100 + agentconductor::availability::UNREACHABLE_RETRY_SECONDS)
+        );
+    }
+    for text in [
+        "connection refused",
+        "could not resolve host",
+        "network is unreachable",
+    ] {
+        assert_eq!(
+            detect(&json!(null), text, 100).unwrap().source,
+            "unreachable"
+        );
+    }
+    assert!(
+        detect(
+            &json!(null),
+            "request timed out while reading response",
+            100
+        )
+        .is_none()
+    );
+    assert!(detect(&json!(null), "ETIMEDOUT while reading response", 100).is_none());
+}

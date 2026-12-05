@@ -100,6 +100,18 @@ impl Room {
         ) {
             return crate::bug_report::handle(kind);
         }
+        if kind["kind"] == "discard_update_job" {
+            let startup = self.surface()?.ok_or_else(|| {
+                crate::ui::messages::text("native.startup_surface_unavailable").to_string()
+            })?;
+            startup.discard_update_job(
+                kind["job"].as_str().unwrap_or_default(),
+                kind["digest"].as_str().unwrap_or_default(),
+            )?;
+            return Ok(self
+                .update_blocked()
+                .unwrap_or_else(|| serde_json::json!({})));
+        }
         // DD-135: update checks and installs work from any surface.
         if let Some(update @ ("update_status" | "check_update" | "apply_update")) =
             kind["kind"].as_str()

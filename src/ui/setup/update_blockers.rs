@@ -69,26 +69,115 @@ impl Startup {
             if !name.starts_with("coordinator-ui-") {
                 continue;
             }
-            let path = entry.path().join("process/owner.json");
-            let owner: crate::process::Ownership = match read(&path) {
-                Ok(owner) => owner,
-                Err(error) => {
-                    out.push(Blocker::Unknown { what: name, error });
-                    continue;
-                }
-            };
-            if let Err(error) = owner.ensure_startup_quiescent_at(&path) {
-                out.push(if error.contains("still present") {
-                    Blocker::Active {
-                        workspace: workspace.into(),
-                        what: format!("{} ({name})", job_label(language, "start")),
-                        elapsed_ms: None,
-                    }
-                } else {
-                    Blocker::Unknown { what: name, error }
-                });
+            if let Some(blocker) = self.retained_update_blocker(&name, language, workspace) {
+                out.push(blocker);
             }
         }
         out
+    }
+
+    pub(crate) fn discard_update_job(&self, job: &str, digest: &str) -> Result<(), String> {
+        let refused = || messages::text("native.update_discard_refused").to_string();
+        let Some(id) = job.strip_prefix("coordinator-ui-") else {
+            return Err(refused());
+        };
+        if id.is_empty() || !id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+            return Err(refused());
+        }
+        let _saved = self.saved.lock().map_err(|_| refused())?;
+        let slot = self.broker.lock_job()?;
+        if slot
+            .as_ref()
+            .is_some_and(|current| current.id == id && !current.finished)
+        {
+            return Err(refused());
+        }
+        match self.retained_update_blocker(job, "", "") {
+            Some(Blocker::Retained {
+                digest: current, ..
+            }) if current == digest => write(
+                &self
+                    .update_job_path(job)?
+                    .with_file_name("update-discard.json"),
+                &digest,
+            ),
+            _ => Err(refused()),
+        }
+    }
+
+    fn update_job_path(&self, job: &str) -> Result<PathBuf, String> {
+        let dir = self.broker.dir.join(job);
+        let process = dir.join("process");
+        let owner = process.join("owner.json");
+        for (path, file) in [(&dir, false), (&process, false), (&owner, true)] {
+            let meta = fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+            if !crate::folder::ordinary(&meta)
+                || (if file {
+                    !meta.is_file()
+                } else {
+                    !meta.is_dir()
+                })
+            {
+                return Err(messages::text("native.artifact_alias_refused").into());
+            }
+        }
+        Ok(owner)
+    }
+
+    fn retained_update_blocker(
+        &self,
+        job: &str,
+        language: &str,
+        workspace: &str,
+    ) -> Option<Blocker> {
+        let unknown = |error| Blocker::Unknown {
+            what: job.into(),
+            error,
+        };
+        let path = match self.update_job_path(job) {
+            Ok(path) => path,
+            Err(error) => return Some(unknown(error)),
+        };
+        let (owner, raw): (crate::process::Ownership, _) = match bytes(&path).and_then(|raw| {
+            serde_json::from_slice(&raw)
+                .map(|owner| (owner, raw))
+                .map_err(|e| e.to_string())
+        }) {
+            Ok(pair) => pair,
+            Err(error) => return Some(unknown(error)),
+        };
+        let terminal = owner.phase == "terminal";
+        // The broker writes the exit result after reaping the original child. A reused PID is unrelated.
+        if terminal
+            && (owner.exit_code.is_some() || owner.termination_signal.is_some())
+            && owner.pid.is_some_and(|id| id > 0 && id <= i32::MAX as u32)
+            && owner.process_group == owner.pid.map(|id| id as i32)
+        {
+            return None;
+        }
+        let error = owner.ensure_startup_quiescent_at(&path).err()?;
+        if error.contains("still present") {
+            return Some(Blocker::Active {
+                workspace: workspace.into(),
+                what: format!("{} ({job})", job_label(language, "start")),
+                elapsed_ms: None,
+            });
+        }
+        if !terminal {
+            return Some(unknown(error));
+        }
+        let digest = workflow::digest(&raw);
+        if read::<String>(&path.with_file_name("update-discard.json"))
+            .ok()
+            .as_ref()
+            == Some(&digest)
+        {
+            return None;
+        }
+        Some(Blocker::Retained {
+            job: job.into(),
+            error,
+            digest,
+        })
     }
 }

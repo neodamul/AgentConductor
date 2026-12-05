@@ -153,9 +153,12 @@ mod args;
 mod document;
 pub mod fallback;
 pub use args::{planning_args, read_only_args};
+pub(crate) use document::event_error;
 pub use document::{read_document, read_profile_document};
 
+mod endpoint_retry;
 mod invoke;
+pub(crate) use endpoint_retry::watch_endpoint_retries;
 pub(crate) use invoke::JsonRun;
 use invoke::run_json_attempt;
 pub use invoke::{run_json, run_json_within};

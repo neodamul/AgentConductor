@@ -92,7 +92,7 @@ function transcript(e) {
       break;
     case 'text':if(raw.part?.text)add(acMessage("room.agent"),raw.part.text,'',true);break;
     case 'tool_use':{const st=raw.part?.state||{};add(acMessage("room.tool"),toolLine(raw.part?.tool||'tool',st.input),'tool');if(st.output)add(acMessage("room.result"),clipLines(st.output),'result');break;}
-    case 'retry':add(acMessage('room.provider_retry',{value1:raw.attempt??'?'}),acMessage('room.provider_retry_detail',{value1:raw.error?.message||acMessage('room.error'),value2:raw.nextRetryAt?new Date(raw.nextRetryAt).toLocaleTimeString():'—'}),'warning');break;
+    case 'retry':add(acMessage('room.provider_retry',{value1:raw.attempt??'?'}),acMessage('room.provider_retry_detail',{value1:raw.error?.message||acMessage('room.error'),value2:raw.nextRetryAt?new Date(raw.nextRetryAt).toLocaleTimeString():'—'})+(providerUnreachable(raw.error)?'\n'+acMessage('room.provider_unreachable'):''),'warning');break;
     case 'step_start':case 'step_finish':case 'turn.started':case 'rate_limit_event':break;
     default:{const text=raw.payload?.summary??raw.summary??raw.text??raw.message;add(statusLabel(raw.type||e.kind),typeof text==='string'?text:'',e.kind==='error'?'error':'muted');}
   }
@@ -242,7 +242,9 @@ function transferDetail(transfer) {
   } else if (transfer.trigger === 'quota_fallback') {
     const restriction = transfer.restriction;
     const text = String(restriction?.reason || '').trim();
-    if (restriction?.source === 'quota_observation' || text === 'room.account_quota_exhausted') {
+    if (restriction?.source === 'unreachable') {
+      reason = acMessage('room.handoff_provider_unreachable');
+    } else if (restriction?.source === 'quota_observation' || text === 'room.account_quota_exhausted') {
       reason = acMessage('room.account_quota_exhausted');
     } else if (/rate[ _-]?limit|too many requests|\b429\b/i.test(text)) {
       reason = acMessage('room.handoff_rate_limited');

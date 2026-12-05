@@ -4,6 +4,17 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.29
+
+- Release packaging: the hotfix version part is read from `hotfix.txt` (empty for a regular release), so a hotfix or the next version needs no code change (#1182).
+- The Agent Room footer fits the window; it was 4 px taller than the space left for it, so its bottom edge was cut off (#1185).
+- Starting a new Goal always clears the Goal editor; an unfinished input-method composition could keep the previous Goal's text until the screen was reopened (#1186).
+- A task that fails on a provider error shows the error message in the coordinator report instead of the provider's raw JSON event (#1188).
+- A provider retry on a refused connection (for example a local model server that is not running) says to start the server or switch the task's agent or model, since waiting will not fix it (#1189).
+- Windows update is no longer refused by finished coordinator jobs whose process absence could not be proven; only a job that may still run blocks it (#1187).
+- An unreachable provider endpoint is detected across built-in and custom CLIs and hands the task to its reviewed fallback; `acio.agent/1` retry-event traits stop repeated connection retries after three consecutive matching events by default (#1192).
+- Includes every 0.2.28.1 fix: the bottom status bar runs only for open requests, the soft expand/collapse tone, readable provider retry rows, a scrolling activity view, and the coordinator report under the Activity tabs with the phase pause in the footer note.
+
 ## v0.2.28.1
 
 - The progress strip along the bottom status bar runs only while a request you sent is waiting for its answer. It no longer keeps moving while a run waits for approval or merge, and background work such as the automatic quota refresh shows only on its own button (#1175).

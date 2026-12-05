@@ -27,12 +27,13 @@ function dismissLiveWriteNotice() {
  $('connection').focus({preventScroll:true});
 }
 function renderRunRecovery(r) {
+ // GitHub #1188: an error stored as a raw provider event shows its message.
  // GitHub #1001: an active run (automatic repair resumed it) keeps its previous error as history, not as an operator-action error.
  const active=r.state==='running'||r.tasks.some(t=>t.status==='running');
  const broken=active?null:r.tests.find(x=>!(x.passed??(x.exit_code===0&&!x.timed_out))),failure=active?'':r.error||r.tasks.find(t=>t.status==='failed'&&t.error)?.error||'';
  const key=JSON.stringify([r.state,broken?.task,broken?.output]);if(key!==recoveryKey){recoveryKey=key;repairOpen=false;}
  document.querySelector('#run-screen .room-card').classList.toggle('repair-pending',coordinatorView&&!!broken&&!repairOpen);
- const why=broken?acMessage('room.integration_verification_failed_for',{value1:broken.task,value2:broken.output||acMessage('common.no_output')}):failure?acMessage('room.last_error')+String(failure):'';
+ const why=broken?acMessage('room.integration_verification_failed_for',{value1:broken.task,value2:broken.output||acMessage('common.no_output')}):failure?acMessage('room.last_error')+(typeof activityReportText==='function'?activityReportText(String(failure)):String(failure)):'';
  AC_I18N.bind($('run-error'),()=>why);$('run-error').hidden=!why;
  const scope=$('scope-review'),fix=$('fix-integration');scope.hidden=!scopeOffered(snapshot);scope.disabled=!idle();
  fix.hidden=!broken||repairOpen;fix.disabled=!idle();fix.onclick=()=>{repairOpen=true;fixIntegration(broken);renderRunRecovery(snapshot.report);};

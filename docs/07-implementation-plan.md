@@ -1592,6 +1592,22 @@ Trace: amends R-92 (see docs/README.md, requirement areas).
 - [ ] Complete: release; macOS bundle replacement verified on a Mac.
 
 
+### #1187 Retained coordinator records and update preflight
+
+- [x] Plan: R-126 → BG-81 → SF-113 → UC-116 → QAS-122 → DD-135.
+- [x] Red: a retained failed terminal job blocks installation when the numeric PID is reused.
+- [x] Task: honor recorded exits and add a named, confirmed cleanup action for inconclusive terminal records.
+- [x] Verify: 59 local Rust tests and 72 Chromium checks across two widths and both themes. Packaged Windows verification remains pending.
+- [x] Complete: prepare the verified changes on the linked issue branch for the 0.2.29 milestone PR.
+
+### #1192 Provider endpoint fallback
+
+- [x] Plan: extend reviewed fallback, endpoint availability and Activity (R-127 → BG-82 → SF-114 → UC-117 → QAS-123 → DD-136; DD-43 and DD-177).
+- [x] Red: real subprocess fixtures reporting connection refusal on stderr or stdout fail without using the reviewed fallback.
+- [x] Task: detect transport errors, bound CLI retry sequences using profile traits, and show the endpoint reason on automatic handoff.
+- [x] Verify: local provider evidence, live retry, custom text and no-fallback scenarios plus bilingual Activity rendering.
+- [x] Complete: prepare the change on the linked 0.2.29 branch for batched release validation.
+
 ### DD-136 Quota resume coordinator (workflow / TDD)
 
 Persist account availability deadlines and coordinator instructions in the run store. Parse an explicit Claude reset timezone, reflect the local resume time and countdown, and resume due work once under run ownership. For usage restrictions, an available reviewed fallback is eligible immediately, even with a short or unknown reset (#925). Manual reservations and transient-capacity retries retain their own deadlines. Reassignment removes the task reservation; Stop cancels automatic continuation; completed work never restarts. App exit does not own the watcher; reopening restores a missing watcher with an exclusive lease. Unknown zones, incomplete reset windows and profile/model changes never invent a deadline.
@@ -4698,5 +4714,47 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 - [x] Plan: release #1175, #1177, #1178, #1179 and #1180 as 0.2.28.1 (`update::HOTFIX = "1"`).
 - [x] Task: CHANGELOG, README and manuals name 0.2.28.1.
-- [ ] Verify: release PR CI.
-- [ ] Complete: merge, tag v0.2.28.1 and publish.
+- [x] Verify: release PR CI.
+- [x] Complete: merge, tag v0.2.28.1 and publish (tag moved to the screenshot recapture, PR #1181).
+
+## #1182 Hotfix version part from hotfix.txt
+
+- [x] Plan: `update::HOTFIX` was a code constant edited for every hotfix and reset.
+- [x] Task: `HOTFIX` is `include_str!("../hotfix.txt")`, trimmed; empty means no fourth part. Platform validation watches the file.
+- [x] Verify: release_docs checks `update::release()` against Cargo.toml and hotfix.txt.
+- [x] Completed: hotfix.txt is empty in the 0.2.29 release preparation.
+
+## #1185 Room footer fits the window
+
+- [x] Plan: Codex ad hoc testing found the Room footer 4 px below the window; every footer is 30 px (startup.css) but the workbench still subtracted 26 px.
+- [x] Task: the workbench height is `100vh - 82px` (52 px title + 30 px footer).
+- [x] Verify: room_footer_fit ties the offset to both heights; the UI sim shows the footer bottom at the window bottom at 960×610/700 and 1280×640.
+- [x] Completed.
+
+## #1186 New Goal editor text
+
+- [x] Plan: poll() leaves the Goal field alone while it is focused or an IME composition is open, so a stuck composition kept the old Goal's text after New Goal.
+- [x] Task: a successful Goal change writes the new Goal's text into the editor and clears the composing flag.
+- [x] Verify: goal_controls_runtime covers a pending composition; goal lifecycle, transition and completed-Goal runtimes pass.
+- [x] Completed.
+
+## #1188 Readable provider errors in reports
+
+- [x] Plan: a task's provider error was recorded as the raw JSON event (`payload.to_string()`), so the coordinator report showed it verbatim.
+- [x] Task: the worker records `coordinator::event_error` (the event's message); the report card also reads the message out of reports stored before the fix.
+- [x] Verify: report_text_runtime; provider-error workflow tests and library tests pass.
+- [x] Completed.
+
+## #1189 Unreachable provider hint
+
+- [x] Plan: an OpenCode retry on ECONNREFUSED showed only "Retrying · attempt N"; waiting does not start a stopped local model server.
+- [x] Task: a retry with a `provider.transport` error or a refused/unresolved connection adds "start its server, or switch this task's agent or model".
+- [x] Verify: provider_unreachable_runtime; the UI sim shows the hint under the retry row.
+- [x] Completed.
+
+## 0.2.29 release preparation
+
+- [x] Plan: release #1182 (PR #1183) the Codex-found fixes #1185 and #1186, and the provider error fixes #1188 and #1189 on top of 0.2.28.1.
+- [x] Task: bump Cargo.toml to 0.2.29, empty hotfix.txt, CHANGELOG, README and manuals; recapture the screens.
+- [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [ ] Complete: merge, tag v0.2.29 and publish.

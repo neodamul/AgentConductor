@@ -26,6 +26,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),fail=m=>{throw Error(m);};
  await until("SIM.log.some(x=>x.kind==='action'&&x.p.action.kind==='tool_reject'&&x.p.action.sha==='tr2')",'reject sent');
  // #1046: a slow decision (the tool check re-runs Git) is waited for as long as the tool check timeout allows, with both buttons
  // locked; once that wait also runs out, the sent decision keeps them locked, with the progress bar, until its request is settled.
+ // The rejected tr2 must leave the footer first, or a slow poll lets the click below decide tr2 instead of tr3 (Windows CI 2026-12-05).
+ await b.eval(`SIM.room.tool_requests=[]`);await until("document.getElementById('tool-decision').hidden",'footer gone after the reject settled');
  await b.eval(`SIM.room.tool_requests=[${request('tr3')}];SIM.room.verifier_timeout=5;SIM.hang.action=true;`);await until("!document.getElementById('tool-decision').hidden&&!document.getElementById('tool-decision-allow').disabled",'third request shown');
  await b.eval("document.getElementById('tool-decision-allow').click()");
  await until("SIM.log.some(x=>x.kind==='action'&&x.p.action.sha==='tr3')",'slow approve sent');
