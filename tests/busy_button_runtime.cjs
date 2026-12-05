@@ -78,9 +78,10 @@ const { AC_PRESS, AC_WAIT } = vm.runInNewContext(press + ';({AC_PRESS,AC_WAIT})'
   menuDone(); await menuRequest;
   assert.ok(!rootClasses.has('ac-waiting'), 'the bottom bar stops when the request ends');
   const job = button(); AC_PRESS.hold(job, true);
-  assert.ok(rootClasses.has('ac-waiting'), 'a held background job runs the bottom bar');
+  // GitHub #1175: a held job (automatic quota refresh, a Workspace hold left behind on the hidden page) shows on its button only.
+  assert.ok(job.classList.contains('is-busy') && !rootClasses.has('ac-waiting'), 'a held background job does not run the bottom bar');
   AC_PRESS.hold(job, false);
-  assert.ok(!rootClasses.has('ac-waiting'), 'and stops with it');
+  assert.ok(!rootClasses.has('ac-waiting'), 'and releasing it leaves the bar off');
   await AC_WAIT.watch('snapshot', Promise.resolve());
   assert.ok(!rootClasses.has('ac-waiting'), 'refresh polls never run it');
   console.log('Busy buttons: request mark, background hold, release, hidden-proxy and dialog-opener press passed');
