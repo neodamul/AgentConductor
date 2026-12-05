@@ -42,14 +42,17 @@ async fn run_case(stream: &str, with_fallback: bool) {
             "x-retry-event": {"event_type":"retrying","error_pointer":"/fault","consecutive":3}
         }));
     }
+    // The stop takes up to 2 x 5 s signal grace on Windows (CTRL_BREAK is ignored), so the limit sits
+    // above that: a cutoff ends well inside it, a missed cutoff runs past it.
+    let limit = 30;
     let start = std::time::Instant::now();
-    let report = workflow::run(plan, &root.join("repo"), &run, 15)
+    let report = workflow::run(plan, &root.join("repo"), &run, limit)
         .await
         .unwrap();
     let task = &report.tasks[0];
     if stream == "retry" {
         assert!(
-            start.elapsed() < std::time::Duration::from_secs(15),
+            start.elapsed() < std::time::Duration::from_secs(limit),
             "retry cutoff used the full task limit: {:?}",
             start.elapsed()
         );
