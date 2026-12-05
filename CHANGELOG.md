@@ -8,6 +8,8 @@ the GitHub Release notes for its tag.
 
 - The progress strip along the bottom status bar runs only while a request you sent is waiting for its answer. It no longer keeps moving while a run waits for approval or merge, and background work such as the automatic quota refresh shows only on its own button (#1175).
 - Expand/collapse buttons use the design's soft accent tone (a light accent fill with an accent chevron) in place of a solid blue square (#1177).
+- A provider retry in the activity log shows its attempt number, the provider error and the next try time, and consecutive retries are one row instead of a column of bare "Retry" lines (#1178).
+- The task card's activity view scrolls when notices and the coordinator report outgrow it, so the report and the log are no longer cut off below a failed task's notices (#1179).
 
 ## v0.2.28
 

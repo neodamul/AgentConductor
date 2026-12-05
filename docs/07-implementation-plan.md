@@ -4673,9 +4673,23 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Verify: mock verify-and-capture, design manifest, parity for disclosure, goal, inspector and task controls in light and dark.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
+## GitHub #1178: provider retry rows
+
+- [x] Plan: OpenCode `retry` events fell back to the bare event type.
+- [x] Task: a retry row names the attempt, the provider error and the next try time; consecutive retries collapse to the latest.
+- [x] Verify: thinking/retry collapse runtime test; UI simulator with eleven retries.
+- [ ] Completed: ship in hotfix 0.2.28.1.
+
+## GitHub #1179: activity view scrolls
+
+- [x] Plan: the activity view was `overflow:hidden`, so a failed task's notices cut off the coordinator report and the log.
+- [x] Task: the view scrolls; the log keeps at least 160px.
+- [x] Verify: UI simulator at 1280x892 with a tall notice, report and log; activity and task parity.
+- [ ] Completed: ship in hotfix 0.2.28.1.
+
 ## 0.2.28.1 hotfix preparation
 
-- [x] Plan: release #1175 and #1177 as 0.2.28.1 (`update::HOTFIX = "1"`).
+- [x] Plan: release #1175, #1177, #1178 and #1179 as 0.2.28.1 (`update::HOTFIX = "1"`).
 - [x] Task: CHANGELOG, README and manuals name 0.2.28.1.
 - [ ] Verify: release PR CI.
 - [ ] Complete: merge, tag v0.2.28.1 and publish.
