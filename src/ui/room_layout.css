@@ -178,6 +178,7 @@ header.titlebar #start-workspace-menu{font-size:13px}#start-mcp-controls.source-
 
 /* GitHub #562: footer status dot and the Workspace folder / branch on the right (mock .status, .status-repository). */
 .statusbar .dot{width:8px;height:8px;border-radius:50%;flex:none}.statusbar .d-ok{background:var(--ok)}.statusbar .d-wait{background:var(--dot-wait)}
+/* GitHub #1185: every footer is 30 px (startup.css), so the Room workbench takes 100vh - 52 px title - 30 px footer (room.css). */
 footer.statusbar{gap:10px;line-height:1;padding-right:16px}
 .room-footer #connection{flex:0 0 auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .room-footer .footer-status:not([hidden]){display:flex;align-items:center;min-width:0;gap:4px;border-inline-start:1px solid var(--line);padding-inline-start:8px}
