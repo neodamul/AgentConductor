@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.30
+
+- Codex configuration notices (for example a deprecated setting) show as CLI warnings in the Activity instead of errors; real Codex errors are unchanged (#1199).
+
 ## v0.2.29
 
 - Release packaging: the hotfix version part is read from `hotfix.txt` (empty for a regular release), so a hotfix or the next version needs no code change (#1182).
