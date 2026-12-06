@@ -25,8 +25,10 @@ const fixture = require('./coordinator_activity_fixture.cjs');
             await until(()=>!q('start-tab-tasks').disabled,'Tasks available');
             AC_I18N.set('${language}');
             q('start-tab-tasks').click();
+            q('sessions').querySelector('button').click();
             await until(()=>q('activity-report')&&!q('activity-report').hidden,'Pinned report');
             const report=q('activity-report'), timeline=q('activity'), toggle=q('activity-report-toggle');
+            const failedReportCurrent=report.classList.contains('is-error');
             const above=!timeline.contains(report)&&report.getBoundingClientRect().bottom<=timeline.getBoundingClientRect().top;
             const firstClock=find('#activity .event time');
             const judgment=find('#activity .activity-judgment');
@@ -52,13 +54,13 @@ const fixture = require('./coordinator_activity_fixture.cjs');
             const folded=toggle.getAttribute('aria-expanded')==='false'&&!q('activity-report-new').hidden
               &&localStorage.getItem('ac.activity.fold:/tmp/sim/fixture-goal')==='true';
             const fits=report.scrollWidth<=report.clientWidth+1&&timeline.scrollWidth<=timeline.clientWidth+1;
-            return {above,badgeNew,newLabel,markdown,history,scrolled,folded,fits,
+            return {above,badgeNew,newLabel,markdown,history,failedReportCurrent,scrolled,folded,fits,
               clock:firstClock?.textContent.trim(),date:firstClock?.title,judgment:!!judgment?.querySelector('time')};
           })()`);
           assert.match(result.newLabel,language==='en'?/New report/:/새 보고/);
           assert.match(result.clock,/^\d\d:\d\d:\d\d/);
           assert.ok(result.date);
-          for(const key of ['above','badgeNew','markdown','history','scrolled','folded','fits','judgment'])assert.ok(result[key],key);
+          for(const key of ['above','badgeNew','markdown','history','failedReportCurrent','scrolled','folded','fits','judgment'])assert.ok(result[key],key);
           await browser.goto(pathToFileURL(app).href);
           assert.equal(await browser.eval(`(async()=>{
             const q=id=>document.getElementById(id);
@@ -67,6 +69,17 @@ const fixture = require('./coordinator_activity_fixture.cjs');
             for(let i=0;i<100&&q('activity-report').hidden;i++)await new Promise(r=>setTimeout(r,40));
             return q('activity-report-toggle').getAttribute('aria-expanded');
           })()`),'false','Goal fold persists across Room reload');
+          const completionFixture=fixture+"\nSIM.room.report.tasks[0].status='completed';SIM.room.report.tasks[0].finished_ms=Date.now();SIM.room.report.tasks[0].attempt=2;SIM.room.report.tasks[0].error=null;window.activityFixture.reports[1]={seq:3,at:Date.now()-100,kind:'error',text:'Provider endpoint cannot be reached.'};";
+          await browser.eval(`sessionStorage.setItem('SIM_PRESET',${JSON.stringify(completionFixture)})`);
+          await browser.goto(pathToFileURL(app).href);
+          const completed=await browser.eval(`(async()=>{
+            const q=id=>document.getElementById(id),until=async(f)=>{for(let i=0;i<125;i++){if(f())return;await new Promise(r=>setTimeout(r,40));}throw Error('Completed handoff report');};
+            await until(()=>!q('start-tab-tasks').disabled);AC_I18N.set('${language}');q('start-tab-tasks').click();q('sessions').querySelector('button').click();
+            await until(()=>q('activity-report-kind').textContent.trim()==='${language==='en'?'Completed':'완료'}');q('activity-history-toggle').click();
+            return {neutral:!q('activity-report').classList.contains('is-error'),history:q('activity-report-history').textContent.includes('Provider endpoint cannot be reached.')};
+          })()`);
+          assert.ok(completed.neutral,'completed fallback has a neutral current card');
+          assert.ok(completed.history,'failed attempt remains in previous reports');
           console.log(language,width,'coordinator Activity passed');
         }
       } finally { await browser.close(); }

@@ -722,6 +722,7 @@ Trace: R-166 → BG-121 → SF-153 → UC-156 → FR-151/NFR-60 → QAS-162 → 
 
 ### UC-157 The operator audits what the coordinator decided
 The operator sees a count on the coordinator row, opens the coordinator view or a task's activity and reads each judgment with its situation and result, including those that were applied automatically.
+After a later attempt completes a task, Activity shows the latest review or a completion report. The failed attempt remains available under Earlier reports (#1195).
 The operator can fold the report, open earlier reports, or jump from an older log position to unread entries. The application marks an item seen after it is visible in Activity. (GitHub #1124)
 Trace: R-167 → BG-122 → SF-154 → UC-157 → FR-152/NFR-61 → QAS-163 → DDR-28 → DD-177. GitHub #149, user, 2026-10-22.
 

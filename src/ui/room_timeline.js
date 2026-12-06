@@ -56,8 +56,9 @@ function renderActivityReport(reports, state) {
   state.report = report;
   if (!report) return;
   const history = reports.slice(0,-1).reverse(), kind = report.kind;
-  card.classList.toggle('is-error', kind !== 'review');
+  card.classList.toggle('is-error', kind !== 'review' && kind !== 'completed');
   AC_I18N.text($('activity-report-kind'), acMessage(kind === 'review' ? 'room.activity_report_review' :
+    kind === 'completed' ? 'room.activity_report_complete' :
     kind === 'verification_failed' ? 'room.activity_report_failed' : 'room.activity_report_error'));
   const body = $('activity-report-body');
   window.acMarkdown.set(body, activityReportText(report.text));

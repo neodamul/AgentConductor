@@ -163,7 +163,16 @@ function renderCoordinator(data) {
 }
 function renderTask(data) {
   const t=task(),p=planTask();if(!t||data.task.id!==t.id)return;
-  const reports = activityReports(data.reports,t.error,t.finished_ms);
+  let reports = activityReports(data.reports,t.error,t.finished_ms);
+  const latest = reports.at(-1);
+  const olderError = latest?.kind === 'error' && (
+    Number.isFinite(latest.at) && Number.isFinite(t.finished_ms) && latest.at < t.finished_ms
+    || !Number.isFinite(latest.at) && t.attempt > 1
+  );
+  if (t.status === 'completed' && !t.error && olderError) {
+    const kind = 'completed';
+    reports = [...reports, {seq:`completed:${t.id}:${t.attempt}:${t.finished_ms}`,at:t.finished_ms,kind,text:acMessage('room.activity_report_completed')}];
+  }
   renderActivityTimeline('task:'+t.id, [t.attempt,t.started_ms,t.feedback,data.feedback_at,p.prompt,data.events,data.decisions,data.coordinator_decisions], reports, () => {
     const timeline = [activityRow('assignment',t.started_ms,event(acMessage("room.assigned_task"),p.prompt,'plan',undefined,true))];
     if(t.feedback)timeline.push(activityRow('feedback:'+t.feedback,data.feedback_at,event(acMessage("room.you_latest_review"),t.feedback,'',undefined,true)));
