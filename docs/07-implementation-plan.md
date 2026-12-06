@@ -4752,6 +4752,13 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Verify: report_text_runtime; provider-error workflow tests and library tests pass.
 - [x] Completed.
 
+## #1195 Keep earlier task errors in report history after completion
+
+- [x] Plan: extend R-167 → BG-122 → SF-154 → UC-157 → QAS-163 → DD-177 to distinguish a completed task from its earlier failed attempt.
+- [x] Task: show a completion report or the latest review and retain previous reports in Activity.
+- [x] Verify: reproduce the stale error, then check completion, retained history and replacement review in English and Korean at 840px and 1280px.
+- [x] Complete: prepare the verified issue-linked change for the 0.2.30 milestone.
+
 ## #1189 Unreachable provider hint
 
 - [x] Plan: an OpenCode retry on ECONNREFUSED showed only "Retrying · attempt N"; waiting does not start a stopped local model server.
