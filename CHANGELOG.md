@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.30
+
+- The change tag on a re-planned task stays visible after a long task title; the title is shortened instead of cutting the tag off (#1196).
+
 ## v0.2.29
 
 - Release packaging: the hotfix version part is read from `hotfix.txt` (empty for a regular release), so a hotfix or the next version needs no code change (#1182).
