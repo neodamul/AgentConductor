@@ -88,7 +88,8 @@ function transcript(e) {
       else if(it.type==='mcp_tool_call'&&done)add(acMessage("room.tool"),`● ${it.server||'mcp'}.${it.tool||''}`,'tool');
       else if(it.type==='web_search'&&done)add(acMessage("room.tool"),acMessage("room.search", {value1:it.query||''}),'tool');
       else if(it.type==='todo_list')add(acMessage("room.plan"),(it.items||[]).map(x=>(x.completed?'☑ ':'☐ ')+x.text).join('\n'),'muted');
-      else if(it.type==='error')add(acMessage("room.error"),it.message,'error');
+      // GitHub #1199: Codex reports config notices as error items; the engine's warning kind decides the row.
+      else if(it.type==='error')add(acMessage(e.kind==='warning'?"room.cli_warning":"room.error"),it.message,e.kind==='warning'?'warning':'error');
       break;
     case 'text':if(raw.part?.text)add(acMessage("room.agent"),raw.part.text,'',true);break;
     case 'tool_use':{const st=raw.part?.state||{};add(acMessage("room.tool"),toolLine(raw.part?.tool||'tool',st.input),'tool');if(st.output)add(acMessage("room.result"),clipLines(st.output),'result');break;}
