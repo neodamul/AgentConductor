@@ -108,6 +108,8 @@ impl Room {
                 kind["job"].as_str().unwrap_or_default(),
                 kind["digest"].as_str().unwrap_or_default(),
             )?;
+            startup.recheck_phase_block();
+            startup.request_advance();
             return Ok(self
                 .update_blocked()
                 .unwrap_or_else(|| serde_json::json!({})));

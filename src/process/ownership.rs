@@ -52,12 +52,23 @@ impl Ownership {
     }
 
     pub(crate) fn ensure_startup_quiescent_at(&self, path: &std::path::Path) -> Result<(), String> {
-        // Legacy successful startup commands have already reaped their workers.
+        // The startup broker records this only after waiting for the original child.
         if self.phase == "terminal"
-            && self.exit_code == Some(0)
-            && self.process_created_at.is_none()
+            && (self.exit_code.is_some() || self.termination_signal.is_some())
             && self.pid.is_some_and(|id| id > 0 && id <= i32::MAX as u32)
             && self.process_group == self.pid.map(|id| id as i32)
+        {
+            return Ok(());
+        }
+        if std::fs::symlink_metadata(path)
+            .ok()
+            .filter(|meta| meta.is_file() && crate::folder::ordinary(meta))
+            .and_then(|meta| meta.modified().ok())
+            .zip(super::boot_time::boot_time())
+            .is_some_and(|(written, boot)| {
+                boot.duration_since(written)
+                    .is_ok_and(|age| age >= std::time::Duration::from_secs(1))
+            })
         {
             return Ok(());
         }

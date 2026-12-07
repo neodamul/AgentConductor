@@ -26,6 +26,7 @@ pub struct StartupState {
     chat_broker: Controller,
     saved: Mutex<Saved>,
     advance_error: Mutex<Option<(String, String)>>,
+    phase_block: Mutex<Option<(PathBuf, serde_json::Value)>>,
     /// DD-230: the messenger conversation worker state (no resident thread).
     talk: talk::Talk,
     goal_deletion: Mutex<()>,
@@ -41,6 +42,7 @@ mod advance;
 mod advance_cleanup;
 mod launch;
 mod next_phase;
+mod phase_block;
 mod phase_flow;
 mod settle;
 mod storage;
@@ -129,6 +131,7 @@ impl Startup {
                 },
                 saved: Mutex::new(saved),
                 advance_error: Mutex::new(None),
+                phase_block: Mutex::new(None),
                 talk: Default::default(),
                 goal_deletion: Mutex::new(()),
                 heads: Default::default(),
@@ -222,27 +225,11 @@ impl Startup {
         }
         Ok(self.last_run(saved))
     }
-    /// The started run survives later draft edits, but only inside this workspace.
     fn ensure_no_live_jobs(&self) -> Result<(), String> {
-        for entry in fs::read_dir(&self.broker.dir).map_err(|e| e.to_string())? {
-            let entry = entry.map_err(|e| e.to_string())?;
-            if !entry
-                .file_name()
-                .to_string_lossy()
-                .starts_with("coordinator-ui-")
-            {
-                continue;
-            }
-            let path = entry.path().join("process/owner.json");
-            let owner: crate::process::Ownership = read(&path)?;
-            owner.ensure_startup_quiescent_at(&path).map_err(|e| {
-                messages::render(
-                    "native.retained_startup_job_is_live_or_unknown",
-                    &[("e", &e.to_string())],
-                )
-            })?;
+        match self.retained_phase_block() {
+            Some(blocked) => Err(blocked["blocked"].as_str().unwrap_or_default().to_owned()),
+            None => Ok(()),
         }
-        Ok(())
     }
 }
 

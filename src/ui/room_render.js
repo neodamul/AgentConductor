@@ -120,8 +120,9 @@ function boardNode(r) { const statuses=r.tasks.map(t=>roomTaskStatus(r,t)); cons
 function phaseAutomationEntry(row) {
   const {step,phase,reason}=row.payload;
   const title=acMessage(step==='merged'?'room.phase_automation_merged':
-    step==='planning_next'?'room.phase_automation_planning':'room.phase_automation_paused',{phase});
-  return event(title,reason||'',step==='paused'?'warning':'status');
+    step==='planning_next'?'room.phase_automation_planning':
+    step==='blocked'?'room.phase_automation_blocked':'room.phase_automation_paused',{phase});
+  return event(title,reason||'',step==='paused'||step==='blocked'?'warning':'status');
 }
 function activityReports(reports, error, at) {
   const entries = reports || [];

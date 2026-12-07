@@ -59,12 +59,17 @@ impl Room {
             } => {
                 let mut snapshot = controller.snapshot(icons, &quota_refresh_last)?;
                 if let Some(startup) = self.surface()? {
+                    if let Some(blocked) = startup.phase_block_for(&controller.dir) {
+                        snapshot["phase_block"] = blocked;
+                    }
                     if let Some(next) = startup.phase_transition(&controller.dir) {
                         snapshot["phase_transition"] = next;
                     }
                     if let Some(job) = startup.automatic_phase_job() {
                         if job["state"] == "failed" {
-                            snapshot["automatic_merge_error"] = job;
+                            if snapshot["report"]["state"] != "completed" {
+                                snapshot["automatic_merge_error"] = job;
+                            }
                         } else {
                             snapshot["job"] = job;
                         }

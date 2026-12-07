@@ -144,8 +144,7 @@ impl Startup {
             return Ok(None);
         };
         // The report becomes completed before merge finishes Phase sync and releases its leases.
-        if self.ensure_no_live_jobs().is_err()
-            || crate::leases::Lease::held(&run.join("coordinator.lock"))?
+        if crate::leases::Lease::held(&run.join("coordinator.lock"))?
             || self.repository_busy(saved, Some(&report))?
         {
             return Ok(None);
@@ -163,9 +162,15 @@ impl Startup {
         {
             return Ok(None);
         }
-        Ok(Some(PhaseAdvance::Next {
-            run,
-            next: self.prepare_next_phase(saved)?,
+        if let Some(block) = self.retained_phase_block() {
+            return Ok(Some(PhaseAdvance::Blocked { run, block }));
+        }
+        Ok(Some(match self.prepare_next_phase(saved) {
+            Ok(next) => PhaseAdvance::Next { run, next },
+            Err(error) => PhaseAdvance::Blocked {
+                run,
+                block: serde_json::json!({"blocked":format!("{} {error}", messages::text("native.phase_advance_blocked"))}),
+            },
         }))
     }
     pub(super) fn apply_phase(
@@ -194,7 +199,7 @@ impl Startup {
                 self.apply_next_phase(saved, next)?;
                 return Ok(saved.config.auto_merge.then_some((run, phase)));
             }
-            None => (),
+            Some(PhaseAdvance::Blocked { .. }) | None => (),
         }
         Ok(None)
     }
@@ -236,6 +241,10 @@ impl Startup {
 }
 
 pub(super) enum PhaseAdvance {
+    Blocked {
+        run: PathBuf,
+        block: serde_json::Value,
+    },
     Merge {
         run: PathBuf,
         attempted: PathBuf,

@@ -1,5 +1,6 @@
 use std::{path::PathBuf, time::Duration};
 
+mod boot_time;
 mod ownership;
 pub use ownership::Ownership;
 pub(crate) use ownership::record_owner;

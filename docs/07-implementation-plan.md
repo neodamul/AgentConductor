@@ -1592,6 +1592,14 @@ Trace: amends R-92 (see docs/README.md, requirement areas).
 - [ ] Complete: release; macOS bundle replacement verified on a Mac.
 
 
+### #1203 Report and recover blocked Phase advances
+
+- [x] Plan: extend the retained startup job checks (UC-116, DD-135) to foreground and automatic Phase continuation.
+- [x] Red: the update guard accepts a completed startup job using a recycled PID, while the Phase guard refuses it.
+- [x] Task: share the guard and confirmed record cleanup, report blocked advancement, and clear stale automatic merge state.
+- [x] Verify: 73 local Rust tests, the Plan and Room unblock scenario, and the update and Phase replan browser regressions. Packaged Windows verification remains pending.
+- [x] Complete: prepare the 0.2.30 issue-linked change for batched verification.
+
 ### #1187 Retained coordinator records and update preflight
 
 - [x] Plan: R-126 → BG-81 → SF-113 → UC-116 → QAS-122 → DD-135.

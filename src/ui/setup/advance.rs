@@ -94,6 +94,13 @@ impl Startup {
         } else {
             Ok(None)
         };
+        let stale_merge = self.stale_automatic_merge(&before, &job);
+        let phase_block = match &phase {
+            Ok(Some(super::phase_flow::PhaseAdvance::Blocked { run, block })) => {
+                Some((run.clone(), block.clone()))
+            }
+            _ => None,
+        };
         let Ok(mut saved) = self.saved.try_lock() else {
             return Ok(());
         };
@@ -104,6 +111,15 @@ impl Startup {
             return Ok(());
         }
         let started = Instant::now();
+        if stale_merge {
+            let mut next = saved.clone();
+            next.job = None;
+            self.store(&next)?;
+            *saved = next;
+        }
+        if !self.broker.dir.join("phase-chain.stop").exists() {
+            self.set_phase_block(phase_block.clone());
+        }
         let settlement =
             settlement.and_then(|settlement| self.apply_settlement(&mut saved, settlement));
         if let Ok(mut error) = self.advance_error.lock() {
@@ -131,6 +147,14 @@ impl Startup {
             && let Err(error) = self.trim_metadata_cache(&cleanup)
         {
             eprintln!("Metadata cache cleanup deferred: {error}");
+        }
+        if let Some((run, blocked)) = phase_block {
+            workflow::record_phase_automation(
+                &run,
+                "blocked",
+                None,
+                blocked["blocked"].as_str().unwrap_or_default(),
+            );
         }
         if let Ok(Some((run, next))) = &phase {
             workflow::record_phase_automation(
