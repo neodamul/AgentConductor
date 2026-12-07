@@ -161,8 +161,10 @@ impl Repository {
 
 /// GitHub #1170: an agent CLI's own project config (Claude, Codex, OpenCode) at the root. Tools may not write there
 /// (guard::spelling::metadata), so a change is CLI runtime state: neither a scope breach nor part of a candidate.
+pub(super) const AGENT_CLI_CONFIG_DIRS: [&str; 3] = [".claude/", ".codex/", ".opencode/"];
+
 pub fn agent_cli_config(path: &str) -> bool {
-    [".claude/", ".codex/", ".opencode/"]
+    AGENT_CLI_CONFIG_DIRS
         .iter()
         .any(|dir| path.starts_with(dir))
 }

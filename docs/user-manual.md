@@ -179,7 +179,7 @@ Re-planning runs in an existing background CLI job. The open application advance
 **☰ → Workspace → Plan rules…** supports machine-wide rules or a workspace override.
 
 For an ordinary folder, planning uses a temporary snapshot. Approved shared execution works directly in the selected folder, using Git metadata under `~/.agentconductor/project-history/` without creating `.git` in the project. Worktree mode isolates execution instead; review the candidate before applying it. Once the run is merged or rejected, its worktrees are removed from the repository; the diff, test results and logs stay in the run folder. Shared execution changes are already visible while agents work.
-For a committed repository a clean baseline is required. Review the dialog before **Commit and continue**.
+For a committed repository a clean baseline is required. Review the dialog before **Commit and continue**. Untracked files under root CLI configuration folders (.codex/, .claude/, .opencode/) are left out of this check and the baseline commit. Tracked or staged changes in those folders still require review.
 OS files can be ignored locally without changing `.gitignore`.
 Shared ordinary-folder execution uses existing local dependencies. Worktree execution needs its own dependency setup.
 The planner is told whether the project uses Git. For ordinary folders it proposes direct-file or project-runner checks instead of Git-dependent tests; any retained Git test command resolves through the external history. If evidence shows a test command cannot work here, the coordinator can replace it with a command verifying the same work, records the old/new command and reason, and reruns verification. It must not weaken a test that can run. Final candidate approval remains yours.

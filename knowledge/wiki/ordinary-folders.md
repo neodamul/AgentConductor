@@ -21,6 +21,6 @@ Superseded unstarted snapshots and safe orphans are pruned. Completed runs retai
 [GitHub #1203](https://github.com/neodamul/AgentConductor/issues/1203) reproduced
 a generic plan refusal when root CLI settings were among the dirty files. A
 candidate snapshot excludes root CLI runtime configuration. A Git baseline
-checks the operator's entire working tree and index. It uses the same Git status
+checks the operator's working tree and index and excludes only untracked files under the root CLI configuration directories. Tracked or staged CLI changes still block planning. Baseline commits preserve that distinction (#1207). It uses the same Git status
 as the baseline dialog and names the first 20 changed paths and the remaining
 count, without reporting file contents.

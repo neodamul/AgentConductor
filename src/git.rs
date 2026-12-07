@@ -218,7 +218,27 @@ impl Repository {
             "--porcelain",
             "--untracked-files=all",
         ])?;
-        Ok(String::from_utf8_lossy(&status).into_owned())
+        Ok(String::from_utf8_lossy(&status)
+            .lines()
+            .filter(|entry| {
+                !entry.strip_prefix("?? ").is_some_and(|path| {
+                    // Git quotes paths containing whitespace even with core.quotePath=false.
+                    snapshot::agent_cli_config(path.strip_prefix('"').unwrap_or(path))
+                })
+            })
+            .collect::<Vec<_>>()
+            .join("\n"))
+    }
+
+    pub(crate) fn stage_baseline(&self) -> Result<(), String> {
+        // Stage Git-managed changes in the CLI folders, without adding their untracked files.
+        self.command(&["add", "-u"])?;
+        let exclusions =
+            snapshot::AGENT_CLI_CONFIG_DIRS.map(|dir| format!(":(top,exclude,glob){dir}**"));
+        let mut args = vec!["add", "-A", "--"];
+        args.extend(exclusions.iter().map(String::as_str));
+        self.command(&args)?;
+        Ok(())
     }
 
     pub fn clean(&self) -> Result<(), String> {

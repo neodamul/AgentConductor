@@ -217,8 +217,36 @@ fn completed_phase_explains_retained_job_block_and_recovers() {
     owner["process_group"] = pid.into();
     std::fs::write(&record, owner.to_string()).unwrap();
     wait(&ui, |s| {
-        s["proposal"]["slug_phase"] == "02-docs" && s["phase_block"].is_null()
+        s["proposal"]["slug_phase"] == "02-docs"
+            && s["proposal"]["phase"] == "ready"
+            && s["job"]["state"] != "running"
+            && s["phase_block"].is_null()
     });
+    drop(ui);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn cli_runtime_files_do_not_block_the_next_phase() {
+    let (root, ui, run) = start(false, false);
+    wait(&ui, |s| {
+        s["run_state"] == "waiting_approval" && s["job"]["state"] != "running"
+    });
+    for folder in [".codex", ".claude", ".opencode"] {
+        let path = root.join("repo").join(folder);
+        std::fs::create_dir_all(&path).unwrap();
+        std::fs::write(path.join("local config.json"), "runtime state").unwrap();
+    }
+    let report = workflow::load(&run).unwrap();
+    workflow::approve(&run, &report.candidate.unwrap().commit).unwrap();
+    workflow::merge(&run).unwrap();
+    wait(&ui, |s| {
+        s["proposal"]["slug_phase"] == "02-docs" && s["proposal"]["phase"] == "ready"
+    });
+    for folder in [".codex", ".claude", ".opencode"] {
+        let file = root.join("repo").join(folder).join("local config.json");
+        assert_eq!(std::fs::read_to_string(file).unwrap(), "runtime state");
+    }
     drop(ui);
     std::fs::remove_dir_all(root).unwrap();
 }

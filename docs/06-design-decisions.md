@@ -624,7 +624,7 @@ their sections retroactively and their notes are updated with `gh release edit`.
 
 ### DD-50 Explained clean-baseline gate with an explicit commit choice
 
-The baseline dialog and guard read the same Git status. Guard failures report file paths and the count of any remaining changes. The working tree and index keep their existing protection, including CLI configuration files (#1203).
+The baseline dialog and guard read the same Git status. Guard failures report file paths and the count of any remaining changes. Only untracked entries under the root CLI configuration folders are excluded, using the snapshot directory rule. Tracked and staged changes remain protected. An explicit baseline commit stages eligible changes and leaves the excluded runtime files untracked (#1203, #1207).
 
 Trace: R-42 -> BG-13 -> SF-36 -> UC-33 -> FR-27 -> QAS-34 -> DDR-01.
 

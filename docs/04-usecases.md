@@ -135,7 +135,7 @@ The operator opens a GitHub Release and reads its added features, fixes and know
 
 ### UC-33 Start from a repository with work in progress
 
-If a change is detected during planning, including in a CLI configuration folder, the plan error names the affected paths (#1203).
+The baseline check excludes untracked runtime files under the root CLI configuration folders. Tracked or staged changes in those folders still require review and appear in planning errors (#1203, #1207).
 
 The operator presses **Generate plan** or **Write plan manually** while the repository has uncommitted work. A dialog explains that agents' changes must be separable from the operator's own work, lists the changed files and offers **Commit and continue** or **Stop**. Commit records all current changes in one commit on the current branch and then runs the requested planning step; Stop leaves the repository and workspace untouched. A failed commit (for example a missing Git identity or a rejecting hook) shows Git's reason and does not plan. Trace: SF-36.
 
