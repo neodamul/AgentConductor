@@ -210,14 +210,33 @@ impl Repository {
         }
         Ok(())
     }
+    pub(crate) fn working_tree_status(&self) -> Result<String, String> {
+        let status = self.command(&[
+            "-c",
+            "core.quotePath=false",
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+        ])?;
+        Ok(String::from_utf8_lossy(&status).into_owned())
+    }
+
     pub fn clean(&self) -> Result<(), String> {
-        if !self
-            .command(&["status", "--porcelain", "--untracked-files=all"])?
-            .is_empty()
-        {
-            return Err("a clean repository baseline is required".into());
+        let status = self.working_tree_status()?;
+        if status.is_empty() {
+            return Ok(());
         }
-        Ok(())
+        let mut error = "a clean repository baseline is required; changed files:".to_owned();
+        let mut changes = status.lines();
+        for entry in changes.by_ref().take(20) {
+            error.push('\n');
+            error.push_str(entry);
+        }
+        let remaining = changes.count();
+        if remaining > 0 {
+            error.push_str(&format!("\n... and {remaining} more changes"));
+        }
+        Err(error)
     }
 }
 

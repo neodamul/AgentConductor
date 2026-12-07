@@ -15,3 +15,12 @@ Superseded unstarted snapshots and safe orphans are pruned. Completed runs retai
 ## Match folder inventory and external Git exclusions
 
 [GitHub #1101](https://github.com/neodamul/AgentConductor/issues/1101) reproduced a false dirty-baseline error at **Approve and run**. Folder planning already excluded case-insensitive environment/cache names and directories marked as Goals at any depth. The external Git history now uses exact exclusions from that same inventory, including when a previous activation left the history in place. The snapshot, clean check and approval digest still protect the actual source.
+
+## Git baseline diagnostics
+
+[GitHub #1203](https://github.com/neodamul/AgentConductor/issues/1203) reproduced
+a generic plan refusal when root CLI settings were among the dirty files. A
+candidate snapshot excludes root CLI runtime configuration. A Git baseline
+checks the operator's entire working tree and index. It uses the same Git status
+as the baseline dialog and names the first 20 changed paths and the remaining
+count, without reporting file contents.

@@ -1600,6 +1600,14 @@ Trace: amends R-92 (see docs/README.md, requirement areas).
 - [x] Verify: 73 local Rust tests, the Plan and Room unblock scenario, and the update and Phase replan browser regressions. Packaged Windows verification remains pending.
 - [x] Complete: prepare the 0.2.30 issue-linked change for batched verification.
 
+### #1203 Identify the changes that block a clean planning baseline
+
+- [x] Plan: extend R-42 → BG-13 → SF-36 → UC-33 → QAS-34 → DD-50 with path-level diagnostics.
+- [x] Red: planning refused a dirty Git baseline without identifying its files.
+- [x] Task: use the same Git status for the baseline dialog and guard. Name dirty paths, including CLI configuration, without changing index or cleanup policy.
+- [x] Verify: 16 local Rust tests cover baseline errors, staged and untracked paths, and existing planning and Phase behavior. Clippy passed.
+- [x] Complete: prepare the verified issue-linked change for the 0.2.30 batch.
+
 ### #1187 Retained coordinator records and update preflight
 
 - [x] Plan: R-126 → BG-81 → SF-113 → UC-116 → QAS-122 → DD-135.

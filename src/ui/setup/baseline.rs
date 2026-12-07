@@ -11,11 +11,8 @@ impl Startup {
             );
         }
         let repo = project::repository(&saved.config.repository)?;
-        let status = repo.command(&["status", "--porcelain", "--untracked-files=all"])?;
-        let lines: Vec<String> = String::from_utf8_lossy(&status)
-            .lines()
-            .map(str::to_owned)
-            .collect();
+        let status = repo.working_tree_status()?;
+        let lines: Vec<&str> = status.lines().collect();
         let total = lines.len();
         // DD-52: only untracked files can be hidden by an exclude pattern.
         let os_files: Vec<&str> = lines
