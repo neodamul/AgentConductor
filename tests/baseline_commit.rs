@@ -161,3 +161,53 @@ fn os_metadata_files_are_ignored_locally_without_a_commit() {
     drop(startup);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn planning_baseline_error_names_the_changed_files() {
+    let (root, plan) = support::setup("shared");
+    let repo = root.join("repo");
+    let startup = Startup::open(
+        &root.join("desktop"),
+        Path::new(env!("CARGO_BIN_EXE_agentconductor")),
+    )
+    .unwrap();
+    mutate(
+        &startup,
+        serde_json::json!({"kind":"save","config":{
+            "profiles":plan.agents,"repository":repo,"goal":"Baseline diagnostics",
+            "coordinator":"mock","workspace_mode":"shared"
+        }}),
+    )
+    .unwrap();
+    let git = Repository::open(&repo).unwrap();
+    let head = git.head().unwrap();
+    let changes = [
+        ".codex/config.toml",
+        ".claude/설정.json",
+        ".opencode/local config.json",
+    ];
+    for path in changes {
+        let file = repo.join(path);
+        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+        std::fs::write(file, "AC_TEST_PRIVATE_VALUE").unwrap();
+    }
+    std::fs::write(repo.join("base.txt"), "modified\n").unwrap();
+    git.command(&["add", "--", "base.txt", ".codex/config.toml"])
+        .unwrap();
+    let index = git.command(&["diff", "--cached", "--name-only"]).unwrap();
+
+    for kind in ["prepare", "draft"] {
+        let error = mutate(&startup, serde_json::json!({"kind":kind})).unwrap_err();
+        for path in changes.into_iter().chain(["base.txt"]) {
+            assert!(error.contains(path), "{kind} did not name {path}: {error}");
+        }
+        assert!(!error.contains("AC_TEST_PRIVATE_VALUE"));
+    }
+    assert_eq!(git.head().unwrap(), head);
+    assert_eq!(
+        git.command(&["diff", "--cached", "--name-only"]).unwrap(),
+        index
+    );
+    drop(startup);
+    std::fs::remove_dir_all(root).unwrap();
+}

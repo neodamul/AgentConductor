@@ -624,6 +624,8 @@ their sections retroactively and their notes are updated with `gh release edit`.
 
 ### DD-50 Explained clean-baseline gate with an explicit commit choice
 
+The baseline dialog and guard read the same Git status. Guard failures report file paths and the count of any remaining changes. The working tree and index keep their existing protection, including CLI configuration files (#1203).
+
 Trace: R-42 -> BG-13 -> SF-36 -> UC-33 -> FR-27 -> QAS-34 -> DDR-01.
 
 The clean-repository rule stays: a plan's base must be one commit so the integration

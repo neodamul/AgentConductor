@@ -135,3 +135,20 @@ fn extended_length_paths_are_converted_for_git_for_windows() {
     );
     assert_eq!(git_path(OsStr::new("--name-only")), "--name-only");
 }
+
+#[test]
+fn dirty_baseline_displays_unicode_paths_and_counts_omitted_entries() {
+    let (root, repo) = repo();
+    std::fs::create_dir(root.join(".claude")).unwrap();
+    std::fs::write(root.join(".claude/설정.json"), "local").unwrap();
+    for n in 0..20 {
+        std::fs::write(root.join(format!("change-{n:02}.txt")), "work").unwrap();
+    }
+
+    let error = repo.clean().unwrap_err();
+    assert!(error.contains(".claude/설정.json"));
+    assert!(error.contains("change-18.txt"));
+    assert!(!error.contains("change-19.txt"));
+    assert!(error.ends_with("... and 1 more changes"));
+    std::fs::remove_dir_all(root).unwrap();
+}
