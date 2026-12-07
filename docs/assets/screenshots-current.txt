@@ -1,3 +1,4 @@
+Confirmed 2026-12-07 for 0.2.30 (#1201): the Tasks and Models lists only open on hover or focus, which no captured screen shows; the seven current renders are unchanged.
 Recaptured 2026-12-06 for 0.2.29 (after #1187 and #1192): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-06 for 0.2.29 (after the #1188 last-error notice): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-06 for 0.2.29 (after #1188 and #1189): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.

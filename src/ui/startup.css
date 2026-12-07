@@ -290,6 +290,8 @@ header.titlebar{border-bottom:1px solid var(--bar-line)}
 /* GitHub #1024: the models list names the agent's chosen default model and effort first. */
 .startup-profile .model-list .model-default{color:var(--ink);font-weight:600}.startup-profile .model-list .model-default+b{margin-top:4px}
 .startup-profile .fact.models:hover .model-list,.startup-profile .fact.models.open .model-list,.startup-profile .fact.tasks:hover .model-list,.startup-profile .fact.tasks.open .model-list{display:block}
+/* GitHub #1201: the list spans its card, not the chip, so a chip near the right edge never scrolls the narrow Agents panel sideways. */
+.startup-profile .fact.models,.startup-profile .fact.tasks{position:static}.startup-profile .fact.models .model-list,.startup-profile .fact.tasks .model-list{top:auto;left:8px;right:8px;min-width:0;margin-top:5px;white-space:normal;overflow-wrap:anywhere}
 /* GitHub #1016: the Sessions chip shows only its count; hover or focus opens its state list (coloured dot, label, count) like the models list. */
 .startup-profile .agent-sessions{position:relative}.startup-profile .session-tally{text-align:left}.startup-profile .agent-sessions:hover .session-tally,.startup-profile .agent-sessions:focus-visible .session-tally{display:block}
 .startup-profile .session-tally .tally-row{display:flex;align-items:center;gap:6px}.startup-profile .session-tally .tally-row::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}.startup-profile .session-tally .tally-row strong{margin-left:auto;padding-left:12px;font-weight:650;color:var(--ink)}
