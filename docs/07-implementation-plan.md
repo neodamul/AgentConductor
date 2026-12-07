@@ -4786,5 +4786,12 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 - [x] Plan: release #1182 (PR #1183) the Codex-found fixes #1185 and #1186, and the provider error fixes #1188 and #1189 on top of 0.2.28.1.
 - [x] Task: bump Cargo.toml to 0.2.29, empty hotfix.txt, CHANGELOG, README and manuals; recapture the screens.
+- [x] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [x] Complete: merge, tag v0.2.29 and publish.
+
+## 0.2.30 release preparation
+
+- [x] Plan: release #1191 (PR #1193), #1195 (PR #1198), #1196 (PR #1197), #1199 (PR #1200) and #1201 (PR #1202), milestone 0.2.30.
+- [x] Task: bump Cargo.toml to 0.2.30, CHANGELOG, README and manuals; render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
-- [ ] Complete: merge, tag v0.2.29 and publish.
+- [ ] Complete: merge, tag v0.2.30 and publish.
