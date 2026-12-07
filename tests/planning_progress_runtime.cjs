@@ -4,6 +4,8 @@ class Node {constructor(){this.hidden=false;this.childNodes=[];this.attrs={};thi
 const fields=new Map(),q=id=>{if(!fields.has(id))fields.set(id,new Node());return fields.get(id);};
 const context={q,Date,AC_STALE:()=>'',clearTimeout(){},setInterval(){return 1;},clearInterval(){},AC_I18N:{replace(n,...v){n.childNodes=v;n._text='';},text(n,s){n.textContent=typeof s==='function'?s():s;},bind(n,f,attr){if(attr)n.setAttribute(attr,f());else n.textContent=f();}},acMessage:(id,args)=>id+JSON.stringify(args||{}),el:(tag,text,cls)=>{const n=new Node();n.tagName=tag;n.className=cls||'';if(text!==undefined)n.textContent=typeof text==='function'?text():text;return n;},avatar:(parser,label,cls)=>{const n=new Node();n.parser=parser;n.label=label;n.className=cls;return n;},ensureBaseline:async()=>true,action:async()=>null,showStep:name=>{context.selected=name;},notice(){},PLAN_START_LIMIT:1,renderButtons(){},profiles(){}};
 vm.createContext(context);
+// #1203: planProgress also paints the phase block (update_ui.js); this test covers only the progress text.
+context.acRenderPhaseBlock=()=>{};context.request=async()=>({});
 vm.runInContext('let planStarting=0,startPending=false,clearedPlanJob=null,startClicked=0,clearedStartJob=null,lastSnapshotAt=0,lastJob=null,state={config:{coordinator:"claude",profiles:[{id:"claude",parser:"claude"}]},job:{id:"old",kind:"plan",state:"failed",error:"OLD_FAILURE",log:"old/logs"}},draft=state.config,mutating=false; function busy(){return mutating||state.job?.state==="running";}',context);
 const start=source.includes('function resetPlanProgress')?source.indexOf('function resetPlanProgress'):source.indexOf('function planProgress');
 vm.runInContext(source.slice(start,source.indexOf('// DD-46:',start)),context);

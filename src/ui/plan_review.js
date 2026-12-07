@@ -24,7 +24,10 @@ const acPlanReview = (() => {
         if(!row)continue;row.dataset.change=change.kind;
         const tag=document.createElement('span');tag.className='plan-tag plan-change';tag.dataset.change=change.kind;
         AC_I18N.bind(tag,()=>acMessage(changes[change.kind]));
-        row.querySelector('.task-oneline').append(tag);
+        // GitHub #1196: the title ellipsizes in its own span, so a long title never clips the tag after it.
+        const line=row.querySelector('.task-oneline');
+        if(!line.querySelector('.plan-title')){const text=document.createElement('span');text.className='plan-title';text.append(...line.childNodes);line.append(text);}
+        line.append(tag);
         const reason=document.createElement('span');reason.className='plan-change-reason';
         AC_I18N.bind(reason,()=>acMessage(reasons[change.kind],{value1:(change.fields||[]).map(field=>fields[field]?acMessage(fields[field]):field).join(', ')}));
         row.querySelector('summary').append(reason);

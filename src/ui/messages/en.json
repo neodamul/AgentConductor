@@ -509,6 +509,7 @@
   "room.edit_a_notebook": "Edit a notebook",
   "room.end": "end",
   "room.enter_a_targeted_revision_before_sending": "Enter a targeted revision before sending.",
+  "room.cli_warning": "CLI warning",
   "room.error": "Error",
   "room.every_occurrence": "Every occurrence",
   "room.exit": "{value1} {value2} · exit {value3}{value4}",

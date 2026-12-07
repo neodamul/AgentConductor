@@ -400,6 +400,8 @@ button.add{font-family:inherit;cursor:pointer;line-height:inherit}button.add:hov
 .agent .model-list{display:none;position:absolute;left:0;top:calc(100% + 5px);z-index:20;min-width:160px;padding:6px 9px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);font-weight:400;line-height:1.6;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.12)}
 .agent .model-list b{display:block;font-weight:400;font-size:11px;color:var(--soft)}.agent .model-list span{display:block;font-size:12px}.agent .model-list .more{color:var(--soft)}
 .agent .fact.models:hover .model-list,.agent .fact.models.open .model-list,.agent .fact.tasks:hover .model-list,.agent .fact.tasks.open .model-list{display:block}
+/* GitHub #1201: the list spans its card, not the chip, so a chip near the right edge never scrolls the narrow Agents panel sideways. */
+.agent .fact.models,.agent .fact.tasks{position:static}.agent .fact.models .model-list,.agent .fact.tasks .model-list{top:auto;left:8px;right:8px;min-width:0;margin-top:5px;white-space:normal;overflow-wrap:anywhere}
 #mcp-advanced .mcp-import-format{margin:8px 0 0}
 
 /* #890: bounded raw evidence and read-only Phase history retain the existing design tokens. */
