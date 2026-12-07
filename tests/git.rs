@@ -145,10 +145,46 @@ fn dirty_baseline_displays_unicode_paths_and_counts_omitted_entries() {
         std::fs::write(root.join(format!("change-{n:02}.txt")), "work").unwrap();
     }
 
+    repo.command(&["add", "--", ".claude/설정.json"]).unwrap();
     let error = repo.clean().unwrap_err();
     assert!(error.contains(".claude/설정.json"));
     assert!(error.contains("change-18.txt"));
     assert!(!error.contains("change-19.txt"));
     assert!(error.ends_with("... and 1 more changes"));
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn baseline_skips_only_untracked_root_cli_configuration() {
+    let (root, repo) = repo();
+    let folders = [".codex", ".claude", ".opencode"];
+    for folder in folders {
+        let dir = root.join(folder);
+        std::fs::create_dir(&dir).unwrap();
+        std::fs::write(dir.join("설정 config.json"), "local").unwrap();
+    }
+    repo.clean()
+        .expect("untracked root CLI files must allow planning");
+
+    for folder in folders {
+        let relative = format!("{folder}/설정 config.json");
+        repo.command(&["add", "--", &relative]).unwrap();
+        assert!(
+            repo.clean().unwrap_err().contains(&relative),
+            "staged {folder}"
+        );
+        repo.command(&["commit", "-m", "track config"]).unwrap();
+        std::fs::write(root.join(&relative), "modified").unwrap();
+        assert!(
+            repo.clean().unwrap_err().contains(&relative),
+            "tracked {folder}"
+        );
+        repo.command(&["restore", "--", &relative]).unwrap();
+    }
+
+    let nested = root.join("src/.codex");
+    std::fs::create_dir_all(&nested).unwrap();
+    std::fs::write(nested.join("notes.txt"), "project-owned").unwrap();
+    assert!(repo.clean().unwrap_err().contains("src/.codex/notes.txt"));
     std::fs::remove_dir_all(root).unwrap();
 }

@@ -1070,7 +1070,7 @@
   "startup.reading_local_workspace": "로컬 워크스페이스 읽는 중…",
   "startup.ready": "준비됨",
   "startup.reassign_the_agents_marked_in_red_they_are": "빨간색으로 표시된 에이전트를 다시 할당하세요. 에이전트 목록에 없습니다: ",
-  "startup.records_all_of_them_in_one_commit_on": "현재 브랜치에 모든 변경 사항을 하나의 커밋으로 기록하고 (“AgentConductor baseline: …”) 계획을 계속합니다.",
+  "startup.records_all_of_them_in_one_commit_on": "현재 브랜치에 목록의 변경 사항을 하나의 커밋으로 기록하고 (“AgentConductor baseline: …”) 계획을 계속합니다.",
   "startup.refresh_preview": "삭제 목록 새로고침",
   "startup.refresh_quota": "{value1} 사용량 새로고침",
   "startup.refresh_this_agent_s_model_list": "이 에이전트의 모델 목록 새로고침",

@@ -198,8 +198,11 @@ fn planning_baseline_error_names_the_changed_files() {
 
     for kind in ["prepare", "draft"] {
         let error = mutate(&startup, serde_json::json!({"kind":kind})).unwrap_err();
-        for path in changes.into_iter().chain(["base.txt"]) {
+        for path in [changes[0], "base.txt"] {
             assert!(error.contains(path), "{kind} did not name {path}: {error}");
+        }
+        for path in &changes[1..] {
+            assert!(!error.contains(path), "{kind} reported untracked {path}");
         }
         assert!(!error.contains("AC_TEST_PRIVATE_VALUE"));
     }
@@ -207,6 +210,22 @@ fn planning_baseline_error_names_the_changed_files() {
     assert_eq!(
         git.command(&["diff", "--cached", "--name-only"]).unwrap(),
         index
+    );
+    let status = startup.dispatch(br#"{"kind":"baseline_status"}"#).unwrap();
+    assert_eq!(status["total"], 2);
+    assert!(
+        mutate(&startup, serde_json::json!({"kind":"commit_baseline"})).unwrap()["committed"]
+            == true
+    );
+    let paths = git.text(&["show", "--name-only", "--format="]).unwrap();
+    assert!(paths.contains(changes[0]) && paths.contains("base.txt"));
+    for path in &changes[1..] {
+        assert!(!paths.contains(path));
+        assert!(repo.join(path).is_file());
+    }
+    assert_eq!(
+        startup.dispatch(br#"{"kind":"baseline_status"}"#).unwrap()["clean"],
+        true
     );
     drop(startup);
     std::fs::remove_dir_all(root).unwrap();

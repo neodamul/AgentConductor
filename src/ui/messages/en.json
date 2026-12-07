@@ -1070,7 +1070,7 @@
   "startup.reading_local_workspace": "Reading local workspace…",
   "startup.ready": "Ready",
   "startup.reassign_the_agents_marked_in_red_they_are": "Reassign the agents marked in red; they are not in the agent list: ",
-  "startup.records_all_of_them_in_one_commit_on": "records all of them in one commit on the current branch (“AgentConductor baseline: …”) and continues planning.",
+  "startup.records_all_of_them_in_one_commit_on": "records the listed changes in one commit on the current branch (“AgentConductor baseline: …”) and continues planning.",
   "startup.refresh_preview": "Refresh preview",
   "startup.refresh_quota": "Refresh {value1} quota",
   "startup.refresh_this_agent_s_model_list": "Refresh this agent's model list",

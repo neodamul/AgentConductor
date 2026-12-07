@@ -69,10 +69,10 @@ impl Startup {
         Ok(serde_json::json!({"ignored":missing,"status":self.baseline_status(saved)?}))
     }
 
-    /// Commits every current change with the operator's own Git identity and hooks.
+    /// Commits the eligible baseline changes with the operator's own Git identity and hooks.
     pub(super) fn commit_baseline(&self, saved: &Saved) -> Result<serde_json::Value, String> {
         let repo = project::repository(&saved.config.repository)?;
-        if repo.clean().is_ok() {
+        if repo.working_tree_status()?.is_empty() {
             return Ok(serde_json::json!({"committed":false,"head":repo.head()?}));
         }
         let summary: String = saved
@@ -85,7 +85,7 @@ impl Startup {
             .chars()
             .take(72)
             .collect();
-        repo.command(&["add", "-A"])?;
+        repo.stage_baseline()?;
         repo.command(&[
             "commit",
             "-m",

@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.30.1
+
+- Untracked runtime files under root .codex/, .claude/ and .opencode/ no longer block the next Phase or enter an AgentConductor baseline commit. Tracked and staged changes still require review (#1207).
+
 ## v0.2.30
 
 - The change tag on a re-planned task stays visible after a long task title; the title is shortened instead of cutting the tag off (#1196).
