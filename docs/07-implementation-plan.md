@@ -4791,7 +4791,7 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## 0.2.30 release preparation
 
-- [x] Plan: release #1191 (PR #1193), #1195 (PR #1198), #1196 (PR #1197), #1199 (PR #1200) and #1201 (PR #1202), milestone 0.2.30.
+- [x] Plan: release #1191 (PR #1193), #1195 (PR #1198), #1196 (PR #1197), #1199 (PR #1200), #1201 (PR #1202) and #1203 (PR #1204, #1205), milestone 0.2.30.
 - [x] Task: bump Cargo.toml to 0.2.30, CHANGELOG, README and manuals; render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.30 and publish.

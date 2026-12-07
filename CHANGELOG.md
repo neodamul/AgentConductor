@@ -9,6 +9,8 @@ the GitHub Release notes for its tag.
 - The change tag on a re-planned task stays visible after a long task title; the title is shortened instead of cutting the tag off (#1196).
 - Codex configuration notices (for example a deprecated setting) show as CLI warnings in the Activity instead of errors; real Codex errors are unchanged (#1199).
 - An agent card's Tasks or Models list opens inside its card, so hovering the tag no longer makes the Agents panel scroll sideways (#1201).
+- A task finished by its fallback agent shows as completed; the failed attempt's error report stays only in the history (#1195).
+- A phase advance blocked by a startup job whose process absence cannot be proven is shown with a way to recover instead of stalling silently, and plan errors name the files that block a clean planning baseline (#1203).
 
 ## v0.2.29
 
