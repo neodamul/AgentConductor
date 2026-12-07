@@ -509,6 +509,7 @@
   "room.edit_a_notebook": "노트북 수정",
   "room.end": "끝",
   "room.enter_a_targeted_revision_before_sending": "보내기 전에 수정 요청 내용을 입력하세요.",
+  "room.cli_warning": "CLI 경고",
   "room.error": "오류",
   "room.every_occurrence": "모든 위치",
   "room.exit": "{value1} {value2} · 종료 코드 {value3}{value4}",

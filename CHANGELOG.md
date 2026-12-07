@@ -7,6 +7,7 @@ the GitHub Release notes for its tag.
 ## v0.2.30
 
 - The change tag on a re-planned task stays visible after a long task title; the title is shortened instead of cutting the tag off (#1196).
+- Codex configuration notices (for example a deprecated setting) show as CLI warnings in the Activity instead of errors; real Codex errors are unchanged (#1199).
 
 ## v0.2.29
 
