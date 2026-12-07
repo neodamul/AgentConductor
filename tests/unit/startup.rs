@@ -43,6 +43,7 @@ fn finished_startup_job_does_not_hold_update_on_pid_reuse() {
     ] {
         super::write(&path.join("owner.json"), &owner).unwrap();
         assert!(startup.update_blockers().is_empty());
+        assert!(startup.ensure_no_live_jobs().is_ok());
     }
     let mut running = owner;
     running["phase"] = "running".into();
@@ -86,6 +87,7 @@ fn update_discard_is_bound_to_inconclusive_terminal_record_and_keeps_logs() {
     assert!(startup.discard_update_job(job, "changed").is_err());
     startup.discard_update_job(job, digest).unwrap();
     assert!(startup.update_blockers().is_empty());
+    assert!(startup.ensure_no_live_jobs().is_ok());
     assert!(path.is_file());
     assert_eq!(std::fs::read_to_string(log).unwrap(), "diagnostic");
     drop(startup);
@@ -103,6 +105,43 @@ fn update_discard_is_bound_to_inconclusive_terminal_record_and_keeps_logs() {
         [Blocker::Active { .. }]
     ));
     assert!(startup.discard_update_job(job, digest).is_err());
+    drop(startup);
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn preboot_startup_record_does_not_probe_a_reused_pid() {
+    let root = std::env::temp_dir().join(crate::native_guard::session_id().unwrap());
+    let startup = super::Startup::open(&root, &std::env::current_exe().unwrap()).unwrap();
+    let root = root.canonicalize().unwrap();
+    let path = root.join("coordinator-ui-old-boot/process");
+    std::fs::create_dir_all(&path).unwrap();
+    let owner = path.join("owner.json");
+    let pid = std::process::id();
+    super::write(
+        &owner,
+        &serde_json::json!({
+            "coordinator_pid":pid, "pid":pid, "process_group":pid, "phase":"running",
+            "exit_code":null, "stopped":false, "timed_out":false
+        }),
+    )
+    .unwrap();
+    std::fs::OpenOptions::new()
+        .write(true)
+        .open(owner)
+        .unwrap()
+        .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1))
+        .unwrap();
+    assert!(startup.ensure_no_live_jobs().is_ok());
+    {
+        let mut saved = startup.saved.lock().unwrap();
+        saved.job = Some(super::StoredJob {
+            id: "old-boot".into(),
+            operation: "plan".into(),
+            started_ms: 1,
+        });
+        assert_eq!(startup.job(&saved).unwrap()["state"], "interrupted");
+    }
     drop(startup);
     std::fs::remove_dir_all(root).unwrap();
 }

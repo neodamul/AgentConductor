@@ -3,6 +3,13 @@ use super::*;
 impl Startup {
     /// #943: subsequent Phases are re-planned from completed outcomes.
     pub(super) fn next_phase(&self, saved: &mut Saved) -> Result<serde_json::Value, String> {
+        if let Some(block) = self.retained_phase_block() {
+            let error = block["blocked"].as_str().unwrap_or_default().to_owned();
+            if let Some(run) = self.last_run(saved) {
+                self.set_phase_block(Some((run, block)));
+            }
+            return Err(error);
+        }
         let prepared = self.prepare_next_phase(saved)?;
         self.apply_next_phase(saved, prepared)
     }

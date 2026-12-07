@@ -23,18 +23,15 @@ pub(super) fn state(
         }
         return Ok(current);
     }
-    let owner: crate::process::Ownership = read(
-        &broker
-            .dir
-            .join(format!("coordinator-ui-{}/process/owner.json", job.id)),
-    )?;
+    let ownership = log.join("owner.json");
+    let owner: crate::process::Ownership = read(&ownership)?;
     let state = if owner.phase == "terminal" {
         if owner.exit_code == Some(0) {
             "completed"
         } else {
             "failed"
         }
-    } else if owner.ensure_quiescent().is_ok() {
+    } else if owner.ensure_startup_quiescent_at(&ownership).is_ok() {
         "interrupted"
     } else {
         "running"

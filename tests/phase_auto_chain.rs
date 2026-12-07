@@ -150,3 +150,75 @@ fn failed_verification_stops_automatic_merge_and_records_why() {
     drop(ui);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn completed_phase_explains_retained_job_block_and_recovers() {
+    let (root, ui, run) = start(false, false);
+    wait(&ui, |s| {
+        s["run_state"] == "waiting_approval" && s["job"]["state"] != "running"
+    });
+    let job = "coordinator-ui-ambiguous";
+    let process = root.join("desktop").join(job).join("process");
+    std::fs::create_dir_all(&process).unwrap();
+    let pid = std::process::id();
+    let mut owner = json!({"coordinator_pid":pid,"pid":pid,"process_group":null,
+        "phase":"terminal","exit_code":null,"stopped":false,"timed_out":false});
+    let record = process.join("owner.json");
+    std::fs::write(&record, owner.to_string()).unwrap();
+    let report = workflow::load(&run).unwrap();
+    workflow::approve(&run, &report.candidate.unwrap().commit).unwrap();
+    workflow::merge(&run).unwrap();
+    drop(ui);
+    let desktop = root.join("desktop");
+    let merge_log = desktop.join("coordinator-ui-failed-merge/process");
+    std::fs::create_dir_all(&merge_log).unwrap();
+    std::fs::write(
+        merge_log.join("owner.json"),
+        json!({
+            "coordinator_pid":pid,"pid":pid,"process_group":pid,"phase":"terminal",
+            "exit_code":1,"stopped":false,"timed_out":false
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let settings = desktop.join("startup.json");
+    let mut saved: Value = serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+    saved["job"] = json!({"id":"failed-merge","operation":"automatic_merge","started_ms":1});
+    std::fs::write(&settings, saved.to_string()).unwrap();
+    let ui = Startup::open(&desktop, Path::new(env!("CARGO_BIN_EXE_agentconductor"))).unwrap();
+    let store = Store::open(run.join("state.sqlite")).unwrap();
+    let blocked = wait(&ui, |s| {
+        s["phase_block"]["retained_jobs"][0]["job"] == job
+            && store
+                .audit_of(&["phase_automation"], 10)
+                .unwrap()
+                .iter()
+                .any(|event| event["payload"]["step"] == "blocked")
+    });
+    drop(store);
+    assert!(
+        blocked["phase_block"]["blocked"]
+            .as_str()
+            .unwrap()
+            .contains(job)
+    );
+    let saved: Value = serde_json::from_slice(&std::fs::read(&settings).unwrap()).unwrap();
+    assert!(
+        saved["job"].is_null(),
+        "a merged run cannot retain its failed automatic merge job"
+    );
+    let manual = json!({"kind":"next_phase","revision":blocked["revision"]});
+    assert!(
+        ui.dispatch(manual.to_string().as_bytes())
+            .unwrap_err()
+            .contains(job)
+    );
+    owner["exit_code"] = 1.into();
+    owner["process_group"] = pid.into();
+    std::fs::write(&record, owner.to_string()).unwrap();
+    wait(&ui, |s| {
+        s["proposal"]["slug_phase"] == "02-docs" && s["phase_block"].is_null()
+    });
+    drop(ui);
+    std::fs::remove_dir_all(root).unwrap();
+}

@@ -20,27 +20,10 @@ function acUpdateUi({q, request, notice}) {
   function showPreflight(blocked, jobs=[]){
     const panel=q('update-preflight'),list=q('update-retained'),error=q('update-blocked');
     panel.hidden=!blocked;error.textContent=blocked||'';list.replaceChildren();
-    for(const {job,digest} of jobs){
-      const row=document.createElement('li'),button=document.createElement('button');
-      row.append(document.createTextNode(job+' '),button);list.append(row);
-      button.type='button';button.className='quiet';let confirmed=false;
-      AC_I18N.bind(button,()=>acMessage('startup.update_discard_job'));
-      button.onclick=async()=>{
-        if(!confirmed){
-          confirmed=true;
-          AC_I18N.bind(button,()=>acMessage('startup.update_confirm_discard_job'));
-          const help=document.createElement('p');help.className='small muted';
-          AC_I18N.bind(help,()=>acMessage('startup.update_discard_help'));row.append(help);
-          return;
-        }
-        button.disabled=true;
-        try{
-          const result=await request({kind:'discard_update_job',job,digest});
-          showPreflight(result.blocked,result.retained_jobs);
-          q('update-apply').focus();
-        }catch(e){error.textContent=e.message;button.disabled=false;}
-      };
-    }
+    acRetainedJobRows(list,error,jobs,request,result=>{
+      showPreflight(result.blocked,result.retained_jobs);
+      q('update-apply').focus();
+    },'startup.update_discard_help');
   }
   q('update').addEventListener('close',()=>showPreflight(null));
   q('update-apply').onclick=async()=>{
@@ -55,4 +38,38 @@ function acUpdateUi({q, request, notice}) {
   };
   checkUpdates();setInterval(checkUpdates,600000);
   return {openUpdate, refresh(){if(q('update').open&&['checking','installing'].includes(update?.phase))renderUpdate();}};
+}
+
+function acRetainedJobRows(list,error,jobs,request,onDiscard,helpKey){
+  for(const {job,digest} of jobs){
+    const row=document.createElement('li'),button=document.createElement('button');
+    row.append(document.createTextNode(job+' '),button);list.append(row);
+    button.type='button';button.className='quiet';let confirmed=false;
+    AC_I18N.bind(button,()=>acMessage('startup.update_discard_job'));
+    button.onclick=async()=>{
+      if(!confirmed){
+        confirmed=true;
+        AC_I18N.bind(button,()=>acMessage('startup.update_confirm_discard_job'));
+        const help=document.createElement('p');help.className='small muted';
+        AC_I18N.bind(help,()=>acMessage(helpKey));row.append(help);
+        return;
+      }
+      button.disabled=true;
+      try{
+        onDiscard(await request({kind:'discard_update_job',job,digest}),row);
+      }catch(e){error.textContent=e.message;button.disabled=false;}
+    };
+  }
+}
+
+function acRenderPhaseBlock(panel,block,request){
+  const stamp=JSON.stringify(block||null);
+  if(panel.dataset.stamp===stamp)return;
+  panel.dataset.stamp=stamp;panel.hidden=!block?.blocked;
+  const error=panel.querySelector('p'),list=panel.querySelector('ul');
+  error.textContent=block?.blocked||'';list.replaceChildren();
+  acRetainedJobRows(list,error,block?.retained_jobs||[],request,(_result,row)=>{
+    row.remove();
+    document.dispatchEvent(new Event('visibilitychange'));
+  },'startup.phase_discard_help');
 }

@@ -53,7 +53,7 @@ impl Startup {
 
     /// The retained startup jobs whose process is still there (running work), apart from ones that
     /// cannot be read or proven gone (a failed check).
-    fn live_job_blockers(&self, language: &str, workspace: &str) -> Vec<Blocker> {
+    pub(super) fn live_job_blockers(&self, language: &str, workspace: &str) -> Vec<Blocker> {
         let entries = match fs::read_dir(&self.broker.dir) {
             Ok(entries) => entries,
             Err(e) => {
@@ -64,7 +64,17 @@ impl Startup {
             }
         };
         let mut out = Vec::new();
-        for entry in entries.flatten() {
+        for entry in entries {
+            let entry = match entry {
+                Ok(entry) => entry,
+                Err(error) => {
+                    out.push(Blocker::Unknown {
+                        what: self.broker.dir.display().to_string(),
+                        error: error.to_string(),
+                    });
+                    continue;
+                }
+            };
             let name = entry.file_name().to_string_lossy().into_owned();
             if !name.starts_with("coordinator-ui-") {
                 continue;
@@ -147,14 +157,6 @@ impl Startup {
             Err(error) => return Some(unknown(error)),
         };
         let terminal = owner.phase == "terminal";
-        // The broker writes the exit result after reaping the original child. A reused PID is unrelated.
-        if terminal
-            && (owner.exit_code.is_some() || owner.termination_signal.is_some())
-            && owner.pid.is_some_and(|id| id > 0 && id <= i32::MAX as u32)
-            && owner.process_group == owner.pid.map(|id| id as i32)
-        {
-            return None;
-        }
         let error = owner.ensure_startup_quiescent_at(&path).err()?;
         if error.contains("still present") {
             return Some(Blocker::Active {
