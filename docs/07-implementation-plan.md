@@ -4821,7 +4821,7 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## 0.2.31 release preparation
 
-- [x] Plan: release #1210 (PR #1211, #1212), #1213, #1214 (PR #1220), #1216 (PR #1222), #1217 (PR #1223), #1218 (PR #1221), #1219 (PR #1226), #1224 (PR #1225), #1227 (PR #1229), #1228 (PR #1231), #1230 (PR #1233), #1232 (PR #1234), #1235 (PR #1236) and #1238 (PR #1239), milestone 0.2.31. #1215 coverage moved out as a long-term task.
+- [x] Plan: release #1210 (PR #1211, #1212), #1213 (PR #1240), #1214 (PR #1220), #1216 (PR #1222), #1217 (PR #1223), #1218 (PR #1221), #1219 (PR #1226), #1224 (PR #1225), #1227 (PR #1229), #1228 (PR #1231), #1230 (PR #1233), #1232 (PR #1234), #1235 (PR #1236) and #1238 (PR #1239), milestone 0.2.31. #1215 coverage moved out as a long-term task.
 - [x] Task: bump Cargo.toml to 0.2.31 with an empty hotfix.txt, CHANGELOG, README and manuals; render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.31 and publish.

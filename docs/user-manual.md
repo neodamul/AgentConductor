@@ -24,6 +24,8 @@ The app checks GitHub Releases in the background every **10 minutes**. A newer i
 
 The installer downloads the matching macOS/Windows archive and its `SHA256SUMS`, checks the archive hash, replaces the executable or macOS bundle and restarts with the same arguments. It needs `curl`, access to GitHub and permission to write the installation location. On failure, inspect the update dialog; do not assume a newer version was installed.
 
+The window reopens at the position and size it was left, in full screen if it was, after every launch and update restart. A window whose display is gone opens at the default size in the middle of the screen.
+
 `agentconductor update` installs a newer release over the executable without restarting it; finish or stop work before running the command. The current updater makes unauthenticated GitHub requests and does not reuse GitHub CLI credentials: private or restricted releases require manual download with your authorized browser or GitHub CLI. Do not add model API keys for application updates.
 
 ### 1.1b Bug reports

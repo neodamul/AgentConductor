@@ -19,6 +19,7 @@ the GitHub Release notes for its tag.
 - A call the CLI refused for permission reasons becomes an Allow once / Deny request; Allow runs it through AgentConductor's guarded path without changing the profile (#1232).
 - A coordinator answer printed before a late exit is kept instead of being reported as timed out, and failure excerpts never show broken characters (#1235).
 - After an automatic merge, the Review & Merge step keeps the merged summary inline: changed files, tests, target and commit, with a note that no review round ran (#1238).
+- The window reopens at its last position and size, and in full screen if it was, on every launch including update restarts (#1213).
 
 ## v0.2.30.1
 
