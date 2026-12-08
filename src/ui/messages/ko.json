@@ -537,7 +537,7 @@
   "room.activity_report_complete": "완료",
   "room.activity_report_failed": "검증 실패",
   "room.activity_report_expand": "코디네이터 보고 펼치기",
-  "room.activity_report_fold": "코디네이터 보고 접기",
+  "room.activity_report_collapse": "코디네이터 보고 접기",
   "room.activity_earlier_reports": "이전 보고 {count}건",
   "room.activity_log": "활동 기록",
   "room.activity_log_order": "시간순 · 최신 항목이 아래",

@@ -39,10 +39,11 @@ code,.mono{font-family:Menlo,Consolas,monospace}
 .badge-new{font-size:11px;font-weight:700;padding:1px 8px;border-radius:8px;background:var(--accent);color:var(--accent-ink)}
 .report-time{margin-left:auto;font-size:12px;color:var(--soft);white-space:nowrap}
 .report-time b{color:var(--ink);font-weight:650}
-.report-toggle{border:1px solid var(--line);background:var(--surface);padding:3px 7px;margin:-3px 0;color:var(--soft);font-size:14px;line-height:1;border-radius:6px}
-.report-toggle:hover{background:color-mix(in srgb,var(--soft) 14%,transparent)}
-.report-toggle span{display:inline-block;transition:transform .15s}
-.report.collapsed .report-toggle span{transform:rotate(-90deg)}
+/* GitHub #1217: the report fold uses the app's shared disclosure chevron. */
+.report-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:20px;height:20px;padding:0;border:0;border-radius:5px;background:var(--accent-soft);color:var(--accent);cursor:pointer}
+.report-toggle:hover{background:color-mix(in srgb,var(--accent) 16%,var(--accent-soft))}
+.report-toggle::before{content:'';width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 5l7 7-7 7'/%3E%3C/svg%3E") center/16px no-repeat;transition:transform .15s ease;transform:rotate(90deg)}
+.report.collapsed .report-toggle::before{transform:none}
 .report-line{display:none;font-size:13px;color:var(--ink);margin:6px 0 0 30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .report.collapsed{padding-bottom:10px}
 .report.collapsed .report-line{display:block}
@@ -110,7 +111,7 @@ code,.mono{font-family:Menlo,Consolas,monospace}
       <span class="report-kind">검증 실패</span>
       <span class="badge-new" id="badge-new">새 보고</span>
       <span class="report-time"><b class="mono" id="report-clock">12:41:07</b> · <span id="report-ago">방금</span></span>
-      <button type="button" class="report-toggle" id="report-toggle" aria-expanded="true" aria-controls="report-content" title="코디네이터 보고 접기"><span aria-hidden="true">▾</span></button>
+      <button type="button" class="report-toggle" id="report-toggle" aria-expanded="true" aria-controls="report-content" title="코디네이터 보고 접기" aria-label="코디네이터 보고 접기"></button>
     </div>
     <p class="report-line"><code>task-1</code> 검증에서 테스트 2건이 실패했습니다. Codex에 수정 지시를 보냈습니다.</p>
     <div id="report-content">
@@ -184,7 +185,7 @@ document.querySelectorAll('[data-state]').forEach(b=>b.onclick=()=>render(b.data
 document.querySelectorAll('[data-theme-set]').forEach(b=>b.onclick=()=>{document.documentElement.dataset.theme=b.dataset.themeSet;document.querySelectorAll('[data-theme-set]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));});
 document.getElementById('history-toggle').onclick=e=>{const h=document.getElementById('report-history'),open=!h.classList.contains('open');h.classList.toggle('open',open);e.currentTarget.setAttribute('aria-expanded',String(open));e.currentTarget.textContent=open?'이전 보고 접기 ▴':'이전 보고 2건 ▾';};
 document.getElementById('jump').onclick=()=>{tl.scrollTop=tl.scrollHeight;document.getElementById('jump').classList.remove('show');};
-function fold(closed){const r=document.getElementById('report'),t=document.getElementById('report-toggle');r.classList.toggle('collapsed',closed);t.setAttribute('aria-expanded',String(!closed));t.title=closed?'코디네이터 보고 펼치기':'코디네이터 보고 접기';document.querySelectorAll('[data-fold]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fold==='closed')===closed)));}
+function fold(closed){const r=document.getElementById('report'),t=document.getElementById('report-toggle');r.classList.toggle('collapsed',closed);t.setAttribute('aria-expanded',String(!closed));t.title=closed?'코디네이터 보고 펼치기':'코디네이터 보고 접기';t.setAttribute('aria-label',t.title);document.querySelectorAll('[data-fold]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.fold==='closed')===closed)));}
 // The folded state is remembered per Goal; a new report keeps it folded and shows its first line with the badge.
 document.getElementById('report-toggle').onclick=()=>fold(!document.getElementById('report').classList.contains('collapsed'));
 document.querySelectorAll('[data-fold]').forEach(b=>b.onclick=()=>fold(b.dataset.fold==='closed'));

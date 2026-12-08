@@ -537,7 +537,7 @@
   "room.activity_report_complete": "Completed",
   "room.activity_report_failed": "Verification failed",
   "room.activity_report_expand": "Expand coordinator report",
-  "room.activity_report_fold": "Collapse coordinator report",
+  "room.activity_report_collapse": "Collapse coordinator report",
   "room.activity_earlier_reports": "Earlier reports ({count})",
   "room.activity_log": "Activity log",
   "room.activity_log_order": "Oldest first, newest at the bottom",
