@@ -176,6 +176,16 @@ async fn custom_model_discovery_uses_the_configured_cli_output_shape() {
         let result = models::discover(&profile, &root.join(directory)).await;
         assert!(result.unwrap_err().contains(error), "{directory}");
     }
+    profile.executable = "/bin/echo".into();
+    let config = profile.model_discovery.as_mut().unwrap();
+    config.models_pointer = "/models".into();
+    config.args = vec!["{}".into()];
+    assert!(
+        models::discover(&profile, &root.join("missing-list"))
+            .await
+            .unwrap_err()
+            .contains("did not select an array")
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
