@@ -1782,5 +1782,5 @@
   "room.notice_permission_refused": "The CLI refused full access for this agent",
   "room.notice_native_callback": "Use native_callback",
   "room.native_callback_title": "Switch {value1} to native_callback?",
-  "room.native_callback_description": "This run's agent stops asking for full access: AgentConductor answers each tool request itself, then the refused tasks run again. New plans still use the workspace's agent settings."
+  "room.native_callback_description": "This agent stops asking for full access: AgentConductor answers each tool request itself. The agent settings switch too, so new plans use it, and the refused tasks run again."
 }
