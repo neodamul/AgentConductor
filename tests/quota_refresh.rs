@@ -23,7 +23,7 @@ fn due_map_uses_each_paid_profile_interval_and_omits_custom_agents() {
     ]))
     .unwrap();
     let last = BTreeMap::from([("claude".into(), 0), ("codex".into(), 0)]);
-    let due = due_by_profile(&profiles, &last, 60_000);
+    let due = due_by_profile(&profiles, &last, &json!({}), 60_000);
     assert_eq!(due["claude"], true);
     assert_eq!(due["codex"], false);
     assert!(due.get("internal").is_none());
@@ -35,7 +35,7 @@ fn due_map_includes_custom_agents_only_when_their_quota_command_is_configured() 
         {"id":"internal","parser":"custom","executable":"custom-cli","args":[],"quota_command":{"args":["quota","--json"]}},
         {"id":"other","parser":"custom","executable":"other","args":[]}
     ])).unwrap();
-    let due = due_by_profile(&profiles, &BTreeMap::new(), 60_000);
+    let due = due_by_profile(&profiles, &BTreeMap::new(), &json!({}), 60_000);
     assert_eq!(due["internal"], true);
     assert!(due.get("other").is_none());
 }
@@ -53,4 +53,34 @@ fn startup_and_room_pass_last_attempts_for_rust_refresh_decisions() {
     assert!(room.contains("quota_refresh_last:Object.fromEntries(quotaRefreshed)"));
     assert!(startup.contains("state?.quota_refresh_due?.[p.id]"));
     assert!(room.contains("snapshot.quota_refresh_due?.[a.id]"));
+}
+
+#[test]
+fn a_fresh_observed_snapshot_counts_as_a_refresh() {
+    // GitHub #1228: a stream rate_limit_event (or another workspace's probe) means no quota process starts.
+    let profiles: Vec<agentconductor::plan::AgentProfile> = serde_json::from_value(json!([
+        {"id":"claude","parser":"claude","executable":"claude","args":[],"quota_refresh_minutes":5}
+    ]))
+    .unwrap();
+    let never = BTreeMap::new();
+    let due = |observed: u64, now: u64| {
+        due_by_profile(
+            &profiles,
+            &never,
+            &json!({"claude":{"observed_at":observed}}),
+            now,
+        )["claude"]
+            .clone()
+    };
+    assert_eq!(due(1000, 1_000_000 + 299_999), false);
+    assert_eq!(due(1000, 1_000_000 + 300_000), true);
+    assert_eq!(
+        due_by_profile(
+            &profiles,
+            &never,
+            &json!({"claude":{"status":"unavailable"}}),
+            1
+        )["claude"],
+        true
+    );
 }

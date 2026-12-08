@@ -23,7 +23,12 @@ impl Controller {
             .map(|profile| {
                 Ok((
                     profile.id.clone(),
-                    crate::quota::stored_for_run(&store, profile, now, &self.dir)?,
+                    crate::quota::with_account(
+                        crate::quota::stored_for_run(&store, profile, now, &self.dir)?,
+                        profile,
+                        now,
+                        &self.dir,
+                    ),
                 ))
             })
             .collect::<Result<serde_json::Map<String, serde_json::Value>, String>>()?;
@@ -37,6 +42,7 @@ impl Controller {
         let quota_refresh_due = crate::quota::due_by_profile(
             &report.plan.agents,
             quota_refresh_last,
+            &quota_values,
             (now as u64) * 1000,
         );
         let ledger = crate::gates::Ledger::open(&self.dir.join("state.sqlite"))?;

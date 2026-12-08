@@ -90,6 +90,7 @@ impl Startup {
         let quota_refresh_due = crate::quota::due_by_profile(
             &saved.config.profiles,
             quota_refresh_last,
+            &quotas,
             (now as u64) * 1000,
         );
         let identity = super::identity::repository_identity(&saved.config.repository);
