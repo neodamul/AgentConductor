@@ -709,7 +709,7 @@
   "room.reset_time_unknown_choose_a_time_below": "재설정 시각을 알 수 없습니다. 아래에서 시간을 고르세요.",
   "room.resets": "재설정 ",
   "room.result": "결과",
-  "room.resume": "▷ 재개",
+  "room.resume": "재개",
   "room.resume_at_local_time": "재개 시각 · 로컬 시간",
   "room.revalidate": "재검증: ",
   "room.review_allow": "검토 후 허용",
