@@ -10,6 +10,7 @@ pub(in crate::workflow) async fn worker(
     report.error = None;
     report.restriction = None;
     report.pending_tool = None;
+    let agent = super::permission_denial::guarded_after_approval(agent, &report);
     let stop_file = report.artifacts.parent().unwrap().join("stop.request");
     let mut stopped = false;
     let mut timed_out = false;
@@ -114,6 +115,7 @@ pub(in crate::workflow) async fn worker(
         let mut provider_error = None;
         let mut parse_error = None;
         let mut denied = None;
+        let mut denied_call = None;
         let mut text_seen = false;
         loop {
             let n = file.read(&mut buffer).map_err(|e|e.to_string())?;
@@ -130,7 +132,7 @@ pub(in crate::workflow) async fn worker(
                 if event.kind==EventKind::Error {
                     let message=event.payload.to_string();
                     report.restriction=availability::detect(&event.payload,&message,(now()/1000) as i64).or(report.restriction.take());
-                    if event.payload["denied"]==true {denied=denied.or(Some(message.clone()));}
+                    if event.payload["denied"]==true {denied=denied.or(Some(message.clone()));denied_call=denied_call.or(Some(event.payload["code"]=="permission_denials"));}
                     provider_error=Some(crate::coordinator::event_error(&event.payload));
                 }
                 if event.kind==EventKind::Denied {
@@ -161,6 +163,15 @@ pub(in crate::workflow) async fn worker(
             }
             // GitHub #341: a declared denial is its own state; a stop or a timeout still wins.
             permission_denied = denied.is_some() && !process.timed_out && !process.stopped;
+            // GitHub #1232: the refused call waits for Allow once / Deny; Allow runs it in a fresh guarded session.
+            if permission_denied
+                && denied_call == Some(true)
+                && let Some(call) = super::permission_denial::request(&agent, &process.stdout, &report.cwd, &task.paths)
+            {
+                report.pending_tool = Some(call);
+                report.session_id = Some(crate::native_guard::session_id()?);
+                report.session_established = false;
+            }
             // GitHub #624: plain text the CLI printed instead of JSON is the likeliest cause, so it is quoted.
             let plain=if text_seen {format!("\nthe CLI printed plain text instead of JSON events:\n{}",crate::coordinator::output_excerpt(&process.stdout,&process.stderr))} else {String::new()};
             return Err(denied.or(provider_error).unwrap_or_else(||format!("agent exit={:?}, termination_signal={:?}, timed_out={}; inspect retained logs{plain}",process.exit_code,process.termination_signal,process.timed_out)));

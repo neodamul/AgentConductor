@@ -34,6 +34,14 @@ pub async fn tool_decide(dir: &Path, id: &str, allow: bool, lifetime: i64) -> Re
         invalidate(&mut report, index, &mut store)?;
         report.tasks[index].approval_epoch = epoch;
         report.tasks[index].tool_request = Some(id.into());
+    } else if receipt.request.reason == DENIAL_REASON {
+        // GitHub #1232: Deny keeps the CLI's refusal as it was, with Reassign and Resume.
+        report.tasks[index].status = "permission_denied".into();
+        report.tasks[index].tool_request = None;
+        report.state = "blocked".into();
+        report.candidate = None;
+        report.tests.clear();
+        report.diff_hash = None;
     } else {
         report.tasks[index].status = "blocked".into();
         report.state = "blocked".into();
