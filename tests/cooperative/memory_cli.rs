@@ -147,3 +147,49 @@ fn memory_cli_publishes_reads_discovers_and_deduplicates_scoped_checkpoints() {
     drop(store);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn malformed_memory_and_checkpoint_requests_do_not_create_a_run() {
+    let (root, store, _) = setup();
+    let home = root.join("private-home");
+    std::fs::create_dir(&home).unwrap();
+    let missing = root.join("no-such-run");
+    let packet = root.join("invalid-packet.json");
+    std::fs::write(&packet, "{bad json").unwrap();
+    for args in [
+        vec!["memory-publish", "not-a-port", packet.to_str().unwrap()],
+        vec!["memory-read", "not-a-port", "id"],
+        vec!["memory-import", missing.to_str().unwrap(), "1", "id"],
+        vec![
+            "checkpoint-issue",
+            missing.to_str().unwrap(),
+            packet.to_str().unwrap(),
+        ],
+        vec![
+            "checkpoint-poll",
+            missing.to_str().unwrap(),
+            packet.to_str().unwrap(),
+        ],
+        vec![
+            "checkpoint-ack",
+            missing.to_str().unwrap(),
+            packet.to_str().unwrap(),
+        ],
+        vec![
+            "checkpoint-report",
+            missing.to_str().unwrap(),
+            packet.to_str().unwrap(),
+        ],
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_agentconductor"))
+            .args(&args)
+            .env("HOME", &home)
+            .env_remove("AGENTMEMORY_SECRET")
+            .output()
+            .unwrap();
+        assert!(!output.status.success(), "accepted {args:?}");
+        assert!(!missing.exists());
+    }
+    drop(store);
+    std::fs::remove_dir_all(root).unwrap();
+}
