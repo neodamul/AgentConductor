@@ -192,7 +192,9 @@ function bindAppearanceSettings({q, request, notice, epoch, loadSignal, loadUpda
         transport:q('signal-transport').value, port:Number(q('signal-port').value),
       }});
       await request({kind:'set_update_settings', repository:q('update-repository').value.trim(),
-        channel:q('update-channel').value, verifier_timeout:Number(q('verifier-timeout').value)});
+        channel:q('update-channel').value, verifier_timeout:Number(q('verifier-timeout').value),
+        activity_details:q('activity-details').checked});
+      acActivityDetails(q('activity-details').checked);
       failure = null;
       dialog.close('confirm');
       notice(() => acMessage('startup.settings_saved'));

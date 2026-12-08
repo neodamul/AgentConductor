@@ -131,6 +131,11 @@ function acCoordinatorFallbackText(route) {
   return acMessage('room.coordinator_fallback_detail', {from:route.from,to:route.to,reason}) + reset;
 }
 
+// GitHub #1219: one attribute on the root switches the activity log between summaries and details.
+function acActivityDetails(on) {
+  document.documentElement.dataset.activityDetails = on === false ? 'off' : 'on';
+}
+
 // #1165: localize the icon and expose the state on the control that owns the action.
 function acDisclosure(icon, open, prefix, control = icon) {
   icon.classList.add('disclosure');

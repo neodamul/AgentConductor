@@ -1389,6 +1389,8 @@
   "startup.update_channel_beta": "Beta",
   "startup.verifier_timeout": "Tool check timeout · seconds",
   "startup.verifier_timeout_hint": "How long to wait for the Git status check before an agent's tool call is allowed. Raise it if tool calls are denied because the repository is large or Git is slow.",
+  "startup.activity_details": "Show activity log details",
+  "startup.activity_details_hint": "Off shows only the title of each activity entry; warnings and errors keep one line. The coordinator report is unchanged.",
   "startup.update_channel_hint": "Stable offers published releases only. Beta also offers prereleases such as 0.2.0-Beta1.",
   "startup.update_channel_stable": "Stable",
   "startup.update_repository": "GitHub repository",

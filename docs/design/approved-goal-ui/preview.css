@@ -531,3 +531,5 @@ button.add{font-family:inherit;cursor:pointer;line-height:inherit}button.add:hov
 .goal-list-row .goal-row-toggle.disclosure,.instruction-toggle.disclosure{margin-left:0}
 @media (prefers-reduced-motion:reduce){.disclosure::before{transition:none}}
 .task-detail-content .instruction-toggle.disclosure{display:inline-flex}
+/* GitHub #1219: the activity-details switch sits on one line. */
+.utility-panel label.settings-check{display:flex;align-items:center;gap:8px}.utility-panel label.settings-check input{width:auto;margin:0}
