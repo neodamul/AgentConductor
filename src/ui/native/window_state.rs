@@ -60,11 +60,14 @@ pub fn clamp(state: WindowState, monitors: &[Monitor]) -> Option<WindowState> {
         return None;
     }
     let monitor = monitors.iter().find(|m| {
-        let left = state.x.max(m.x);
-        let right = (state.x + GRIP_WIDTH).min(m.x + m.width as i32);
-        let top = state.y.max(m.y);
-        let bottom = (state.y + GRIP_HEIGHT).min(m.y + m.height as i32);
-        right - left >= GRIP_WIDTH.min(m.width as i32) && bottom - top >= GRIP_HEIGHT
+        let left = i64::from(state.x).max(i64::from(m.x));
+        let right =
+            (i64::from(state.x) + i64::from(GRIP_WIDTH)).min(i64::from(m.x) + i64::from(m.width));
+        let top = i64::from(state.y).max(i64::from(m.y));
+        let bottom =
+            (i64::from(state.y) + i64::from(GRIP_HEIGHT)).min(i64::from(m.y) + i64::from(m.height));
+        right - left >= i64::from(GRIP_WIDTH).min(i64::from(m.width))
+            && bottom - top >= i64::from(GRIP_HEIGHT)
     })?;
     let fit_width = f64::from(monitor.width) / monitor.scale;
     let fit_height = f64::from(monitor.height) / monitor.scale;
