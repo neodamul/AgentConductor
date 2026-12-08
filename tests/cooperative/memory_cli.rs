@@ -25,6 +25,7 @@ fn daemon(memory: Value) -> (u16, std::thread::JoinHandle<()>) {
                     Err(error) => panic!("{error}"),
                 }
             };
+            client.set_nonblocking(false).unwrap();
             client
                 .set_read_timeout(Some(Duration::from_secs(5)))
                 .unwrap();

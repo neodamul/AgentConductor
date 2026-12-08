@@ -24,3 +24,103 @@ fn a_report_that_records_a_blocking_issue_is_found_and_non_blocking_notes_are_no
     );
     assert!(blocking_findings("## Blockers\n\n1. Race in scheduler\n").is_some());
 }
+
+#[path = "support/workflow.rs"]
+mod support;
+
+fn writer(root: &std::path::Path) -> String {
+    let executable = root.join(if cfg!(windows) {
+        "verification-writer.exe"
+    } else {
+        "verification-writer"
+    });
+    let result = std::process::Command::new("rustc")
+        .arg(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/support/verification_writer.rs"
+        ))
+        .arg("-o")
+        .arg(&executable)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    executable.to_string_lossy().into()
+}
+
+#[tokio::test]
+async fn blocking_finding_is_attributed_to_the_named_task_and_prevents_approval() {
+    use agentconductor::workflow;
+    use std::fs;
+
+    let (root, mut plan) = support::setup("worktree");
+    let project = root.join("repo");
+    let run = root.join("run");
+    let mut verifier = plan.agents[0].clone();
+    verifier.id = "reporter".into();
+    verifier.executable = writer(&root);
+    verifier.args = vec![
+        "verification.md".into(),
+        "# Verification\n\n## Blocking issues\n\n- one.txt has an unresolved correctness finding.\n\n## Non-blocking\n\n- Formatting note.\n".into(),
+    ];
+    plan.agents.push(verifier);
+    plan.tasks[2].agent = "reporter".into();
+    plan.tasks[2].paths = vec!["verification.md".into()];
+    plan.tasks[2].prompt = "verification.md".into();
+    for task in &mut plan.tasks {
+        task.test_command = vec!["git".into(), "diff".into(), "--check".into()];
+    }
+    let report = workflow::run(plan, &project, &run, 5).await.unwrap();
+    assert_eq!(report.state, "failed");
+    assert!(
+        report
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("blocking issue for one.txt"),
+        "{:?}",
+        report.error
+    );
+    assert_eq!(report.tests.len(), 4);
+    let finding = &report.tests[3];
+    assert_eq!(finding.task, "one.txt");
+    assert_eq!(finding.exit_code, Some(1));
+    let evidence = fs::read_to_string(&finding.stderr).unwrap();
+    assert!(evidence.contains("one.txt has an unresolved correctness finding"));
+    assert!(!evidence.contains("Formatting note"));
+    assert!(workflow::approve(&run, &report.candidate.unwrap().commit).is_err());
+    assert!(!project.join("one.txt").exists());
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn a_successful_test_that_mutates_a_candidate_cannot_approve_that_candidate() {
+    use agentconductor::workflow;
+    use std::fs;
+
+    let (root, mut plan) = support::setup("worktree");
+    let project = root.join("repo");
+    let run = root.join("run");
+    plan.tasks[0].test_command = vec![
+        writer(&root),
+        "one.txt".into(),
+        "test changed working files".into(),
+    ];
+    let report = workflow::run(plan, &project, &run, 5).await.unwrap();
+    assert_eq!(report.state, "failed");
+    assert!(
+        report
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("test commands modified candidate files")
+    );
+    assert!(report.tests.iter().all(|test| test.exit_code == Some(0)));
+    assert_eq!(report.tests.len(), 3);
+    assert!(workflow::approve(&run, &report.candidate.unwrap().commit).is_err());
+    assert!(!project.join("one.txt").exists());
+    fs::remove_dir_all(root).unwrap();
+}

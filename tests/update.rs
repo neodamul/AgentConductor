@@ -81,3 +81,53 @@ fn the_running_executable_is_moved_aside_and_replaced() {
 fn release_body_is_present_as_text_even_before_a_check() {
     assert!(update::status()["notes"].is_string());
 }
+
+#[cfg(target_os = "macos")]
+#[test]
+fn a_bundled_update_replaces_the_bundle_and_cleans_its_own_backup_on_startup() {
+    use std::{fs, process::Command};
+
+    let root = scratch("bundle-replace");
+    let bundle = root.join("installed/AgentConductor.app");
+    let executable = bundle.join("Contents/MacOS/agentconductor");
+    fs::create_dir_all(executable.parent().unwrap()).unwrap();
+    fs::write(&executable, "previous bundle").unwrap();
+    let package = root.join("package");
+    fs::create_dir(&package).unwrap();
+    assert!(
+        update::replace(&executable, &package)
+            .unwrap_err()
+            .contains("no AgentConductor.app")
+    );
+    assert_eq!(fs::read(&executable).unwrap(), b"previous bundle");
+    let fresh = package.join("AgentConductor.app/Contents/MacOS/agentconductor");
+    fs::create_dir_all(fresh.parent().unwrap()).unwrap();
+    fs::copy(env!("CARGO_BIN_EXE_agentconductor"), &fresh).unwrap();
+    update::replace(&executable, &package).unwrap();
+
+    let backup = update::leftover(&bundle);
+    assert_eq!(
+        fs::read(backup.join("Contents/MacOS/agentconductor")).unwrap(),
+        b"previous bundle"
+    );
+    let unrelated = root.join("installed/Unrelated.app.old");
+    fs::create_dir(&unrelated).unwrap();
+    let mut previous = Command::new("/usr/bin/true").spawn().unwrap();
+    let pid = previous.id();
+    assert!(previous.wait().unwrap().success());
+    let result = Command::new(&executable)
+        .arg("--help")
+        .env(update::WAIT_PID, pid.to_string())
+        .env("HOME", root.join("home"))
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert!(executable.is_file());
+    assert!(!backup.exists());
+    assert!(unrelated.is_dir());
+    fs::remove_dir_all(root).unwrap();
+}
