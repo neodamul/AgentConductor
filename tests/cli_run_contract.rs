@@ -156,3 +156,6 @@ mod services;
 
 #[path = "cli_contract/planning.rs"]
 mod planning;
+
+#[path = "cli_contract/recovery.rs"]
+mod recovery;
