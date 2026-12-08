@@ -145,9 +145,12 @@ pub(super) async fn run_json_attempt(
             &log_dir,
             stop_file.as_deref(),
             observed_at,
-            |stop| process::run_until(spec, stop),
+            |stop| finish_after_result(spec, stop, profile, field, signal_grace),
         )
         .await?;
+        // GitHub #1235: the CLI printed its answer and was stopped only because it did not exit.
+        let answered = result.stopped
+            && fs::read_to_string(dir.join(RESULT_STOP)).is_ok_and(|reason| reason == "result");
         if let Some((observed, now)) = capture.as_mut()
             && let Some(restriction) =
                 retry_restriction.or_else(|| fallback::process_restriction(profile, &result, *now))
@@ -179,7 +182,9 @@ pub(super) async fn run_json_attempt(
             fs::write(&task_file, &prompt).map_err(|e| e.to_string())?;
             continue;
         }
-        let outcome = if result.exit_code != Some(0) || result.timed_out || result.stopped {
+        let outcome = if answered {
+            read_profile_document(profile, &result.stdout, field)
+        } else if result.exit_code != Some(0) || result.timed_out || result.stopped {
             Err(failure("coordinator", &result))
         } else {
             read_profile_document(profile, &result.stdout, field)
@@ -218,6 +223,49 @@ pub(super) async fn run_json_attempt(
             }
             outcome => return outcome,
         }
+    }
+}
+
+/// GitHub #1235: the attempt's own stop file; "result" means the answer arrived and the CLI did not exit.
+const RESULT_STOP: &str = "result.stop";
+
+/// Runs one attempt. Once stdout holds the profile's answer, the CLI gets `grace` to exit and is then stopped,
+/// so an answer is never lost to the attempt timeout. The caller's stop file still stops it at once.
+async fn finish_after_result(
+    spec: ProcessSpec,
+    stop: Option<PathBuf>,
+    profile: &AgentProfile,
+    field: &str,
+    grace: Duration,
+) -> Result<process::ProcessResult, String> {
+    let dir = spec.log_dir.parent().ok_or("attempt logs need a parent")?;
+    let own = dir.join(RESULT_STOP);
+    let _ = fs::remove_file(&own);
+    let stdout = spec.log_dir.join("stdout.jsonl");
+    let watch = async {
+        let mut seen = 0;
+        loop {
+            tokio::time::sleep(Duration::from_secs(1)).await;
+            if stop.as_ref().is_some_and(|p| p.exists()) {
+                let _ = fs::write(&own, "stop");
+                return;
+            }
+            let size = fs::metadata(&stdout).map_or(0, |m| m.len());
+            if size != seen {
+                seen = size;
+                if read_profile_document(profile, &stdout, field).is_ok() {
+                    tokio::time::sleep(grace).await;
+                    let _ = fs::write(&own, "result");
+                    return;
+                }
+            }
+        }
+    };
+    let run = process::run_until(spec, Some(own.clone()));
+    tokio::pin!(run);
+    tokio::select! {
+        result = &mut run => result,
+        () = watch => run.await,
     }
 }
 

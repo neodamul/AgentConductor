@@ -115,7 +115,16 @@ fn log_tail(path: &Path, limit: u64) -> String {
     let _ = file.seek(SeekFrom::Start(len.saturating_sub(limit)));
     let mut bytes = vec![];
     let _ = file.take(limit).read_to_end(&mut bytes);
-    String::from_utf8_lossy(&bytes).trim().to_string()
+    // GitHub #1235: a tail cut inside a multi-byte character starts at the next whole character.
+    let start = if len > limit {
+        bytes
+            .iter()
+            .position(|b| b & 0xC0 != 0x80)
+            .unwrap_or(bytes.len())
+    } else {
+        0
+    };
+    String::from_utf8_lossy(&bytes[start..]).trim().to_string()
 }
 
 /// GitHub #341: the end of what a CLI printed, stdout and stderr labeled apart, for a failure that stopped reading it.
