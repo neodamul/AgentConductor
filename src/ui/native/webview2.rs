@@ -22,18 +22,20 @@ window.__acRequest=(body)=>new Promise((resolve,reject)=>{const id=++next;pendin
 /// underneath, as the system does.
 fn snapshot(window: &Window, normal: &mut Option<WindowState>) -> Option<WindowState> {
     let (maximized, fullscreen) = (window.is_maximized(), window.fullscreen().is_some());
-    if !maximized && !fullscreen && !window.is_minimized() {
-        if let Ok(position) = window.outer_position() {
-            let size = window.inner_size().to_logical::<f64>(window.scale_factor());
-            *normal = Some(WindowState {
-                x: position.x,
-                y: position.y,
-                width: size.width,
-                height: size.height,
-                maximized: false,
-                fullscreen: false,
-            });
-        }
+    if !maximized
+        && !fullscreen
+        && !window.is_minimized()
+        && let Ok(position) = window.outer_position()
+    {
+        let size = window.inner_size().to_logical::<f64>(window.scale_factor());
+        *normal = Some(WindowState {
+            x: position.x,
+            y: position.y,
+            width: size.width,
+            height: size.height,
+            maximized: false,
+            fullscreen: false,
+        });
     }
     normal.map(|state| WindowState {
         maximized,
@@ -218,18 +220,17 @@ pub fn open(room: Arc<super::super::Room>) -> Result<(), String> {
             _ => {}
         }
         let exiting = *control == ControlFlow::Exit;
-        if let Some(at) = save_at.filter(|_| !exiting) {
-            if Instant::now() < at {
-                *control = ControlFlow::WaitUntil(at);
-                return;
-            }
+        if let Some(at) = save_at.filter(|_| !exiting)
+            && Instant::now() < at
+        {
+            *control = ControlFlow::WaitUntil(at);
+            return;
         }
-        if save_at.take().is_some() || exiting {
-            if let (Some(path), Some(state)) = (&state_path, snapshot(&window, &mut normal)) {
-                if let Err(error) = window_state::save(path, &state) {
-                    eprintln!("window state save failed: {error}");
-                }
-            }
+        if (save_at.take().is_some() || exiting)
+            && let (Some(path), Some(state)) = (&state_path, snapshot(&window, &mut normal))
+            && let Err(error) = window_state::save(path, &state)
+        {
+            eprintln!("window state save failed: {error}");
         }
     });
     Ok(())
