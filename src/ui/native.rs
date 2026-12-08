@@ -14,6 +14,7 @@ mod cocoa;
 /// Windows uses the system WebView2 runtime and the same request contract as WKWebView.
 #[cfg(windows)]
 mod webview2;
+mod window_state;
 
 #[cfg(target_os = "macos")]
 pub fn open(room: Arc<super::Room>, _: Surface) -> Result<(), String> {
