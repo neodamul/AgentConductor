@@ -78,3 +78,39 @@ fn memory_outbox_batches_are_ordered_and_delivery_never_discards_unseen_items() 
     assert!(db.recall("   ").unwrap().is_empty());
     assert!(!db.recall("observation 129").unwrap().is_empty());
 }
+
+#[test]
+fn corrupted_persisted_json_is_reported_without_fabricating_audit_evidence() {
+    let root = std::env::temp_dir().join(format!(
+        "ac-state-corruption-{}",
+        agentconductor::native_guard::session_id().unwrap()
+    ));
+    std::fs::create_dir(&root).unwrap();
+    let path = root.join("state.sqlite");
+    let mut store = Store::open(&path).unwrap();
+    store
+        .record("evidence", &json!({"safe":true}), "audit summary")
+        .unwrap();
+    let raw = rusqlite::Connection::open(&path).unwrap();
+    raw.execute(
+        "UPDATE documents SET value = ?1 WHERE key = ?2",
+        ["{broken", "evidence"],
+    )
+    .unwrap();
+    raw.execute(
+        "UPDATE audit SET payload = ?1 WHERE event = ?2",
+        ["{broken", "evidence"],
+    )
+    .unwrap();
+    assert!(store.document("evidence").is_err());
+    assert!(store.optional_document("evidence").is_err());
+    assert!(store.audit("evidence", 10).is_err());
+    let history = store.history(10).unwrap();
+    assert_eq!(history.len(), 1);
+    assert!(history[0]["payload"].is_null());
+    assert_eq!(history[0]["summary"], "audit summary");
+    assert!(store.audit_of(&["evidence"], 10).unwrap()[0]["payload"].is_null());
+    assert_eq!(store.count_events(&["evidence"]).unwrap(), 1);
+    drop((raw, store));
+    std::fs::remove_dir_all(root).unwrap();
+}
