@@ -34,9 +34,13 @@
       "stage": "auth_probe",
       "any": [
         "authentication required",
-        "401",
+        "http 401:",
+        "status 401:",
         "unauthorized",
-        "token",
+        "token expired",
+        "token has expired",
+        "refresh token was revoked",
+        "invalid access token",
         "sign in again",
         "log in again"
       ]

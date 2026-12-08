@@ -265,3 +265,43 @@ fn claude_auth_probe_requires_explicit_logged_out_at_structured_boundary() {
     obs.payload = &payload;
     assert_eq!(policy.decide(&obs).kind, Kind::TaskFailure);
 }
+
+#[test]
+fn codex_quota_probe_requires_authentication_evidence_not_generic_token_wording() {
+    let policy = policy_for(&profile("codex"));
+    for detail in [
+        "Token count response was malformed",
+        "Unexpected counter value 401 in token metadata",
+    ] {
+        let decision = policy.decide(&Observation::text(Stage::AuthProbe, detail, 100));
+        assert_eq!(
+            (decision.kind, decision.action),
+            (Kind::TaskFailure, Action::Fail),
+            "{detail}"
+        );
+        assert_eq!(
+            agentconductor::quota::codex_rate_limit_error(detail),
+            agentconductor::ui::messages::text("failure.codex.quota_query"),
+            "{detail}"
+        );
+    }
+    for detail in [
+        "Access token expired",
+        "Refresh token was revoked",
+        "HTTP 401: request rejected",
+        "401 Unauthorized",
+    ] {
+        let decision = policy.decide(&Observation::text(Stage::AuthProbe, detail, 100));
+        assert_eq!(
+            (decision.kind, decision.action),
+            (Kind::SignedOut, Action::Block),
+            "{detail}"
+        );
+        assert_eq!(decision.message, "failure.codex.signed_out");
+        assert!(decision.restriction.is_none());
+    }
+    let payload = json!({"error":{"status":401, "message":"request rejected"}});
+    let mut obs = Observation::text(Stage::AuthProbe, "", 100);
+    obs.payload = &payload;
+    assert_eq!(policy.decide(&obs).kind, Kind::SignedOut);
+}
