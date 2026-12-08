@@ -1,5 +1,17 @@
-use agentconductor::availability::{detect, parse_time};
-use serde_json::json;
+use agentconductor::{
+    availability::{Restriction, parse_time},
+    failure_policy::{Observation, Stage, UNREACHABLE_RETRY_SECONDS, policy_for},
+    plan::AgentProfile,
+};
+use serde_json::{Value, json};
+
+fn detect(payload: &Value, text: &str, now: i64) -> Option<Restriction> {
+    let profile: AgentProfile =
+        serde_json::from_value(json!({"id":"custom","executable":"x","args":[]})).unwrap();
+    let mut obs = Observation::text(Stage::Agent, text, now);
+    obs.payload = payload;
+    policy_for(&profile).decide(&obs).restriction
+}
 
 #[test]
 fn quota_reset_is_exact_and_ambiguous_prose_needs_manual_schedule() {
@@ -130,7 +142,7 @@ fn unreachable_endpoints_are_provider_agnostic_restrictions() {
         assert_eq!(restriction.source, "unreachable");
         assert_eq!(
             restriction.available_at,
-            Some(100 + agentconductor::availability::UNREACHABLE_RETRY_SECONDS)
+            Some(100 + UNREACHABLE_RETRY_SECONDS)
         );
     }
     for text in [

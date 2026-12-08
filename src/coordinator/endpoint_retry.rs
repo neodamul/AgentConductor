@@ -1,7 +1,7 @@
 //! Provider-neutral handling of explicit retry events and connection failures.
 use crate::{
-    agent_settings::RetryEvent,
-    availability::{self, Restriction},
+    availability::Restriction,
+    failure_policy::{Action, Decision, Kind, Observation, RetrySequence, Stage, policy_for},
     plan::AgentProfile,
 };
 use serde_json::Value;
@@ -13,40 +13,6 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 
 const MAX_EVENT: usize = 1024 * 1024;
 const CHUNK: usize = 64 * 1024;
-
-fn sequence(profile: &AgentProfile) -> Option<RetrySequence> {
-    let rule = crate::agent_settings::settings_for(profile.parser, profile.agent_settings.as_ref())
-        .ok()??
-        .retry_event?;
-    Some(RetrySequence {
-        rule,
-        consecutive: 0,
-    })
-}
-
-struct RetrySequence {
-    rule: RetryEvent,
-    consecutive: usize,
-}
-
-impl RetrySequence {
-    fn observe(&mut self, event: &Value, now: i64) -> Option<Restriction> {
-        if event["type"].as_str() != Some(&self.rule.event_type) {
-            return None;
-        }
-        let error = event
-            .pointer(&self.rule.error_pointer)
-            .unwrap_or(&Value::Null);
-        let found = availability::detect(error, &error.to_string(), now)
-            .filter(|r| r.source == "unreachable");
-        if found.is_some() {
-            self.consecutive += 1;
-        } else {
-            self.consecutive = 0;
-        }
-        found.filter(|_| self.consecutive >= self.rule.consecutive.max(1))
-    }
-}
 
 async fn monitor(
     mut retry: RetrySequence,
@@ -66,7 +32,7 @@ async fn monitor(
         let stop = if user_stop.is_some_and(Path::exists) {
             Some("operator stop")
         } else {
-            detected.as_ref().map(|_| "provider unreachable")
+            detected.as_ref().map(|_| "provider restriction")
         };
         if let Some(reason) = stop
             && tokio::fs::write(stop_marker, reason.as_bytes())
@@ -91,7 +57,7 @@ async fn monitor(
                     if !discarding && let Ok(event) = serde_json::from_slice(&pending) {
                         detected = retry.observe(&event, now + started.elapsed().as_secs() as i64);
                     } else {
-                        retry.consecutive = 0;
+                        retry.reset();
                     }
                     pending.clear();
                     discarding = false;
@@ -119,7 +85,9 @@ where
     F: FnOnce(Option<PathBuf>) -> Fut,
     Fut: std::future::Future<Output = Result<T, String>>,
 {
-    let Some(rule) = sequence(profile).filter(|_| !user_stop.is_some_and(Path::exists)) else {
+    let Some(rule) =
+        RetrySequence::for_profile(profile).filter(|_| !user_stop.is_some_and(Path::exists))
+    else {
         return run(user_stop.map(Path::to_path_buf))
             .await
             .map(|result| (result, None));
@@ -138,11 +106,12 @@ where
     ))
 }
 
-pub(crate) fn process_restriction(
+pub(crate) fn process_failure(
     profile: &AgentProfile,
     result: &crate::process::ProcessResult,
     now: i64,
-) -> Option<Restriction> {
+    stage: Stage,
+) -> Option<Decision> {
     if result.stopped || result.timed_out {
         return None;
     }
@@ -151,14 +120,15 @@ pub(crate) fn process_restriction(
         return None;
     }
     let stdout = super::log_tail(&result.stdout, 64 * 1024);
-    let mut retry = sequence(profile);
-    let mut restriction = None;
+    let mut retry = RetrySequence::for_profile(profile);
+    let policy = policy_for(profile);
+    let mut decision: Option<Decision> = None;
     let mut retry_restriction = None;
     for line in stdout.lines() {
         if let Some(retry) = retry.as_mut()
             && let Ok(raw) = serde_json::from_str(line)
         {
-            retry_restriction = retry.observe(&raw, now).or(retry_restriction);
+            retry_restriction = retry.decide(&raw, now).or(retry_restriction);
         }
         let mut decoder = crate::protocol::Decoder::for_profile(profile, 128 * 1024);
         let Ok(events) = decoder.push(format!("{line}\n").as_bytes()) else {
@@ -169,19 +139,30 @@ pub(crate) fn process_restriction(
                 return None;
             }
             if event.kind == crate::protocol::EventKind::Error {
-                restriction = availability::detect(&event.payload, &event.payload.to_string(), now)
-                    .or(restriction);
+                let detail = event.payload.to_string();
+                let mut obs = Observation::text(stage, &detail, now);
+                obs.payload = &event.payload;
+                let found = policy.decide(&obs);
+                if found.action == Action::Block
+                    || found.restriction.is_some()
+                        && decision.as_ref().is_none_or(|d| d.action != Action::Block)
+                {
+                    decision = Some(found);
+                }
             }
         }
     }
-    restriction.or_else(|| {
+    decision.or_else(|| {
         if result.exit_code == Some(0) {
             return None;
         }
         retry_restriction
-            .or_else(|| availability::detect(&Value::Null, &stderr, now))
             .or_else(|| {
-                if profile.parser != crate::protocol::Provider::Custom {
+                let found = policy.decide(&Observation::text(stage, &stderr, now));
+                (found.restriction.is_some() || found.action == Action::Block).then_some(found)
+            })
+            .or_else(|| {
+                if !policy.read_plain_stdout() {
                     return None;
                 }
                 stdout
@@ -189,8 +170,9 @@ pub(crate) fn process_restriction(
                     .rev()
                     .filter(|line| serde_json::from_str::<Value>(line).is_err())
                     .find_map(|line| {
-                        availability::detect(&Value::Null, line, now)
-                            .filter(|r| r.source == "unreachable")
+                        let found = policy.decide(&Observation::text(stage, line, now));
+                        (found.kind == Kind::Unreachable || found.action == Action::Block)
+                            .then_some(found)
                     })
             })
     })

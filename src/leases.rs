@@ -9,11 +9,6 @@ pub use wait::LeaseWait;
 
 /// Only an actual lock conflict is eligible for the operator's retry prompt.
 pub const CONTENTION: &str = "lease is held: another owner holds the lock";
-/// Classify the exact serialized contention error at existing String boundaries.
-pub fn is_contention(error: &str) -> bool {
-    error == CONTENTION
-}
-
 #[derive(Debug)]
 pub enum LeaseError {
     Held,

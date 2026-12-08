@@ -55,6 +55,7 @@ pub mod chat_context;
 pub mod desktop;
 
 pub mod executable;
+pub mod failure_policy;
 
 pub mod mcp;
 

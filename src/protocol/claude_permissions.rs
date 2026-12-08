@@ -138,6 +138,11 @@ impl Policy {
 pub fn is_policy_error(error: &str) -> bool {
     error.starts_with(POLICY_ERROR)
 }
+/// GitHub #1230: the CLI refused the agent's permission mode itself (not one task's tool), so every task of it would fail alike.
+pub fn refuses_agent(error: &str) -> bool {
+    error.contains(POLICY_ERROR)
+        && (error.contains("requested full_access") || error.contains("permission_mode_mismatch"))
+}
 pub fn profile_hash(profile: &crate::plan::AgentProfile) -> Result<String, String> {
     let mut profile = profile.clone();
     profile.catalog = None;

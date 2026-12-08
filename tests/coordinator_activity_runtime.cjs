@@ -51,7 +51,8 @@ const fixture = require('./coordinator_activity_fixture.cjs');
             activityFixture.reports.push({seq:3,at:Date.now(),kind:'review',text:'Replacement **summary**'});
             document.dispatchEvent(new Event('visibilitychange'));
             await until(()=>q('activity-report-summary').textContent.includes('Replacement'),'Folded new report');
-            const folded=toggle.getAttribute('aria-expanded')==='false'&&!q('activity-report-new').hidden
+            // GitHub #1217: the fold is the shared disclosure chevron with its state and label.
+            const folded=toggle.getAttribute('aria-expanded')==='false'&&toggle.classList.contains('disclosure')&&!toggle.classList.contains('open')&&!!toggle.getAttribute('aria-label')&&!toggle.textContent.trim()&&!q('activity-report-new').hidden
               &&localStorage.getItem('ac.activity.fold:/tmp/sim/fixture-goal')==='true';
             const fits=report.scrollWidth<=report.clientWidth+1&&timeline.scrollWidth<=timeline.clientWidth+1;
             return {above,badgeNew,newLabel,markdown,history,failedReportCurrent,scrolled,folded,fits,

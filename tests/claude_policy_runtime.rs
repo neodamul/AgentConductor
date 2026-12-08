@@ -213,3 +213,54 @@ fn asynchronous_registration_verification_surfaces_policy_mismatch_without_block
     drop(startup);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn one_full_access_refusal_holds_the_agent_and_the_operator_switches_to_native_callback() {
+    // GitHub #1230: the refusal is reported once; the agent's other tasks wait, and only an explicit switch changes the mode.
+    let (root, mut plan) = support::setup("shared");
+    let mut agent = profile(&root, "default");
+    agent.max_sessions = 1;
+    plan.tasks.truncate(2);
+    for task in &mut plan.tasks {
+        task.agent = agent.id.clone();
+        task.test_command = vec![agent.executable.clone(), "test".into()];
+    }
+    plan.agents = vec![agent.clone()];
+    let run = root.join("run");
+    let report = workflow::run(plan, &root.join("repo"), &run, 5)
+        .await
+        .unwrap();
+    assert_eq!(report.state, "blocked");
+    let statuses: Vec<_> = report.tasks.iter().map(|t| t.status.as_str()).collect();
+    assert!(
+        statuses.contains(&"permission_denied") && statuses.contains(&"blocked"),
+        "{statuses:?}"
+    );
+    let held = report.tasks.iter().find(|t| t.status == "blocked").unwrap();
+    assert_eq!(held.attempt, 0, "the held task never started a CLI");
+    assert!(agentconductor::protocol::claude_permissions::refuses_agent(
+        held.error.as_deref().unwrap()
+    ));
+
+    assert!(workflow::use_native_callback(&run, "missing").is_err());
+    workflow::use_native_callback(&run, &agent.id).unwrap();
+    let switched = workflow::load(&run).unwrap();
+    let pinned = &switched.plan.agents[0];
+    assert_eq!(pinned.permission_mode, "native_callback");
+    assert_eq!(
+        pinned.args,
+        adapters::invocation(Provider::Claude, None, "{task_file}")
+            .unwrap()
+            .args
+    );
+    assert!(switched.tasks.iter().all(|t| t.session_id.is_none()));
+    assert_eq!(
+        switched.state, "blocked",
+        "the switch itself starts nothing"
+    );
+    assert!(
+        workflow::use_native_callback(&run, &agent.id).is_err(),
+        "only a full-access agent switches"
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}

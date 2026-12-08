@@ -3,7 +3,11 @@
 #[cfg(any(target_os = "macos", windows))]
 #[tokio::test]
 async fn a_slow_cli_is_waited_for_and_a_stuck_one_names_the_limit() {
-    use agentconductor::{plan::AgentProfile, quota};
+    use agentconductor::{
+        plan::AgentProfile,
+        quota,
+        ui::messages::{render, text},
+    };
     use std::time::Duration;
     let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
     std::fs::create_dir(&root).unwrap();
@@ -40,8 +44,17 @@ async fn a_slow_cli_is_waited_for_and_a_stuck_one_names_the_limit() {
     )
     .await
     .unwrap_err();
-    assert!(error.contains("before /usage"), "{error}");
-    assert!(error.contains("after 2 s"), "{error}");
+    assert_eq!(
+        error,
+        render(
+            "failure.claude.usage_timeout",
+            &[
+                ("stage", text("failure.claude.usage_prompt")),
+                ("seconds", "2"),
+                ("unread", "")
+            ]
+        )
+    );
     // GitHub #295: a screen that was read but not understood is named, not hidden behind the timeout.
     let unread = AgentProfile {
         environment: [("AC_QUOTA_ENTERPRISE".to_string(), "zero".to_string())].into(),
@@ -51,7 +64,7 @@ async fn a_slow_cli_is_waited_for_and_a_stuck_one_names_the_limit() {
         quota::query_claude_within(&unread, &root.join("unread"), &root, Duration::from_secs(3))
             .await
             .unwrap_err();
-    assert!(error.contains("after /usage"), "{error}");
+    assert!(error.contains("/usage"), "{error}");
     assert!(
         error.contains("allocated budget must be positive"),
         "{error}"
@@ -66,7 +79,10 @@ async fn a_slow_cli_is_waited_for_and_a_stuck_one_names_the_limit() {
     )
     .await
     .unwrap_err();
-    assert!(error.contains("not understood after /usage"), "{error}");
+    assert!(
+        error.contains("allocated budget must be positive"),
+        "{error}"
+    );
     assert!(error.contains("/login"), "{error}");
     assert!(
         started.elapsed() < Duration::from_secs(30),
@@ -87,10 +103,7 @@ async fn a_slow_cli_is_waited_for_and_a_stuck_one_names_the_limit() {
     )
     .await
     .unwrap_err();
-    assert!(
-        error.contains("not signed in or the login expired"),
-        "{error}"
-    );
+    assert_eq!(error, text("failure.claude.signed_out"));
     assert!(started.elapsed() < Duration::from_secs(20));
     std::fs::remove_dir_all(root).unwrap();
 }

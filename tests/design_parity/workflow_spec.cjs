@@ -67,7 +67,9 @@ module.exports=[
   ]),
   // GitHub #1033: the tool check timeout field and its hint in Settings.
   ...[['verifier-timeout', '#mock-verifier-timeout', '#start-verifier-timeout', ['fontSize', 'paddingTop', 'paddingLeft', 'borderTopWidth', 'borderTopColor', 'borderTopLeftRadius', 'backgroundColor', 'color']],
-    ['verifier-timeout-label', 'label:has(#mock-verifier-timeout)', 'label:has(#start-verifier-timeout)', ['fontSize', 'color']]].map(([name, mock, app, props]) => ({ name: `settings-${name}`, props, keys: ['height', ...props], pixel: false,
+    ['verifier-timeout-label', 'label:has(#mock-verifier-timeout)', 'label:has(#start-verifier-timeout)', ['fontSize', 'color']],
+    // GitHub #1219: the activity-details switch is one row: checkbox, then its label.
+    ['activity-details-label', 'label:has(#mock-activity-details)', 'label:has(#start-activity-details)', ['fontSize', 'color', 'flexDirection', 'alignItems', 'columnGap']]].map(([name, mock, app, props]) => ({ name: `settings-${name}`, props, keys: ['height', ...props], pixel: false,
     mock: { url: '?theme=light#0', run: "openSidePanel('settings-panel')", selector: mock }, app: { run: "document.getElementById('start-settings-button').click()", selector: app } })),
   // #998: the close glyph uses 18px, not the mock's 22px, because type-scale-chat allows only the mock's text scale; its box and color match.
   // #998: inside the coordinator chat slide-over the heading divider, context line, opening card and composer follow the design.

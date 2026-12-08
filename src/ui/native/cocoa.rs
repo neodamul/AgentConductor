@@ -2,6 +2,7 @@ mod brand;
 mod callbacks;
 use callbacks::bridge_delegate;
 mod close;
+mod frame;
 mod menu;
 use std::{
     ffi::{CStr, CString, c_char, c_void},
@@ -257,13 +258,15 @@ pub fn open(room: Arc<super::super::Room>) -> Result<(), String> {
         );
     }
     close::register(delegate_class);
+    frame::register(delegate_class);
     // SAFETY: every method of the delegate class was added above.
     unsafe { objc_registerClassPair(delegate_class) };
     let delegate = send0(delegate_class, "new");
     send1(window, "setDelegate:", delegate);
     menu::install(app, window)?;
-    send0(window, "center");
+    frame::restore(window)?;
     send1(window, "makeKeyAndOrderFront:", std::ptr::null_mut());
+    frame::restore_full_screen(window)?;
     // SAFETY: objc_msgSend is cast to `activateIgnoringOtherApps:`'s `fn(Id, Sel, bool)`; `app` is live.
     unsafe {
         transmute::<unsafe extern "C" fn(), unsafe extern "C" fn(Id, Sel, bool)>(objc_msgSend)(

@@ -1,4 +1,4 @@
-use super::is_contention;
+use crate::failure_policy::lease_contention;
 use std::time::{Duration, Instant};
 
 /// Workflow jobs share one two-minute contention budget. Ordinary lock probes
@@ -24,7 +24,7 @@ impl LeaseWait {
     }
 
     fn delay<T>(&self, result: &Result<T, String>) -> Option<Duration> {
-        if !matches!(result, Err(error) if is_contention(error)) {
+        if !matches!(result, Err(error) if lease_contention(error)) {
             return None;
         }
         let remaining = self.deadline.saturating_duration_since(Instant::now());

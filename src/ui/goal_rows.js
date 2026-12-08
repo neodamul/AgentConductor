@@ -126,6 +126,8 @@ window.acGoalRows = (() => {
       AC_I18N.bind(result, () => acMessage('startup.goal_row_result')); result.onclick = () => showResult(ctx, s).catch(e => ctx.notice(e.message, true)); main.push(result);
     }
     main.push(...ctx.actions);
+    // GitHub #1214: the main actions share one row at the Tokens-button size, above the unchanged tools row.
+    const mainRow = document.createElement('div'); mainRow.className = 'goal-row-main-actions'; mainRow.append(...main);
     const actions = document.createElement('div'); actions.className = 'goal-row-actions';
     if (['phase', 'completed'].includes(s.progress?.stage)) {
       const tokens = iconButton('quiet small-button goal-tokens', CHART, 'startup.goal_row_tokens_label', s.slug, () => showUsage(ctx, s).catch(e => ctx.notice(e.message, true)));
@@ -137,7 +139,7 @@ window.acGoalRows = (() => {
     const trash = iconButton('goal-trash', TRASH, 'startup.goal_row_trash', s.slug, () => review(ctx, s));
     trash.disabled = ctx.busy(); folder.disabled = ctx.busy();
     const tools = document.createElement('div'); tools.className = 'goal-row-tools'; tools.append(actions, trash);
-    const side = document.createElement('div'); side.className = 'goal-row-side'; side.append(state, ...main, tools);
+    const side = document.createElement('div'); side.className = 'goal-row-side'; side.append(state, ...(main.length ? [mainRow] : []), tools);
     item.classList.add('goal-list-row'); item.replaceChildren(info, side);
   }
   // GitHub #1169: token usage by agent and by task; tasks that never reported usage stay out of the totals.

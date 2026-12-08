@@ -28,7 +28,7 @@ async fn workflow_refuses_to_spawn_a_resume_while_native_session_is_leased_elsew
     workflow::stop(&dir, "inspect session ownership").unwrap();
     let report = workflow::resume(&dir, 10).await.unwrap();
     assert_eq!(report.tasks[0].status, "failed");
-    assert!(agentconductor::leases::is_contention(
+    assert!(agentconductor::failure_policy::lease_contention(
         report.tasks[0].error.as_deref().unwrap()
     ));
     assert!(!report.tasks[0].artifacts.join("process").exists());

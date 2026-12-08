@@ -2,6 +2,50 @@
   "schema": "acio.agent/1",
   "preset": "codex",
   "label": "Codex",
+  "x-failures": [
+    {
+      "kind": "account_mode",
+      "stage": "auth_probe",
+      "any": [
+        "chatgpt authentication required"
+      ]
+    },
+    {
+      "kind": "signed_out",
+      "any": [
+        "Not logged in",
+        "401 Unauthorized",
+        "Your access token could not be refreshed"
+      ],
+      "status": [
+        401
+      ]
+    },
+    {
+      "kind": "account_quota",
+      "any": [
+        "Usage limit reached",
+        "You’ve hit your usage limit",
+        "You've hit your usage limit"
+      ]
+    },
+    {
+      "kind": "signed_out",
+      "stage": "auth_probe",
+      "any": [
+        "authentication required",
+        "http 401:",
+        "status 401:",
+        "unauthorized",
+        "token expired",
+        "token has expired",
+        "refresh token was revoked",
+        "invalid access token",
+        "sign in again",
+        "log in again"
+      ]
+    }
+  ],
   "capabilities": {
     "read_only": true,
     "workspace_write": true,

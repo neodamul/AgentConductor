@@ -30,6 +30,7 @@ fn main() {
             "partial-denied",
             "delayed-denied",
             "quota-noise-denied",
+            "human-denied",
             "missing",
         ]
         .contains(&mode.as_str())
@@ -63,6 +64,7 @@ fn main() {
                 || mode == "partial-denied"
                 || mode == "delayed-denied"
                 || mode == "quota-noise-denied"
+                || mode == "human-denied"
             {
                 "bypassPermissions"
             } else {
@@ -83,6 +85,12 @@ fn main() {
     }
     if mode == "quota-noise-denied" {
         eprintln!("Usage limit reached");
+    }
+    if mode == "human-denied" {
+        println!(
+            "{{\"type\":\"result\",\"is_error\":false,\"permission_denials\":[{{\"tool_name\":\"Bash\",\"tool_use_id\":\"t1\",\"tool_input\":{{\"command\":\"curl https://example.invalid\"}}}}]}}"
+        );
+        return;
     }
     if [
         "denied",

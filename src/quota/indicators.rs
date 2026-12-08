@@ -69,9 +69,14 @@ pub fn indicators(quotas: &Value, profiles: &[AgentProfile], language: &str, now
 
 /// GitHub #679 / #1079: states the popup explains in the user's language instead of showing the raw error.
 fn error_code(error: &Value) -> Option<&'static str> {
-    if error == super::NO_PROJECT_FOLDER {
+    if ["en", "ko"]
+        .iter()
+        .any(|lang| error == crate::ui::messages::in_language(lang, super::NO_PROJECT_FOLDER))
+    {
         Some("no_project_folder")
-    } else if error == super::SIGNED_OUT {
+    } else if ["en", "ko"].iter().any(|lang| {
+        error == crate::ui::messages::in_language(lang, crate::failure_policy::CLAUDE_SIGNED_OUT)
+    }) {
         Some("claude_signed_out")
     } else {
         None

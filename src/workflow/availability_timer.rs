@@ -10,10 +10,7 @@ pub struct AvailabilityTimer {
     pub at: i64,
     pub kind: String,
 }
-pub(super) fn fallback_due(r: &availability::Restriction, now: i64) -> bool {
-    !matches!(r.source.as_str(), "transient_capacity" | "manual_schedule")
-        && r.available_at.is_none_or(|at| at > now)
-}
+pub(super) use crate::failure_policy::fallback_due;
 fn fallback_wake(report: &Report, index: usize, current: i64) -> Option<i64> {
     let task = &report.plan.tasks[index];
     let mut policy = task.fallback_for(&report.plan.agents).ok().flatten();
@@ -108,7 +105,16 @@ pub(super) fn sync_availability(
     }
     for p in &report.plan.agents {
         let view = crate::quota::stored_for_run(store, p, current, dir)?;
-        if let Some(mut observed) = crate::quota::restriction(&view, current) {
+        let mut obs = crate::failure_policy::Observation::text(
+            crate::failure_policy::Stage::Quota,
+            "",
+            current,
+        );
+        obs.payload = &view;
+        if let Some(mut observed) = crate::failure_policy::policy_for(p)
+            .decide(&obs)
+            .restriction
+        {
             if let Some(old) = report.account_restrictions.get(p.quota_key()) {
                 if old.source == "manual_schedule" {
                     continue;

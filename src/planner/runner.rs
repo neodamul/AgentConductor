@@ -87,16 +87,24 @@ impl PlanningRun<'_> {
                 &stop,
             )
             .await?;
-            if let Some(restriction) =
-                crate::coordinator::fallback::process_restriction(profile, &result, chain.now())
-            {
+            if let Some(decision) = crate::coordinator::fallback::process_failure(
+                profile,
+                &result,
+                chain.now(),
+                crate::failure_policy::Stage::Coordinator,
+            ) {
                 let error = crate::coordinator::failure("planning coordinator", &result);
-                chain.observe(profile, restriction)?;
-                if chain.select().is_err() || stop.exists() {
-                    return Err(error);
+                if decision.action == crate::failure_policy::Action::Block {
+                    return Err(decision.detail(&error));
                 }
-                attempt += 1;
-                continue;
+                if let Some(restriction) = decision.restriction {
+                    chain.observe(profile, restriction)?;
+                    if chain.select().is_err() || stop.exists() {
+                        return Err(error);
+                    }
+                    attempt += 1;
+                    continue;
+                }
             }
             if result.exit_code != Some(0) || result.timed_out || result.stopped {
                 return Err(crate::coordinator::failure("planning coordinator", &result));

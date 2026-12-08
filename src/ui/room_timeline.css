@@ -26,12 +26,6 @@
 .activity-report-new { font-weight:700; padding:1px 8px; background:var(--accent); color:var(--accent-ink); }
 .activity-report-time { margin-left:auto; font-size:12px; color:var(--soft); white-space:nowrap; }
 .activity-report-time time { color:var(--ink); font-weight:650; }
-#activity-report-toggle {
-  border:1px solid var(--line); background:var(--surface); padding:3px 7px; margin:-3px 0;
-  color:var(--soft); font-size:14px; line-height:1; border-radius:6px;
-}
-#activity-report-toggle span { display:inline-block; }
-#activity-report-toggle[aria-expanded="false"] span { transform:rotate(-90deg); }
 #activity-report-summary {
   font-size:13px; margin:6px 0 0 30px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
@@ -83,3 +77,8 @@
 }
 #composer-note.warn { color:var(--warn); font-weight:600; }
 #activity-report:not([hidden]) + #task-notice { margin-top:10px; }
+/* GitHub #1219: with details off, rows keep their number, title and time; warnings and errors keep one line. */
+[data-activity-details="off"] #activity .event .event-text { display:none; }
+[data-activity-details="off"] #activity .event:is(.warning,.error) .event-text {
+  display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}

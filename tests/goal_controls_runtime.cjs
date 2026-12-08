@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const source=fs.readFileSync('src/ui/startup.js','utf8'),nodes=new Map(),calls=[];
 function q(id){if(!nodes.has(id))nodes.set(id,{children:[],focus(){this.focused=true;}});return nodes.get(id);}
-function el(tag,text,cls){return {tag,text:typeof text==='function'?text():text,cls,children:[],append(...items){this.children.push(...items);}};}
+function el(tag,text,cls){return {tag,text:typeof text==='function'?text():text,cls,children:[],dataset:{},append(...items){this.children.push(...items);}};}
 const context={q,el,calls,document:{querySelectorAll:()=>[]},goalFields:()=>[],holdGoalFields(){},copy:v=>JSON.parse(JSON.stringify(v)),profiles(){},renderButtons(){},window:{stopRoom(){calls.push('stop');},__acRoomRun:'old'},setTimeout,acMessage:key=>key,notice(){},showStep(name){calls.push(name);},leave(callback){calls.push('leave');callback();},action:async packet=>{calls.push(packet);return context.succeeds?{changed:true}:null;},poll:async()=>{},busy:()=>false,renderPlanPhases(){},AC_I18N:{replace(node,...items){node.children=items;},bind(){}},state:{config:{},run_state:'completed',slugs:[{slug:'ladder_game',goal:'Ladder',active:false,progress:{stage:'completed',phases:[]}},{slug:'marble_game',goal:'Marble',active:true,progress:{stage:'no_plan',phases:[]}}]},succeeds:true};
 context.request = async () => ({});
 context.state.config.goal = '';

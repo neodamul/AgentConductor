@@ -35,7 +35,7 @@ fn pipe() -> Result<(OwnedHandle, OwnedHandle), String> {
     let (mut read, mut write): (HANDLE, HANDLE) = (null_mut(), null_mut());
     // SAFETY: both out-pointers are valid, writable HANDLEs and the default security attributes are null.
     if unsafe { CreatePipe(&mut read, &mut write, null(), 0) } == 0 {
-        return Err("Windows quota pipe creation failed".into());
+        return Err(crate::ui::messages::text("failure.claude.pipe_failed").into());
     }
     // SAFETY: CreatePipe succeeded, so `read` and `write` are open handles that nothing else owns.
     Ok(unsafe {
@@ -59,14 +59,14 @@ impl Attributes {
         // SAFETY: a null list only asks for the required size, which is written to `size`.
         unsafe { InitializeProcThreadAttributeList(null_mut(), 1, 0, &mut size) };
         if size == 0 {
-            return Err("Windows quota attributes unavailable".into());
+            return Err(crate::ui::messages::text("failure.claude.attributes_missing").into());
         }
         let mut a = Self(vec![0; size.div_ceil(std::mem::size_of::<usize>())], false);
         // SAFETY: the buffer holds at least `size` bytes, aligned as usize, and is initialized exactly once.
         if unsafe { InitializeProcThreadAttributeList(a.0.as_mut_ptr().cast(), 1, 0, &mut size) }
             == 0
         {
-            return Err("Windows quota attributes failed".into());
+            return Err(crate::ui::messages::text("failure.claude.attributes_failed").into());
         }
         a.1 = true;
         // SAFETY: the list was initialized above and outlives the attribute; the PSEUDOCONSOLE attribute takes the HPCON value itself, with its size.
@@ -82,7 +82,7 @@ impl Attributes {
             )
         } == 0
         {
-            return Err("Windows pseudoconsole binding failed".into());
+            return Err(crate::ui::messages::text("failure.claude.pseudoconsole_binding").into());
         }
         Ok(a)
     }
@@ -121,7 +121,10 @@ impl Session {
             )
         };
         if hr < 0 {
-            return Err(format!("Windows ConPTY unavailable: {hr:#x}"));
+            return Err(crate::ui::messages::render(
+                "failure.claude.conpty",
+                &[("code", &format!("{hr:#x}"))],
+            ));
         }
         let console = Console(hpc);
         drop(ir);
@@ -130,21 +133,23 @@ impl Session {
             .unwrap_or_else(|| PathBuf::from(&p.executable));
         let settings = dir.join("quota-safety.json");
         std::fs::write(&settings, br#"{"disableAllHooks":true}"#).map_err(|e| e.to_string())?;
-        let settings = settings
-            .to_str()
-            .ok_or("quota settings path is not UTF-8")?;
+        let settings = settings.to_str().ok_or(crate::ui::messages::text(
+            "failure.claude.settings_encoding",
+        ))?;
         if settings.contains(['\r', '\n', '\0', '"', '%', '!', '^', '&', '|', '<', '>']) {
-            return Err("unsupported quota settings path".into());
+            return Err(crate::ui::messages::text("failure.claude.settings_path").into());
         }
         let flags = format!(
             r#"--ax-screen-reader --tools "" --strict-mcp-config --setting-sources "" --settings "{settings}""#
         );
         let name = executable
             .to_str()
-            .ok_or("quota executable path is not UTF-8")?
+            .ok_or(crate::ui::messages::text(
+                "failure.claude.executable_encoding",
+            ))?
             .to_owned();
         if name.contains(['\r', '\n', '\0', '"']) {
-            return Err("invalid quota executable path".into());
+            return Err(crate::ui::messages::text("failure.claude.executable_path").into());
         }
         let batch = executable
             .extension()
@@ -152,14 +157,14 @@ impl Session {
             .is_some_and(|s| s.eq_ignore_ascii_case("cmd") || s.eq_ignore_ascii_case("bat"));
         let (application, command) = if batch {
             if name.contains(['%', '!', '^', '&', '|', '<', '>']) {
-                return Err(
-                    "unsupported batch launcher path; select the native CLI executable".into(),
-                );
+                return Err(crate::ui::messages::text("failure.claude.batch_path").into());
             }
-            let app =
-                PathBuf::from(std::env::var_os("SystemRoot").ok_or("SystemRoot unavailable")?)
-                    .join("System32")
-                    .join("cmd.exe");
+            let app = PathBuf::from(
+                std::env::var_os("SystemRoot")
+                    .ok_or(crate::ui::messages::text("failure.claude.system_root"))?,
+            )
+            .join("System32")
+            .join("cmd.exe");
             (
                 app.clone(),
                 format!("cmd.exe /d /s /c \"\"{name}\" {flags}\""),
@@ -178,7 +183,7 @@ impl Session {
         let mut block = Vec::<u16>::new();
         for (_, (k, v)) in env {
             if k.contains('\0') || v.contains('\0') {
-                return Err("invalid quota environment".into());
+                return Err(crate::ui::messages::text("failure.claude.environment_invalid").into());
             }
             block.extend(format!("{k}={v}").encode_utf16());
             block.push(0);
@@ -218,9 +223,9 @@ impl Session {
             )
         } == 0
         {
-            return Err(format!(
-                "Windows quota CLI could not start: {}",
-                std::io::Error::last_os_error()
+            return Err(crate::ui::messages::render(
+                "failure.claude.process_start",
+                &[("error", &std::io::Error::last_os_error().to_string())],
             ));
         }
         // SAFETY: CreateProcessW succeeded, so `hProcess` is an open handle that only this value owns.
@@ -237,7 +242,7 @@ impl Session {
         }
         // SAFETY: `thread` is the open main-thread handle of the child created suspended.
         if unsafe { ResumeThread(thread.as_raw_handle()) } == u32::MAX {
-            return Err("Windows quota process resume failed".into());
+            return Err(crate::ui::messages::text("failure.claude.process_resume").into());
         }
         let (tx, rx) = mpsc::sync_channel(8);
         let overflow = Arc::new(AtomicBool::new(false));
@@ -292,6 +297,7 @@ fn collect(
     wait: Duration,
 ) -> Result<Snapshot, String> {
     std::fs::create_dir(&dir).map_err(|e| e.to_string())?;
+    let policy = crate::failure_policy::policy_for(&p);
     let mut s = Session::open(&p, &cwd, &dir)?;
     let mut owner = crate::process::Ownership {
         coordinator_pid: std::process::id(),
@@ -321,7 +327,7 @@ fn collect(
                 return Err(super::quota_timeout(sent, wait, unread.as_deref()));
             }
             if s.overflow.load(Ordering::Acquire) {
-                return Err("Claude quota output queue exceeded its bound".into());
+                return Err(crate::ui::messages::text("failure.claude.queue_limit").into());
             }
             match s
                 .receiver
@@ -332,15 +338,17 @@ fn collect(
                 Ok(chunk) => {
                     quiet = 0;
                     if data.len() + chunk.len() > 1024 * 1024 {
-                        return Err("Claude quota output exceeds 1 MiB".into());
+                        return Err(crate::ui::messages::text("failure.claude.output_limit").into());
                     }
                     spool.write_all(&chunk).map_err(|e| e.to_string())?;
                     data.extend(chunk);
                     let text = super::plain(&String::from_utf8_lossy(&data[start..]));
-                    if super::claude_trust_prompt(&text) {
-                        if answers >= super::TRUST_ANSWERS {
-                            return Err(super::TRUST_REFUSED.into());
-                        }
+                    use crate::failure_policy::{Action, Kind};
+                    let decision = super::screen_decision(policy.as_ref(), &text, answers);
+                    if decision.action == Action::Block {
+                        return Err(decision.detail(""));
+                    }
+                    if decision.kind == Kind::TrustPrompt && decision.action == Action::Retry {
                         s.input
                             .write_all(super::claude_trust_answer(&text))
                             .map_err(|e| e.to_string())?;
@@ -348,9 +356,6 @@ fn collect(
                         answers += 1;
                         start = data.len();
                         continue;
-                    }
-                    if let Some(blocker) = super::claude_blocker(&text) {
-                        return Err(blocker.into());
                     }
                     if !sent && super::claude_usage_ready(&text) {
                         s.input.write_all(b"/usage\r").map_err(|e| e.to_string())?;
@@ -372,7 +377,9 @@ fn collect(
                     return Ok(found.take().unwrap());
                 }
                 Err(mpsc::RecvTimeoutError::Disconnected) => {
-                    return found.ok_or("Claude closed before reporting quota".into());
+                    return found.ok_or(
+                        crate::ui::messages::text("failure.claude.closed_before_quota").into(),
+                    );
                 }
                 Err(_) => {
                     quiet += 1;
@@ -402,5 +409,5 @@ pub async fn query_claude_within(
     let (p, dir, cwd) = (p.clone(), dir.to_owned(), cwd.to_owned());
     tokio::task::spawn_blocking(move || collect(p, dir, cwd, wait))
         .await
-        .map_err(|_| "Windows quota collector failed".to_string())?
+        .map_err(|_| crate::ui::messages::text("failure.claude.collector_failed").to_string())?
 }

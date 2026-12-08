@@ -16,6 +16,8 @@ pub struct AgentSettings {
     /// Optional event shape for cutting off a CLI's repeated connection retries.
     #[serde(rename = "x-retry-event", default)]
     pub retry_event: Option<RetryEvent>,
+    #[serde(rename = "x-failures", default)]
+    pub failures: Vec<crate::failure_policy::Rule>,
 }
 
 #[derive(Debug, Clone, Deserialize)]

@@ -23,7 +23,12 @@ impl Controller {
             .map(|profile| {
                 Ok((
                     profile.id.clone(),
-                    crate::quota::stored_for_run(&store, profile, now, &self.dir)?,
+                    crate::quota::with_account(
+                        crate::quota::stored_for_run(&store, profile, now, &self.dir)?,
+                        profile,
+                        now,
+                        &self.dir,
+                    ),
                 ))
             })
             .collect::<Result<serde_json::Map<String, serde_json::Value>, String>>()?;
@@ -37,6 +42,7 @@ impl Controller {
         let quota_refresh_due = crate::quota::due_by_profile(
             &report.plan.agents,
             quota_refresh_last,
+            &quota_values,
             (now as u64) * 1000,
         );
         let ledger = crate::gates::Ledger::open(&self.dir.join("state.sqlite"))?;
@@ -71,6 +77,12 @@ impl Controller {
             {
                 snapshot["phase_automation_pause"] = event;
             }
+            // GitHub #1238: an automatic merge skipped the review round; the Review & Merge step says so.
+            snapshot["automatic_merge"] = (report.state == "completed"
+                && store
+                    .document("approval")
+                    .is_ok_and(|approval| approval["automatic"] == true))
+            .into();
             snapshot["coordinator_busy"] = crate::leases::Lease::held(&self.dir.join("coordinator.lock")).unwrap_or(false).into();
             snapshot["repository_busy"] = Self::repository_busy(&report).unwrap_or(false).into();
             snapshot["phase_continuation"]=fs::read(self.dir.with_extension("phase-continuation.json")).ok().and_then(|bytes|serde_json::from_slice::<serde_json::Value>(&bytes).ok()).unwrap_or_default();

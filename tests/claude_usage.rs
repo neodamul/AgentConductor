@@ -1,4 +1,24 @@
+use agentconductor::failure_policy::{Action, Decision, Kind, Observation, Stage, policy_for};
+use agentconductor::plan::AgentProfile;
 use agentconductor::quota;
+
+fn claude_profile() -> AgentProfile {
+    serde_json::from_str(r#"{"id":"claude","parser":"claude","executable":"claude","args":[]}"#)
+        .unwrap()
+}
+
+fn screen(text: &str) -> Decision {
+    policy_for(&claude_profile()).decide(&Observation::text(Stage::Terminal, text, 0))
+}
+
+fn signed_out(input: &[u8]) -> bool {
+    serde_json::from_slice(input).is_ok_and(|payload| {
+        let mut obs = Observation::text(Stage::AuthProbe, "", 0);
+        obs.payload = &payload;
+        policy_for(&claude_profile()).decide(&obs).kind == Kind::SignedOut
+    })
+}
+use agentconductor::ui::messages::text;
 #[test]
 fn screen_reader_usage_reports_windows_without_confusing_stats_or_costs() {
     let text = "\x1b[2KSettings  Status Config Usage Stats\r\nTotal cost: $0.0000\nCurrent session\n100% 100% used\nResets 2:09pm (Asia/Seoul)\nCurrent week (all models)\n43% 43% used\nResets Oct 12 at 2:59am (Asia/Seoul)\nWhat's contributing to your limits usage?\n99% of your usage came from sessions active for 8+ hours\n";
@@ -44,7 +64,7 @@ async fn empty_project_folder_is_reported_before_any_process_starts() {
     let error = quota::query_claude(&profile, &dir, std::path::Path::new(""))
         .await
         .unwrap_err();
-    assert!(error.contains("project folder"), "{error}");
+    assert!(error == text("failure.claude.no_project_folder"), "{error}");
     assert!(!dir.exists());
 }
 
@@ -101,16 +121,14 @@ fn explicit_enterprise_header_is_preserved_but_never_inferred_from_windows() {
 fn first_run_stops_the_query_and_trust_is_recognised() {
     // DD-94: screen reported from a real Windows machine; first-run setup is not answered.
     let onboarding = "Welcome to Claude Code v2.1.218\nLet's get started.\nChoose the text style that looks best with your terminal\nEnter selection [1-7], or Escape to cancel:";
-    assert!(
-        quota::claude_blocker(onboarding)
-            .unwrap()
-            .contains("first-run")
-    );
+    assert_eq!(screen(onboarding).action, Action::Block);
+    assert_eq!(screen(onboarding).message, "failure.claude.first_run_setup");
     // The folder-trust screen is answered by the collector, not reported as a blocker.
-    assert!(quota::claude_blocker("Permission Required: trust").is_none());
-    assert!(quota::claude_trust_prompt(
-        "Do you trust the files in this folder?"
-    ));
+    assert_eq!(screen("Permission Required: trust").action, Action::Retry);
+    assert_eq!(
+        screen("Do you trust the files in this folder?").kind,
+        Kind::TrustPrompt
+    );
     assert_eq!(
         quota::claude_trust_answer("Do you trust the files in this folder?"),
         b"\r"
@@ -120,10 +138,13 @@ fn first_run_stops_the_query_and_trust_is_recognised() {
         "y. Yes, I trust this folder\nEnter y/n:",
         "Please answer y or n.",
     ] {
-        assert!(quota::claude_trust_prompt(prompt));
+        assert_eq!(screen(prompt).kind, Kind::TrustPrompt);
         assert_eq!(quota::claude_trust_answer(prompt), b"y\r");
     }
-    assert!(quota::claude_blocker("Claude Code v2\n$\nCurrent session\n27% used").is_none());
+    assert_eq!(
+        screen("Claude Code v2\n$\nCurrent session\n27% used").kind,
+        Kind::TaskFailure
+    );
 }
 
 #[test]
@@ -134,15 +155,15 @@ fn signed_out_and_expired_screens_stop_the_query_with_one_message() {
         "Welcome to Claude Code v2.1.296\nSelect login method:\n 1. Claude account with subscription",
         "Claude Code v2.1.296\n$ /usage\nOAuth token has expired. Please run /login",
     ] {
-        let blocker = quota::claude_blocker(screen).unwrap();
-        assert!(
-            blocker.contains("not signed in or the login expired"),
-            "{screen}"
-        );
-        assert!(blocker.contains("/login"));
+        let blocker = self::screen(screen);
+        assert_eq!(blocker.message, "failure.claude.signed_out", "{screen}");
+        assert!(text(blocker.message).contains("/login"));
         assert!(!quota::claude_usage_ready(screen), "{screen}");
     }
-    assert!(quota::claude_blocker("Claude Code v2\n$\nCurrent session\n27% used").is_none());
+    assert_eq!(
+        screen("Claude Code v2\n$\nCurrent session\n27% used").kind,
+        Kind::TaskFailure
+    );
 }
 
 #[test]
@@ -154,16 +175,16 @@ fn codex_signed_out_or_expired_errors_share_one_message_and_api_key_keeps_its_ow
     ];
     for detail in signed_out {
         let message = quota::codex_rate_limit_error(detail);
-        assert!(
-            message.contains("not signed in or the login expired"),
-            "{detail}"
-        );
+        assert_eq!(message, text("failure.codex.signed_out"), "{detail}");
         assert!(message.contains("codex login"));
     }
     let api_key =
         quota::codex_rate_limit_error("chatgpt authentication required to read rate limits");
-    assert!(api_key.contains("API key"));
-    assert!(quota::codex_rate_limit_error("boom").contains("inspect local query logs"));
+    assert_eq!(api_key, text("failure.codex.account_mode"));
+    assert_eq!(
+        quota::codex_rate_limit_error("boom"),
+        text("failure.codex.quota_query")
+    );
 }
 
 #[test]
@@ -203,14 +224,14 @@ fn screen_reader_reset_does_not_guess_unknown_timezones() {
 #[test]
 fn auth_status_names_only_an_explicit_signed_out_cli() {
     // GitHub #1079: `claude auth status --json` pre-flight; anything unclear falls back to the screen check.
-    assert!(quota::claude_signed_out(
+    assert!(signed_out(
         br#"{"loggedIn":false,"authMethod":"none","loginExpiresAt":null}"#
     ));
-    assert!(quota::claude_signed_out(b"  {\"loggedIn\":false}\r\n"));
-    assert!(!quota::claude_signed_out(
+    assert!(signed_out(b"  {\"loggedIn\":false}\r\n"));
+    assert!(!signed_out(
         br#"{"loggedIn":true,"authMethod":"claude.ai"}"#
     ));
-    assert!(!quota::claude_signed_out(b"{}"));
-    assert!(!quota::claude_signed_out(b"error: unknown command 'auth'"));
-    assert!(!quota::claude_signed_out(b""));
+    assert!(!signed_out(b"{}"));
+    assert!(!signed_out(b"error: unknown command 'auth'"));
+    assert!(!signed_out(b""));
 }

@@ -1,6 +1,6 @@
 [package]
 name = "agentconductor"
-version = "0.2.30"
+version = "0.2.31"
 default-run = "agentconductor"
 edition = "2024"
 license = "MIT"

@@ -3,13 +3,13 @@ use super::Snapshot;
 mod parse;
 mod screens;
 mod session_env;
+#[cfg(target_os = "macos")]
+use crate::failure_policy::Kind;
+use crate::failure_policy::{Action, auth_status, policy_for};
 pub use parse::parse_claude_usage;
-pub(crate) use screens::SIGNED_OUT;
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(unused_imports))]
-use screens::{TRUST_ANSWERS, TRUST_REFUSED, plain};
-pub use screens::{
-    claude_blocker, claude_signed_out, claude_trust_answer, claude_trust_prompt, claude_usage_ready,
-};
+use screens::plain;
+pub use screens::{claude_trust_answer, claude_usage_ready};
 
 /// GitHub #297 / #315: the whole Claude query (start, trust screen, prompt, `/usage` answer) is given up
 /// after this long. A company PC with scanning, managed settings or a proxy needed more than 20 s and
@@ -20,17 +20,22 @@ pub const CLAUDE_WAIT: std::time::Duration = std::time::Duration::from_secs(180)
 /// `unread` is the last reason a screen could not be parsed: a screen that was read but not
 /// understood must not look like a CLI that never answered (GitHub #295).
 fn quota_timeout(sent: bool, wait: std::time::Duration, unread: Option<&str>) -> String {
+    use crate::ui::messages::{render, text};
     let stage = if sent {
-        "response timed out after /usage"
+        "failure.claude.usage_response"
     } else {
-        "prompt timed out before /usage"
+        "failure.claude.usage_prompt"
     };
-    let unread = unread.map_or(String::new(), |reason| {
-        format!("; screen not understood: {reason}")
+    let unread = unread.map_or_else(String::new, |reason| {
+        render("failure.claude.usage_read_error", &[("reason", reason)])
     });
-    format!(
-        "Claude quota {stage} after {} s{unread}; no generation requested",
-        wait.as_secs()
+    render(
+        "failure.claude.usage_timeout",
+        &[
+            ("stage", text(stage)),
+            ("seconds", &wait.as_secs().to_string()),
+            ("unread", &unread),
+        ],
     )
 }
 
@@ -43,9 +48,7 @@ fn settled_unreadable(wait: std::time::Duration) -> std::time::Duration {
 }
 
 fn quota_unreadable(reason: &str) -> String {
-    format!(
-        "Claude quota screen not understood after /usage: {reason}; if this Claude CLI is signed out or billed per API use, run claude, sign in with /login to your subscription, then refresh; no generation requested"
-    )
+    crate::ui::messages::render("failure.claude.usage_unreadable", &[("reason", reason)])
 }
 
 pub async fn query_claude(
@@ -53,15 +56,15 @@ pub async fn query_claude(
     dir: &std::path::Path,
     cwd: &std::path::Path,
 ) -> Result<Snapshot, String> {
-    if auth_signed_out(profile).await {
-        return Err(SIGNED_OUT.into());
+    if let Some(message) = auth_blocker(profile).await {
+        return Err(crate::ui::messages::text(message).into());
     }
     query_claude_within(profile, dir, cwd, CLAUDE_WAIT).await
 }
 
 /// GitHub #1079: a sub-second pre-flight; a failed, slow or unreadable status falls back to the screen check.
 /// The status process tree is contained and reaped, so nothing it started outlives the query.
-async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
+async fn auth_blocker(profile: &crate::plan::AgentProfile) -> Option<&'static str> {
     use tokio::io::AsyncReadExt;
     let executable = crate::executable::resolve(&profile.executable)
         .unwrap_or_else(|| profile.executable.clone().into());
@@ -79,11 +82,11 @@ async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
         .kill_on_drop(true);
     crate::process::ProcessGroup::prepare(&mut command);
     let Ok(mut child) = command.spawn() else {
-        return false;
+        return None;
     };
     let Ok(group) = crate::process::ProcessGroup::adopt(&child) else {
         let _ = child.kill().await;
-        return false;
+        return None;
     };
     let mut stdout = child.stdout.take();
     let read = async {
@@ -96,15 +99,28 @@ async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
     let out = tokio::time::timeout(std::time::Duration::from_secs(5), read).await;
     group.kill();
     let _ = child.wait().await;
-    out.is_ok_and(|out| claude_signed_out(&out))
+    let result = auth_status(policy_for(profile).as_ref(), &out.ok()?)?;
+    (result.action == Action::Block).then_some(result.message)
 }
+#[cfg(any(target_os = "macos", windows))]
+fn screen_decision(
+    policy: &dyn crate::failure_policy::FailurePolicy,
+    text: &str,
+    answers: u8,
+) -> crate::failure_policy::Decision {
+    let mut obs =
+        crate::failure_policy::Observation::text(crate::failure_policy::Stage::Terminal, text, 0);
+    obs.attempts.trust_answers = answers;
+    policy.decide(&obs)
+}
+
 /// GitHub #679: the usage popup recognises this text and shows a hint instead of a failure.
-pub(crate) const NO_PROJECT_FOLDER: &str = "Choose a project folder for this workspace first; Claude reports usage only inside a trusted project folder";
+pub(crate) const NO_PROJECT_FOLDER: &str = "failure.claude.no_project_folder";
 /// Claude only answers /usage inside a project folder it already trusts.
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 fn require_project(cwd: &std::path::Path) -> Result<(), String> {
     if cwd.as_os_str().is_empty() {
-        return Err(NO_PROJECT_FOLDER.into());
+        return Err(crate::ui::messages::text(NO_PROJECT_FOLDER).into());
     }
     Ok(())
 }
@@ -116,7 +132,7 @@ pub async fn query_claude_within(
     _cwd: &std::path::Path,
     _wait: std::time::Duration,
 ) -> Result<Snapshot, String> {
-    Err("Claude interactive quota collection is verified on macOS only; use owned stream metadata on this platform".into())
+    Err(crate::ui::messages::text("failure.claude.unsupported_terminal").into())
 }
 
 #[cfg(target_os = "macos")]
@@ -136,6 +152,7 @@ pub async fn query_claude_within(
         process::Command,
     };
     require_project(cwd)?;
+    let policy = policy_for(profile);
     tokio::fs::create_dir(dir)
         .await
         .map_err(|e| e.to_string())?;
@@ -173,7 +190,9 @@ pub async fn query_claude_within(
         .kill_on_drop(true);
     crate::process::ProcessGroup::prepare(&mut command);
     let mut child = command.spawn().map_err(|e| e.to_string())?;
-    let pid = child.id().ok_or("quota process PID missing")?;
+    let pid = child
+        .id()
+        .ok_or(crate::ui::messages::text("failure.claude.missing_pid"))?;
     let group = crate::process::ProcessGroup::adopt(&child)?;
     let mut owner = crate::process::Ownership {
         coordinator_pid: std::process::id(),
@@ -187,8 +206,14 @@ pub async fn query_claude_within(
         timed_out: false,
     };
     crate::process::record_owner(dir, &owner)?;
-    let mut input = child.stdin.take().ok_or("quota stdin missing")?;
-    let mut output = child.stdout.take().ok_or("quota stdout missing")?;
+    let mut input = child
+        .stdin
+        .take()
+        .ok_or(crate::ui::messages::text("failure.claude.missing_stdin"))?;
+    let mut output = child
+        .stdout
+        .take()
+        .ok_or(crate::ui::messages::text("failure.claude.missing_stdout"))?;
     let mut spool = tokio::fs::File::create(dir.join("stdout.terminal"))
         .await
         .map_err(|e| e.to_string())?;
@@ -224,21 +249,24 @@ pub async fn query_claude_within(
                 }
             };
             if count == 0 {
-                return found.ok_or_else(|| "Claude closed before reporting quota".to_string());
+                return found.ok_or_else(|| {
+                    crate::ui::messages::text("failure.claude.closed_before_quota").to_string()
+                });
             }
             data.extend_from_slice(&buffer[..count]);
             if data.len() > 1024 * 1024 {
-                return Err("Claude quota output exceeds 1 MiB".into());
+                return Err(crate::ui::messages::text("failure.claude.output_limit").into());
             }
             spool
                 .write_all(&buffer[..count])
                 .await
                 .map_err(|e| e.to_string())?;
             let text = plain(&String::from_utf8_lossy(&data[start..]));
-            if claude_trust_prompt(&text) {
-                if answers >= TRUST_ANSWERS {
-                    return Err(TRUST_REFUSED.into());
-                }
+            let decision = screen_decision(policy.as_ref(), &text, answers);
+            if decision.action == Action::Block {
+                return Err(decision.detail(""));
+            }
+            if decision.kind == Kind::TrustPrompt && decision.action == Action::Retry {
                 input
                     .write_all(claude_trust_answer(&text))
                     .await
@@ -247,9 +275,6 @@ pub async fn query_claude_within(
                 answers += 1;
                 start = data.len();
                 continue;
-            }
-            if let Some(blocker) = claude_blocker(&text) {
-                return Err(blocker.into());
             }
             if !sent && claude_usage_ready(&text) {
                 input
