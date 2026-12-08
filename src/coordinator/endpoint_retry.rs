@@ -32,7 +32,7 @@ async fn monitor(
         let stop = if user_stop.is_some_and(Path::exists) {
             Some("operator stop")
         } else {
-            detected.as_ref().map(|_| "provider unreachable")
+            detected.as_ref().map(|_| "provider restriction")
         };
         if let Some(reason) = stop
             && tokio::fs::write(stop_marker, reason.as_bytes())

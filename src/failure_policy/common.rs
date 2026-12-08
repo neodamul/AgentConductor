@@ -92,12 +92,7 @@ pub(super) fn classify(obs: &Observation<'_>) -> Kind {
             .any(|word| matches!(word, "connect" | "connecting"))
     {
         Kind::Unreachable
-    } else if has(&[
-        "at capacity",
-        "try a different model",
-        "model is overloaded",
-    ]) {
-        Kind::TransientCapacity
+    // GitHub #1218: quota wording wins over capacity wording, so an exhausted account is never retried as momentary capacity.
     } else if has(&["spend cap"]) {
         Kind::SpendCap
     } else if has(&[
@@ -110,6 +105,12 @@ pub(super) fn classify(obs: &Observation<'_>) -> Kind {
         "daily limit",
     ]) {
         Kind::AccountQuota
+    } else if has(&[
+        "at capacity",
+        "try a different model",
+        "model is overloaded",
+    ]) {
+        Kind::TransientCapacity
     } else if has(&["rate_limit", "rate limit", "too many requests"]) {
         Kind::RateLimit
     } else if has(&[

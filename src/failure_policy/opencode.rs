@@ -50,6 +50,14 @@ impl RetrySequence {
         let mut obs = Observation::text(Stage::Endpoint, &detail, now);
         obs.payload = error;
         let decision = self.policy.decide(&obs);
+        // GitHub #1218: a quota or rate limit does not clear within the CLI's own retries; stop at the first one.
+        if matches!(
+            decision.kind,
+            Kind::AccountQuota | Kind::SpendCap | Kind::RateLimit
+        ) {
+            self.reset();
+            return Some(decision);
+        }
         if decision.kind != Kind::Unreachable {
             self.reset();
             return None;
