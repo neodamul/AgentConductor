@@ -132,7 +132,7 @@ function activityReports(reports, error, at) {
   return [...entries, {seq:'legacy:'+error, at, kind, text:error}];
 }
 function renderCoordinator(data) {
-  if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);if(reviewMode(r)&&r.candidate&&!review)loadReview(false);
+  if(!coordinatorView)return;const r=snapshot.report;verifyRows(r);reviewSummary(r);/* GitHub #1238: evidence loaded before the merge is reloaded once the run is completed. */if(reviewMode(r)&&(r.candidate||r.state==='completed')&&(!review||review.report?.state!==r.state)&&renderCoordinator.loading!==snapshot.run_dir+r.state){renderCoordinator.loading=snapshot.run_dir+r.state;loadReview(false);}
   const reports = activityReports(data.reports, r.error);
   renderActivityTimeline('coordinator', [data.history,data.judgments,r.state,r.tasks,r.tests], reports, () => {
     const timeline = [
