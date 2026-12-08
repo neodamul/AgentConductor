@@ -156,6 +156,10 @@ impl Startup {
             slug,
         );
         let progress = crate::slug_progress::progress(&root);
+        // GitHub #1227: after the last Phase the tree has no current Phase; settle the Goal instead of waiting forever.
+        if progress["current_phase"].is_null() && progress["stage"] == "completed" {
+            return Ok(Some(PhaseAdvance::Finished));
+        }
         if progress["current_phase"]
             .as_str()
             .is_none_or(|current| current == finished_phase)
@@ -198,6 +202,14 @@ impl Startup {
                 let phase = next.phase.clone();
                 self.apply_next_phase(saved, next)?;
                 return Ok(saved.config.auto_merge.then_some((run, phase)));
+            }
+            Some(PhaseAdvance::Finished) => {
+                // The Goal is complete: no Phase is starting and no start job is left to watch.
+                let mut next = saved.clone();
+                next.job = None;
+                next.proposal = None;
+                self.store(&next)?;
+                *saved = next;
             }
             Some(PhaseAdvance::Blocked { .. }) | None => (),
         }
@@ -254,4 +266,5 @@ pub(super) enum PhaseAdvance {
         run: PathBuf,
         next: super::next_phase::NextPhase,
     },
+    Finished,
 }

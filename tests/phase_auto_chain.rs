@@ -250,3 +250,29 @@ fn cli_runtime_files_do_not_block_the_next_phase() {
     drop(ui);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn final_phase_settles_the_goal_without_a_stuck_start() {
+    // GitHub #1227: after the last Phase completes, no Phase is starting and no start job is left.
+    let (root, ui, _first) = start(true, false);
+    wait(&ui, |s| {
+        s["proposal"]["slug_phase"] == "02-docs" && s["proposal"]["phase"] == "ready"
+    });
+    let accepted = action(
+        &ui,
+        json!({"kind":"start","digest":snapshot(&ui)["proposal"]["digest"]}),
+    );
+    let last = PathBuf::from(accepted["run"].as_str().unwrap());
+    let settled = wait(&ui, |s| s["proposal"].is_null() && s["job"].is_null());
+    assert_eq!(workflow::load(&last).unwrap().state, "completed");
+    let goal = settled["slugs"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["active"] == true)
+        .unwrap();
+    assert_eq!(goal["progress"]["stage"], "completed");
+    assert!(goal["progress"]["current_phase"].is_null());
+    drop(ui);
+    std::fs::remove_dir_all(root).unwrap();
+}
