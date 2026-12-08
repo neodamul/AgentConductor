@@ -85,3 +85,7 @@ pub(super) fn restore_full_screen(window: Id) -> Result<(), String> {
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/unit/macos_frame.rs"]
+mod tests;
