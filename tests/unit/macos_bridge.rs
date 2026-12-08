@@ -129,3 +129,51 @@ fn navigation_policy_allows_only_the_owned_embedded_document() {
     send0(action, "release");
     send0(pool, "drain");
 }
+
+#[test]
+fn native_reply_delivers_exact_value_or_error_and_rejects_an_unavailable_bridge() {
+    use std::sync::Mutex;
+    static OBSERVED: Mutex<Option<(Option<String>, Option<String>)>> = Mutex::new(None);
+
+    extern "C" fn capture(_: Id, value: Id, error: Id) {
+        let read = |object: Id| (!object.is_null()).then(|| text(object).unwrap());
+        *OBSERVED.lock().unwrap() = Some((read(value), read(error)));
+    }
+
+    let pool = send0(class("NSAutoreleasePool"), "new");
+    let mut block = Block {
+        isa: std::ptr::null_mut(),
+        flags: 0,
+        reserved: 0,
+        invoke: capture as *const () as Id,
+        descriptor: std::ptr::null_mut(),
+    };
+    let block_ptr = &mut block as *mut Block as Id;
+    reply(block_ptr, Ok("{\"ok\":true}".into()));
+    assert_eq!(
+        OBSERVED.lock().unwrap().take(),
+        Some((Some("{\"ok\":true}".into()), None))
+    );
+    reply(block_ptr, Err("rejected".into()));
+    assert_eq!(
+        OBSERVED.lock().unwrap().take(),
+        Some((None, Some("rejected".into())))
+    );
+
+    assert!(BRIDGE.get().is_none());
+    message(
+        std::ptr::null_mut(),
+        std::ptr::null_mut(),
+        std::ptr::null_mut(),
+        std::ptr::null_mut(),
+        block_ptr,
+    );
+    assert_eq!(
+        OBSERVED.lock().unwrap().take(),
+        Some((
+            None,
+            Some(crate::ui::messages::text("native.native_bridge_unavailable").into())
+        ))
+    );
+    send0(pool, "drain");
+}
