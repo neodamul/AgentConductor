@@ -4,6 +4,17 @@
   "label": "Claude",
   "x-failures": [
     {
+      "kind": "trust_prompt",
+      "any": [
+        "Permission Required:",
+        "Do you trust the files",
+        "Yes, I trust this folder",
+        "Enter y/n",
+        "Please answer y or n"
+      ],
+      "stage": "terminal"
+    },
+    {
       "kind": "first_run_setup",
       "any": [
         "Let's get started.",
@@ -19,17 +30,6 @@
         "Select login method",
         "OAuth token has expired"
       ]
-    },
-    {
-      "kind": "trust_prompt",
-      "any": [
-        "Permission Required:",
-        "Do you trust the files",
-        "Yes, I trust this folder",
-        "Enter y/n",
-        "Please answer y or n"
-      ],
-      "stage": "terminal"
     }
   ],
   "capabilities": {

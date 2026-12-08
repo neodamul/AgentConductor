@@ -70,9 +70,16 @@ pub fn claude_trust_answer(text: &str) -> &'static [u8] {
 
 /// Version-sensitive screen-reader metadata; unrelated statistics never count as capacity.
 pub fn claude_usage_ready(text: &str) -> bool {
-    !crate::failure_policy::claude_trust_prompt(text)
-        && crate::failure_policy::claude_blocker(text).is_none()
-        && text.contains("Claude Code v")
+    use crate::failure_policy::{Kind, Observation, Stage, builtin};
+    let decision = builtin(crate::protocol::Provider::Claude).decide(&Observation::text(
+        Stage::Terminal,
+        text,
+        0,
+    ));
+    !matches!(
+        decision.kind,
+        Kind::TrustPrompt | Kind::SignedOut | Kind::FirstRunSetup
+    ) && text.contains("Claude Code v")
         && text.lines().any(|line| {
             let line = line.trim();
             ["$", ">", "❯"].iter().any(|prompt| {

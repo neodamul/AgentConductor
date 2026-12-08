@@ -292,6 +292,7 @@ fn collect(
     wait: Duration,
 ) -> Result<Snapshot, String> {
     std::fs::create_dir(&dir).map_err(|e| e.to_string())?;
+    let policy = crate::failure_policy::policy_for(&p);
     let mut s = Session::open(&p, &cwd, &dir)?;
     let mut owner = crate::process::Ownership {
         coordinator_pid: std::process::id(),
@@ -337,10 +338,12 @@ fn collect(
                     spool.write_all(&chunk).map_err(|e| e.to_string())?;
                     data.extend(chunk);
                     let text = super::plain(&String::from_utf8_lossy(&data[start..]));
-                    if super::claude_trust_prompt(&text) {
-                        if let Some(message) = super::trust_refusal(answers) {
-                            return Err(message.into());
-                        }
+                    use crate::failure_policy::{Action, Kind};
+                    let decision = super::screen_decision(policy.as_ref(), &text, answers);
+                    if decision.action == Action::Block {
+                        return Err(decision.detail(""));
+                    }
+                    if decision.kind == Kind::TrustPrompt && decision.action == Action::Retry {
                         s.input
                             .write_all(super::claude_trust_answer(&text))
                             .map_err(|e| e.to_string())?;
@@ -348,9 +351,6 @@ fn collect(
                         answers += 1;
                         start = data.len();
                         continue;
-                    }
-                    if let Some(blocker) = super::claude_blocker(&text) {
-                        return Err(blocker.into());
                     }
                     if !sent && super::claude_usage_ready(&text) {
                         s.input.write_all(b"/usage\r").map_err(|e| e.to_string())?;

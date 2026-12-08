@@ -11,8 +11,7 @@ use crate::{agent_settings, availability::Restriction, plan::AgentProfile, proto
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-pub(crate) use claude::{CLAUDE_SIGNED_OUT, CLAUDE_TRUST_REFUSED, trust_answers};
-pub use claude::{claude_blocker, claude_signed_out, claude_trust_prompt};
+pub(crate) use claude::{CLAUDE_SIGNED_OUT, auth_status};
 pub(crate) use common::first_rewrite;
 pub use common::{TRANSIENT_RETRY_SECONDS, UNREACHABLE_RETRY_SECONDS};
 pub(crate) use opencode::RetrySequence;
@@ -64,6 +63,7 @@ pub enum Action {
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Attempts {
     pub capacity: u8,
+    pub trust_answers: u8,
     pub timeout_retried: bool,
     pub format_retried: bool,
     pub goal_rewrite: bool,

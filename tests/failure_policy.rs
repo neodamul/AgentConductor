@@ -128,7 +128,7 @@ fn provider_failures_keep_their_own_messages_and_evidence() {
             json!(null),
             "Yes, I trust this folder",
             Kind::TrustPrompt,
-            Action::Block,
+            Action::Retry,
         ),
         (
             "codex",
@@ -241,4 +241,27 @@ fn retained_quota_stage_and_lease_contention_use_distinct_actions() {
     let lease = Observation::text(Stage::Lease, agentconductor::leases::CONTENTION, 100);
     assert_eq!(policy.decide(&lease).kind, Kind::LeaseContention);
     assert_eq!(policy.decide(&lease).action, Action::Block);
+}
+
+#[test]
+fn claude_trust_retry_stops_after_two_answers() {
+    let profile = profile("claude");
+    let policy = policy_for(&profile);
+    let mut observation = Observation::text(Stage::Terminal, "Enter y/n:", 100);
+    for answers in 0..2 {
+        observation.attempts.trust_answers = answers;
+        assert_eq!(policy.decide(&observation).action, Action::Retry);
+    }
+    observation.attempts.trust_answers = 2;
+    assert_eq!(policy.decide(&observation).action, Action::Block);
+}
+
+#[test]
+fn claude_auth_probe_requires_explicit_logged_out_at_structured_boundary() {
+    let profile = profile("claude");
+    let policy = policy_for(&profile);
+    let payload = json!({"loggedIn":true,"summary":"Not logged in"});
+    let mut obs = Observation::text(Stage::AuthProbe, "Please run /login", 100);
+    obs.payload = &payload;
+    assert_eq!(policy.decide(&obs).kind, Kind::TaskFailure);
 }

@@ -86,15 +86,3 @@ pub fn parse_time(text: &str) -> Result<i64, String> {
     }
     Ok(timestamp)
 }
-
-#[doc(hidden)]
-pub use crate::failure_policy::{TRANSIENT_RETRY_SECONDS, UNREACHABLE_RETRY_SECONDS};
-
-pub fn detect(payload: &serde_json::Value, message: &str, now: i64) -> Option<Restriction> {
-    use crate::failure_policy::{Observation, Stage, builtin};
-    let mut obs = Observation::text(Stage::Agent, message, now);
-    obs.payload = payload;
-    builtin(crate::protocol::Provider::Custom)
-        .decide(&obs)
-        .restriction
-}

@@ -1,8 +1,7 @@
 //! User decision 2026-10-14: "Selected model is at capacity. Please try a different model" is
 //! momentary; a run retries the task after a short wait, at most three times.
 use agentconductor::{
-    availability,
-    failure_policy::{Action, Attempts, Observation, Stage, policy_for},
+    failure_policy::{Action, Attempts, Observation, Stage, TRANSIENT_RETRY_SECONDS, policy_for},
     plan::AgentProfile,
 };
 use serde_json::json;
@@ -10,14 +9,25 @@ use serde_json::json;
 #[test]
 fn a_model_at_capacity_is_a_short_transient_restriction() {
     let message = "Selected model is at capacity. Please try a different model";
-    let restriction = availability::detect(&serde_json::Value::Null, message, 1_000).unwrap();
+    let profile: AgentProfile =
+        serde_json::from_value(json!({"id":"custom","executable":"x","args":[]})).unwrap();
+    let policy = policy_for(&profile);
+    let restriction = policy
+        .decide(&Observation::text(Stage::Agent, message, 1_000))
+        .restriction
+        .unwrap();
     assert_eq!(restriction.source, "transient_capacity");
     assert_eq!(
         restriction.available_at,
-        Some(1_000 + availability::TRANSIENT_RETRY_SECONDS)
+        Some(1_000 + TRANSIENT_RETRY_SECONDS)
     );
     // Ordinary failures stay failures.
-    assert!(availability::detect(&serde_json::Value::Null, "syntax error", 1_000).is_none());
+    assert!(
+        policy
+            .decide(&Observation::text(Stage::Agent, "syntax error", 1_000))
+            .restriction
+            .is_none()
+    );
 }
 
 #[test]

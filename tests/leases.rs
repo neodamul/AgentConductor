@@ -80,7 +80,10 @@ fn repository_leases_are_exclusive_per_canonical_repository() {
 
 #[test]
 fn lease_errors_distinguish_contention_from_io_and_wait_past_three_seconds() {
-    use agentconductor::leases::{LeaseError, LeaseWait, is_contention};
+    use agentconductor::{
+        failure_policy::lease_contention,
+        leases::{LeaseError, LeaseWait},
+    };
     let root = std::env::temp_dir().join(format!(
         "ac-lease-typed-{}",
         agentconductor::native_guard::session_id().unwrap()
@@ -96,7 +99,7 @@ fn lease_errors_distinguish_contention_from_io_and_wait_past_three_seconds() {
         "lease is held: misleading diagnostic",
     )));
     assert!(!io.is_held());
-    assert!(!is_contention(&io.to_string()));
+    assert!(!lease_contention(&io.to_string()));
     assert!(matches!(
         Lease::acquire(&root).err(),
         Some(LeaseError::Io(_))

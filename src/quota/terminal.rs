@@ -3,8 +3,9 @@ use super::Snapshot;
 mod parse;
 mod screens;
 mod session_env;
-use crate::failure_policy::CLAUDE_SIGNED_OUT;
-pub use crate::failure_policy::{claude_blocker, claude_signed_out, claude_trust_prompt};
+#[cfg(target_os = "macos")]
+use crate::failure_policy::Kind;
+use crate::failure_policy::{Action, auth_status, policy_for};
 pub use parse::parse_claude_usage;
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(unused_imports))]
 use screens::plain;
@@ -55,15 +56,15 @@ pub async fn query_claude(
     dir: &std::path::Path,
     cwd: &std::path::Path,
 ) -> Result<Snapshot, String> {
-    if auth_signed_out(profile).await {
-        return Err(crate::ui::messages::text(CLAUDE_SIGNED_OUT).into());
+    if let Some(message) = auth_blocker(profile).await {
+        return Err(crate::ui::messages::text(message).into());
     }
     query_claude_within(profile, dir, cwd, CLAUDE_WAIT).await
 }
 
 /// GitHub #1079: a sub-second pre-flight; a failed, slow or unreadable status falls back to the screen check.
 /// The status process tree is contained and reaped, so nothing it started outlives the query.
-async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
+async fn auth_blocker(profile: &crate::plan::AgentProfile) -> Option<&'static str> {
     use tokio::io::AsyncReadExt;
     let executable = crate::executable::resolve(&profile.executable)
         .unwrap_or_else(|| profile.executable.clone().into());
@@ -81,11 +82,11 @@ async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
         .kill_on_drop(true);
     crate::process::ProcessGroup::prepare(&mut command);
     let Ok(mut child) = command.spawn() else {
-        return false;
+        return None;
     };
     let Ok(group) = crate::process::ProcessGroup::adopt(&child) else {
         let _ = child.kill().await;
-        return false;
+        return None;
     };
     let mut stdout = child.stdout.take();
     let read = async {
@@ -98,12 +99,19 @@ async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
     let out = tokio::time::timeout(std::time::Duration::from_secs(5), read).await;
     group.kill();
     let _ = child.wait().await;
-    out.is_ok_and(|out| claude_signed_out(&out))
+    let result = auth_status(policy_for(profile).as_ref(), &out.ok()?)?;
+    (result.action == Action::Block).then_some(result.message)
 }
 #[cfg(any(target_os = "macos", windows))]
-fn trust_refusal(answers: u8) -> Option<&'static str> {
-    (crate::failure_policy::trust_answers(answers) == crate::failure_policy::Action::Block)
-        .then(|| crate::ui::messages::text(crate::failure_policy::CLAUDE_TRUST_REFUSED))
+fn screen_decision(
+    policy: &dyn crate::failure_policy::FailurePolicy,
+    text: &str,
+    answers: u8,
+) -> crate::failure_policy::Decision {
+    let mut obs =
+        crate::failure_policy::Observation::text(crate::failure_policy::Stage::Terminal, text, 0);
+    obs.attempts.trust_answers = answers;
+    policy.decide(&obs)
 }
 
 /// GitHub #679: the usage popup recognises this text and shows a hint instead of a failure.
@@ -144,6 +152,7 @@ pub async fn query_claude_within(
         process::Command,
     };
     require_project(cwd)?;
+    let policy = policy_for(profile);
     tokio::fs::create_dir(dir)
         .await
         .map_err(|e| e.to_string())?;
@@ -243,10 +252,11 @@ pub async fn query_claude_within(
                 .await
                 .map_err(|e| e.to_string())?;
             let text = plain(&String::from_utf8_lossy(&data[start..]));
-            if claude_trust_prompt(&text) {
-                if let Some(message) = trust_refusal(answers) {
-                    return Err(message.into());
-                }
+            let decision = screen_decision(policy.as_ref(), &text, answers);
+            if decision.action == Action::Block {
+                return Err(decision.detail(""));
+            }
+            if decision.kind == Kind::TrustPrompt && decision.action == Action::Retry {
                 input
                     .write_all(claude_trust_answer(&text))
                     .await
@@ -255,9 +265,6 @@ pub async fn query_claude_within(
                 answers += 1;
                 start = data.len();
                 continue;
-            }
-            if let Some(blocker) = claude_blocker(&text) {
-                return Err(blocker.into());
             }
             if !sent && claude_usage_ready(&text) {
                 input

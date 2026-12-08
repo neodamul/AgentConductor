@@ -9,8 +9,6 @@ pub use wait::LeaseWait;
 
 /// Only an actual lock conflict is eligible for the operator's retry prompt.
 pub const CONTENTION: &str = "lease is held: another owner holds the lock";
-pub use crate::failure_policy::lease_contention as is_contention;
-
 #[derive(Debug)]
 pub enum LeaseError {
     Held,
