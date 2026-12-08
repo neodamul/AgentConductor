@@ -75,3 +75,21 @@ fn the_state_file_round_trips_and_ignores_garbage() {
     assert_eq!(load(&path), None);
     std::fs::remove_dir_all(dir).unwrap();
 }
+#[test]
+fn malformed_window_positions_and_monitor_dimensions_do_not_panic() {
+    for saved in [
+        state(i32::MAX, 0, 1000., 700.),
+        state(i32::MIN, 0, 1000., 700.),
+        state(0, i32::MAX, 1000., 700.),
+        state(0, i32::MIN, 1000., 700.),
+    ] {
+        assert_eq!(clamp(saved, &[SCREEN]), None);
+    }
+    let oversized = Monitor {
+        x: 0,
+        y: 0,
+        width: u32::MAX,
+        ..SCREEN
+    };
+    assert!(clamp(state(0, 0, 1000., 700.), &[oversized]).is_some());
+}
