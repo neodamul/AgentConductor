@@ -4815,5 +4815,5 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 - [x] Plan: design recorded in DD-232 and the issue body; implementation handed to Codex (owner-codex).
 - [x] Task: central policy and per-agent implementations, preset `x-failures`, bilingual remedies, and caller migration.
-- [ ] Verify: `tests/failure_policy.rs` fixtures per implementation and kind; doc sync test for `docs/agent-cli-errors.md`; messages, interface_language and i18n runtime checks; all existing tests unchanged.
+- [x] Verify: `tests/failure_policy.rs` fixtures per implementation and kind; doc sync test for `docs/agent-cli-errors.md`; messages, interface_language and i18n runtime checks; local Clippy, formatting and affected workflow tests passed. The release batch verifies the packaged Windows target.
 - [ ] Complete: merged in the 0.2.31 release.

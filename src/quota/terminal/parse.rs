@@ -89,8 +89,13 @@ fn spent_budget(text: &str, at: i64) -> Result<Option<crate::quota::Budget>, Str
 
 pub fn parse_claude_usage(text: &str, observed_at: i64) -> Result<Snapshot, String> {
     let text = plain(text);
-    if text.contains("Permission Required:") {
-        return Err("Claude project trust approval is required; no approval was sent".into());
+    use crate::failure_policy::{Kind, Observation, Stage, builtin};
+    if builtin(crate::protocol::Provider::Claude)
+        .decide(&Observation::text(Stage::Terminal, &text, observed_at))
+        .kind
+        == Kind::TrustPrompt
+    {
+        return Err(crate::ui::messages::text("failure.claude.trust_required").into());
     }
     let enterprise = text.lines().take(12).any(|line| {
         let line = line.to_ascii_lowercase();
@@ -139,7 +144,7 @@ pub fn parse_claude_usage(text: &str, observed_at: i64) -> Result<Snapshot, Stri
                 .parse::<f64>()
                 .map_err(|_| "unrecognized Claude quota percentage")?;
             if !used.is_finite() || !(0.0..=100.0).contains(&used) {
-                return Err("invalid Claude quota percentage".into());
+                return Err(crate::ui::messages::text("failure.claude.invalid_percentage").into());
             }
             windows.insert(
                 label.clone(),
@@ -155,7 +160,7 @@ pub fn parse_claude_usage(text: &str, observed_at: i64) -> Result<Snapshot, Stri
         }
     }
     if windows.is_empty() && budget.is_none() {
-        return Err("Claude /usage did not report recognized capacity windows".into());
+        return Err(crate::ui::messages::text("failure.claude.unknown_windows").into());
     }
     let mut result = snapshot(
         "claude /usage screen-reader metadata",

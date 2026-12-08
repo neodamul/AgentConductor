@@ -115,12 +115,12 @@ fn screen_decision(
 }
 
 /// GitHub #679: the usage popup recognises this text and shows a hint instead of a failure.
-pub(crate) const NO_PROJECT_FOLDER: &str = "Choose a project folder for this workspace first; Claude reports usage only inside a trusted project folder";
+pub(crate) const NO_PROJECT_FOLDER: &str = "failure.claude.no_project_folder";
 /// Claude only answers /usage inside a project folder it already trusts.
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 fn require_project(cwd: &std::path::Path) -> Result<(), String> {
     if cwd.as_os_str().is_empty() {
-        return Err(NO_PROJECT_FOLDER.into());
+        return Err(crate::ui::messages::text(NO_PROJECT_FOLDER).into());
     }
     Ok(())
 }
@@ -132,7 +132,7 @@ pub async fn query_claude_within(
     _cwd: &std::path::Path,
     _wait: std::time::Duration,
 ) -> Result<Snapshot, String> {
-    Err("Claude interactive quota collection is verified on macOS only; use owned stream metadata on this platform".into())
+    Err(crate::ui::messages::text("failure.claude.unsupported_terminal").into())
 }
 
 #[cfg(target_os = "macos")]
@@ -190,7 +190,9 @@ pub async fn query_claude_within(
         .kill_on_drop(true);
     crate::process::ProcessGroup::prepare(&mut command);
     let mut child = command.spawn().map_err(|e| e.to_string())?;
-    let pid = child.id().ok_or("quota process PID missing")?;
+    let pid = child
+        .id()
+        .ok_or(crate::ui::messages::text("failure.claude.missing_pid"))?;
     let group = crate::process::ProcessGroup::adopt(&child)?;
     let mut owner = crate::process::Ownership {
         coordinator_pid: std::process::id(),
@@ -204,8 +206,14 @@ pub async fn query_claude_within(
         timed_out: false,
     };
     crate::process::record_owner(dir, &owner)?;
-    let mut input = child.stdin.take().ok_or("quota stdin missing")?;
-    let mut output = child.stdout.take().ok_or("quota stdout missing")?;
+    let mut input = child
+        .stdin
+        .take()
+        .ok_or(crate::ui::messages::text("failure.claude.missing_stdin"))?;
+    let mut output = child
+        .stdout
+        .take()
+        .ok_or(crate::ui::messages::text("failure.claude.missing_stdout"))?;
     let mut spool = tokio::fs::File::create(dir.join("stdout.terminal"))
         .await
         .map_err(|e| e.to_string())?;
@@ -241,11 +249,13 @@ pub async fn query_claude_within(
                 }
             };
             if count == 0 {
-                return found.ok_or_else(|| "Claude closed before reporting quota".to_string());
+                return found.ok_or_else(|| {
+                    crate::ui::messages::text("failure.claude.closed_before_quota").to_string()
+                });
             }
             data.extend_from_slice(&buffer[..count]);
             if data.len() > 1024 * 1024 {
-                return Err("Claude quota output exceeds 1 MiB".into());
+                return Err(crate::ui::messages::text("failure.claude.output_limit").into());
             }
             spool
                 .write_all(&buffer[..count])

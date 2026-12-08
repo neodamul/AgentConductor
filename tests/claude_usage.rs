@@ -64,7 +64,7 @@ async fn empty_project_folder_is_reported_before_any_process_starts() {
     let error = quota::query_claude(&profile, &dir, std::path::Path::new(""))
         .await
         .unwrap_err();
-    assert!(error.contains("project folder"), "{error}");
+    assert!(error == text("failure.claude.no_project_folder"), "{error}");
     assert!(!dir.exists());
 }
 
