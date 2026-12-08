@@ -55,3 +55,63 @@ async fn custom_quota_command_runs_argv_and_retains_process_logs() {
     assert!(dir.join("process/stderr.log").is_file());
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn a_custom_budget_requires_valid_scope_percentage_and_reset() {
+    let mut raw = json!({
+        "source":"fixture","observed_at":1_800_000_000_i64,"windows":[],
+        "budgets":[{"bucket":"enterprise","scope":"account","unlimited":false,"remaining_percent":42.5,"resets_at":1_800_100_000_i64}]
+    });
+    let snapshot = quota::parse_custom_output(&raw, Some("")).unwrap();
+    assert_eq!(snapshot.budgets[0].remaining_percent, Some(42.5));
+    assert!(quota::parse_custom_output(&raw, Some("/missing")).is_err());
+    for (field, value) in [
+        ("bucket", json!("")),
+        ("scope", json!("")),
+        ("remaining_percent", json!(-1)),
+        ("resets_at", json!(0)),
+    ] {
+        let original = std::mem::replace(&mut raw["budgets"][0][field], value);
+        assert!(quota::parse_custom_output(&raw, None).is_err(), "{field}");
+        raw["budgets"][0][field] = original;
+    }
+    raw["budgets"] = json!(vec![raw["budgets"][0].clone(); 65]);
+    assert!(quota::parse_custom_output(&raw, None).is_err());
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn custom_quota_command_failures_preserve_logs_without_inventing_quota() {
+    use std::fs;
+
+    let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
+    fs::create_dir(&root).unwrap();
+    for (name, executable, args, error) in [
+        ("timed", "/bin/sleep", vec!["20"], "timed out"),
+        ("exit", "/usr/bin/false", vec![], "exited with 1"),
+        (
+            "non-json",
+            "/bin/echo",
+            vec!["not quota"],
+            "did not return one JSON object",
+        ),
+        (
+            "large",
+            "/usr/bin/awk",
+            vec!["BEGIN {for (i=0; i<1048577; i++) printf \"x\"}"],
+            "exceeds 1 MiB",
+        ),
+    ] {
+        let profile: AgentProfile = serde_json::from_value(json!({
+            "id":"internal","parser":"custom","executable":executable,"args":[],
+            "quota_command":{"args":args,"timeout_seconds":1}
+        }))
+        .unwrap();
+        let dir = root.join(name);
+        let result = quota::query_custom(&profile, &dir).await.unwrap_err();
+        assert!(result.contains(error), "{name}: {result}");
+        assert!(dir.join("process/stdout.jsonl").is_file());
+        assert!(dir.join("process/stderr.log").is_file());
+    }
+    fs::remove_dir_all(root).unwrap();
+}

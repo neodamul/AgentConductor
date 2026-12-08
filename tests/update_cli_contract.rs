@@ -236,7 +236,9 @@ fn check_desktop_update_in_isolated_process() {
     use std::time::{Duration, Instant};
 
     let root = PathBuf::from(std::env::var_os("AC_UPDATE_FIXTURE").unwrap());
-    let room = Room::startup(&root.join("owned-room"), &std::env::current_exe().unwrap()).unwrap();
+    let workspace = root.join("owned-room");
+    let room = Room::startup(&workspace, &std::env::current_exe().unwrap()).unwrap();
+    retained::verify_blocker(&room, &workspace);
     let call = |kind| room.dispatch(json!({"kind":kind}).to_string().as_bytes());
     let wait = || {
         let deadline = Instant::now() + Duration::from_secs(10);
@@ -268,3 +270,6 @@ fn check_desktop_update_in_isolated_process() {
     assert!(status["error"].is_null(), "{status}");
     assert_eq!(status["installable"], true);
 }
+
+#[path = "update_cli_contract/retained.rs"]
+mod retained;

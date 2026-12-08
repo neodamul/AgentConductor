@@ -32,9 +32,11 @@ fn discovered_models_are_returned_and_saved_with_provenance() {
     fs::remove_dir_all(root).unwrap();
 }
 
-#[test]
-fn workspace_quota_query_persists_only_the_named_profile_observation() {
-    let (root, plan) = support::setup("shared");
+#[tokio::test]
+async fn quota_commands_persist_named_metadata_without_invalidating_review() {
+    use agentconductor::workflow;
+
+    let (root, mut plan) = support::setup("shared");
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
@@ -68,6 +70,38 @@ fn workspace_quota_query_persists_only_the_named_profile_observation() {
     assert_eq!(observed["source"], "local fixture");
     assert_eq!(observed["plan_type"], "enterprise");
     drop(store);
+
+    profile.id = "account".into();
+    plan.agents.push(profile);
+    let run = root.join("run");
+    let report = workflow::run(plan, &root.join("repo"), &run, 5)
+        .await
+        .unwrap();
+    assert_eq!(report.state, "waiting_approval");
+    let revision = workflow::revision(&report).unwrap();
+    let quota = json_call(&[
+        "ui-action",
+        path(&run),
+        &revision,
+        "quota-refresh",
+        "account",
+    ]);
+    assert_eq!(quota["plan_type"], "enterprise");
+    assert_eq!(quota["source"], "local fixture");
+    assert_eq!(
+        workflow::revision(&workflow::load(&run).unwrap()).unwrap(),
+        revision
+    );
+    assert!(
+        fs::read_dir(&run).unwrap().all(|entry| {
+            !entry
+                .unwrap()
+                .file_name()
+                .to_string_lossy()
+                .starts_with("quota-query-")
+        }),
+        "temporary provider output is removed after metadata is persisted"
+    );
     fs::remove_dir_all(root).unwrap();
 }
 
