@@ -63,6 +63,22 @@ fn registration_and_settings_stay_available_while_catalog_requests_are_queued() 
         .expect("register another agent while querying models");
     let queued = call(&startup, json!({"kind":"discover","agent":"second"})).unwrap();
     assert_eq!(queued["queued"], true);
+    assert_eq!(
+        call(&startup, json!({"kind":"discover","agent":"second"})).unwrap()["queued"],
+        true
+    );
+    assert_eq!(
+        snapshot(&startup)["metadata_queue"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1,
+        "repeated requests cannot duplicate the queued metadata job"
+    );
+    assert!(
+        call(&startup, json!({"kind":"discover","agent":"first"})).is_err(),
+        "the running query must not start a second instance"
+    );
     let mut config = snapshot(&startup)["config"].clone();
     config["name"] = "Saved while querying".into();
     call(&startup, json!({"kind":"save","config":config})).unwrap();
