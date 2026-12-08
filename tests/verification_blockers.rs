@@ -124,3 +124,14 @@ async fn a_successful_test_that_mutates_a_candidate_cannot_approve_that_candidat
     assert!(!project.join("one.txt").exists());
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn long_multibyte_blocking_findings_remain_valid_and_are_bounded() {
+    let finding = "가".repeat(1_000);
+    let report = format!("## Blocking issues\n\n- {finding}\n");
+    let result = blocking_findings(&report).expect("long finding must block approval");
+    assert!(result.ends_with('…'));
+    assert!(result.len() <= 2_048 + '…'.len_utf8());
+    assert!(result.trim_end_matches('…').chars().all(|ch| ch == '가'));
+    assert!(result.chars().count() < finding.chars().count());
+}
