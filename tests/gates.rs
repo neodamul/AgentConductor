@@ -43,6 +43,13 @@ fn active_receipts_remain_addressable_after_the_listing_limit_and_detect_tamperi
     assert!(!ledger.requests().unwrap().iter().any(|r| r.id == oldest));
     assert_eq!(ledger.receipt(&oldest).unwrap().unwrap().context.epoch, 0);
     assert!(ledger.receipt("missing").unwrap().is_none());
+    let store = agentconductor::state::Store::read_only_snapshot(dir.join("state.sqlite")).unwrap();
+    assert_eq!(
+        store.tool_receipt(&oldest).unwrap().unwrap().context.epoch,
+        0
+    );
+    assert!(store.tool_receipt("missing").unwrap().is_none());
+    drop(store);
     let db = rusqlite::Connection::open(dir.join("state.sqlite")).unwrap();
     db.execute(
         "UPDATE tool_requests SET payload='{}' WHERE id=?1",
@@ -50,6 +57,9 @@ fn active_receipts_remain_addressable_after_the_listing_limit_and_detect_tamperi
     )
     .unwrap();
     assert!(ledger.receipt(&oldest).is_err());
+    let store = agentconductor::state::Store::read_only_snapshot(dir.join("state.sqlite")).unwrap();
+    assert!(store.tool_receipt(&oldest).is_err());
+    drop(store);
     drop((ledger, db));
     cleanup(dir);
 }
