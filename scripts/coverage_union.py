@@ -34,7 +34,7 @@ def no_coverage_mapping(stderr):
 
 def artifacts(path):
     result = {}
-    for line in path.read_text().splitlines():
+    for line in path.read_text(encoding="utf-8").splitlines():
         if not line.startswith("{"):
             continue
         record = json.loads(line)
@@ -103,7 +103,7 @@ def main():
                 raise subprocess.CalledProcessError(exported.returncode, command, exported.stdout, exported.stderr)
             if b"mismatched data" in exported.stderr:
                 raise RuntimeError(f"profile mismatch for {binary}")
-            return exported.stdout.decode(), bool(actual), False
+            return exported.stdout.decode("utf-8"), bool(actual), False
 
         lines = {}
         probes_only = 0

@@ -46,17 +46,17 @@ class CoverageUnionTest(unittest.TestCase):
             (root / "src").mkdir()
             (root / "tests").mkdir()
             (root / "profiles").mkdir()
-            (root / "src/demo.rs").write_text(
-                "pub fn one() -> i32 { 1 }\npub fn two() -> i32 { 2 }\n"
-            )
+            demo = "pub fn one() -> i32 { 1 }\npub fn two() -> i32 { 2 }\n"
+            (root / "src/demo.rs").write_text(demo, encoding="utf-8")
             records = []
             generated = []
             for name, expected in (("one", 1), ("two", 2)):
                 source = root / "tests" / f"{name}.rs"
-                source.write_text(
+                fixture = (
                     "#[path=\"../src/demo.rs\"] mod demo;\n"
                     f"#[test] fn exercise() {{ assert_eq!(demo::{name}(), {expected}); }}\n"
                 )
+                source.write_text(fixture, encoding="utf-8")
                 executable = root / name
                 subprocess.run(
                     ["rustc", "--test", "-C", "instrument-coverage", str(source), "-o", str(executable)],
@@ -70,7 +70,7 @@ class CoverageUnionTest(unittest.TestCase):
                 records.append({"reason": "compiler-artifact", "target": {"kind": ["test"]},
                                 "profile": {"test": True}, "executable": str(executable)})
             artifact_file = root / "artifacts.jsonl"
-            artifact_file.write_text("\n".join(json.dumps(item) for item in records))
+            artifact_file.write_text("\n".join(json.dumps(item) for item in records), encoding="utf-8")
             command = [sys.executable, str(ROOT / "scripts/coverage_union.py"),
                        "--artifacts", str(artifact_file), "--profiles", str(root / "profiles"),
                        "--llvm-bin", str(llvm), "--root", str(root)]
