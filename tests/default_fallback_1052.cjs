@@ -17,7 +17,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms)),fail=m=>{throw Error(m);};
  const saved=await b.eval("JSON.stringify(SIM.log.find(x=>x.kind==='save_profiles').p.profiles.map(p=>[p.id,p.fallback&&p.fallback.agent]))");
  if(saved!==JSON.stringify([['claude','third'],['codex',null],['third','claude']]))fail('unexpected fallbacks: '+saved);
  // An agent that already has a fallback keeps it.
- await b.eval("SIM.home.config.profiles[0].fallback={agent:'codex',model:null}");await wait(2500);
+ await b.eval("SIM.home.config.profiles[0].fallback={agent:'codex',model:null}");
+ await until("document.querySelector('#start-profiles .startup-profile[data-agent=claude] .alt-fact')?.dataset.agent==='codex'",'existing fallback shown');
  await b.eval("document.getElementById('start-add').click()");await until("document.getElementById('start-agent-dialog').open",'second registration');
  await b.eval("SIM.log.length=0;document.getElementById('start-agent-id').value='fourth';document.getElementById('start-agent-apply').click()");
  await until("SIM.log.some(x=>x.kind==='save_profiles')",'second save');

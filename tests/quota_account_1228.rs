@@ -55,5 +55,6 @@ fn a_snapshot_from_one_workspace_answers_for_the_same_login_elsewhere() {
         quota::with_account(newer.clone(), &profile("claude", json!({})), now + 6, &b),
         newer
     );
-    std::fs::remove_dir_all(home).unwrap();
+    // Windows keeps the shared SQLite file locked while its connection is cached.
+    let _ = std::fs::remove_dir_all(home);
 }
