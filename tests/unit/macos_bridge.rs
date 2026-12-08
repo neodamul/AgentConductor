@@ -61,3 +61,71 @@ fn webkit_delegate_registers_the_navigation_and_reply_selectors() {
     send0(delegate, "release");
     send0(pool, "drain");
 }
+
+#[test]
+fn navigation_policy_allows_only_the_owned_embedded_document() {
+    use std::sync::atomic::{AtomicIsize, AtomicUsize, Ordering};
+    static REQUEST: AtomicUsize = AtomicUsize::new(0);
+    static POLICY: AtomicIsize = AtomicIsize::new(-1);
+
+    extern "C" fn request(_: Id, _: Sel) -> Id {
+        REQUEST.load(Ordering::SeqCst) as Id
+    }
+    extern "C" fn decide(_: Id, policy: isize) {
+        POLICY.store(policy, Ordering::SeqCst);
+    }
+
+    let pool = send0(class("NSAutoreleasePool"), "new");
+    let name = CString::new("AgentConductorNavigationTestAction").unwrap();
+    // SAFETY: the fresh class inherits from NSObject, and the selector uses the
+    // same object-returning ABI as request(). No application window is created.
+    let action_class = unsafe { objc_allocateClassPair(class("NSObject"), name.as_ptr(), 0) };
+    assert!(!action_class.is_null());
+    unsafe {
+        class_addMethod(
+            action_class,
+            sel("request"),
+            transmute::<extern "C" fn(Id, Sel) -> Id, unsafe extern "C" fn()>(request),
+            CString::new("@@:").unwrap().as_ptr(),
+        );
+        objc_registerClassPair(action_class);
+    }
+    let action = send0(action_class, "new");
+    let mut block = Block {
+        isa: std::ptr::null_mut(),
+        flags: 0,
+        reserved: 0,
+        invoke: decide as *const () as Id,
+        descriptor: std::ptr::null_mut(),
+    };
+    for (url, expected) in [
+        ("about:blank", 1),
+        ("https://example.test/", 0),
+        ("file:///tmp/outside", 0),
+    ] {
+        let nsurl = send1(class("NSURL"), "URLWithString:", string(url).unwrap());
+        let request = send1(class("NSURLRequest"), "requestWithURL:", nsurl);
+        REQUEST.store(request as usize, Ordering::SeqCst);
+        POLICY.store(-1, Ordering::SeqCst);
+        navigation(
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            std::ptr::null_mut(),
+            action,
+            &mut block as *mut Block as Id,
+        );
+        assert_eq!(POLICY.load(Ordering::SeqCst), expected, "{url}");
+    }
+    REQUEST.store(0, Ordering::SeqCst);
+    POLICY.store(-1, Ordering::SeqCst);
+    navigation(
+        std::ptr::null_mut(),
+        std::ptr::null_mut(),
+        std::ptr::null_mut(),
+        action,
+        &mut block as *mut Block as Id,
+    );
+    assert_eq!(POLICY.load(Ordering::SeqCst), 0);
+    send0(action, "release");
+    send0(pool, "drain");
+}
