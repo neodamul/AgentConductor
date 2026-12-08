@@ -4,6 +4,22 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.31
+
+- Agent CLI failures are judged in one place with one implementation per agent (retry, wait, fallback, block), with bilingual remedies; `docs/agent-cli-errors.md` lists every handled error (#1210).
+- A quota or spend-cap error hands the task to its fallback at once instead of retrying three times (#1218).
+- Goal list: Result and Select share one row at the Tokens-button size, with icons and shorter labels (#1214).
+- Plan tab: the change tag of a re-planned task uses the shared tag style (#1216).
+- The coordinator report's expand/collapse control uses the app's shared disclosure icon (#1217).
+- Resume buttons show one play icon (#1224).
+- Settings: the activity log can show summaries only, with details switched on or off (#1219).
+- After the last Phase completes, the Goal settles instead of waiting on a Phase that never starts, and the Phase popup never names the finished Phase as next (#1227).
+- Quota refresh starts no Claude process while a fresh snapshot (for example from a task stream) exists, and workspaces on the same login share one snapshot (#1228).
+- When Claude refuses full access, the agent's other tasks wait instead of failing one by one, and the Room offers an explicit switch to native_callback for the run and the agent settings (#1230).
+- A call the CLI refused for permission reasons becomes an Allow once / Deny request; Allow runs it through AgentConductor's guarded path without changing the profile (#1232).
+- A coordinator answer printed before a late exit is kept instead of being reported as timed out, and failure excerpts never show broken characters (#1235).
+- After an automatic merge, the Review & Merge step keeps the merged summary inline: changed files, tests, target and commit, with a note that no review round ran (#1238).
+
 ## v0.2.30.1
 
 - Untracked runtime files under root .codex/, .claude/ and .opencode/ no longer block the next Phase or enter an AgentConductor baseline commit. Tracked and staged changes still require review (#1207).
