@@ -230,3 +230,23 @@ esac
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn model_catalogs_ignore_hidden_entries_and_reject_malformed_identifiers() {
+    use serde_json::json;
+
+    let claude = json!({"response":{"response":{"models":[
+        {"value":"claude-public"}, {"value":"claude-public"},
+        {"value":"claude-hidden","hidden":true}
+    ]}}});
+    assert_eq!(
+        models::parse_catalog(Provider::Claude, &claude).unwrap(),
+        ["claude-public"]
+    );
+    for bad in [json!({}), json!({"model":""}), json!({"model":"two words"})] {
+        assert!(models::parse_catalog(Provider::Codex, &json!({"result":{"data":[bad]}})).is_err());
+    }
+    let hidden = json!({"result":{"data":[{"model":"secret","hidden":true}]}});
+    assert!(models::parse_catalog(Provider::Codex, &hidden).is_err());
+    assert!(models::parse_catalog(Provider::OpenCode, &json!({})).is_err());
+}
