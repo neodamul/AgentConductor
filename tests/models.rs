@@ -178,3 +178,55 @@ async fn custom_model_discovery_uses_the_configured_cli_output_shape() {
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn opencode_discovery_rejects_failed_or_malformed_cli_results() {
+    use std::{fs, os::unix::fs::PermissionsExt};
+
+    let (root, plan) = support::setup("shared");
+    let executable = root.join("opencode-errors");
+    fs::write(
+        &executable,
+        r#"#!/bin/sh
+if [ "$1" = "--version" ]; then
+  [ "$AC_SCENARIO" != "version-error" ] || exit 1
+  echo "opencode 1.0"
+  exit
+fi
+[ "$1" = "models" ] || exit 2
+case "$AC_SCENARIO" in
+  query-error) exit 1;;
+  empty) exit 0;;
+  missing-provider) echo model;;
+  whitespace) echo "provider/bad name";;
+  unsafe) echo "-provider/model";;
+  valid) printf "provider/one\nprovider/two\n";;
+esac
+"#,
+    )
+    .unwrap();
+    fs::set_permissions(&executable, fs::Permissions::from_mode(0o700)).unwrap();
+    let mut profile = plan.agents[0].clone();
+    profile.parser = Provider::OpenCode;
+    profile.executable = executable.to_string_lossy().into();
+    for (scenario, expected) in [
+        ("version-error", Some("CLI version query failed")),
+        ("query-error", Some("OpenCode model query failed")),
+        ("empty", Some("invalid OpenCode model listing")),
+        ("missing-provider", Some("invalid OpenCode model listing")),
+        ("whitespace", Some("invalid OpenCode model listing")),
+        ("unsafe", Some("invalid OpenCode model listing")),
+        ("valid", None),
+    ] {
+        profile
+            .environment
+            .insert("AC_SCENARIO".into(), scenario.into());
+        let result = models::discover(&profile, &root.join(scenario)).await;
+        if let Some(expected) = expected {
+            assert!(result.unwrap_err().contains(expected), "{scenario}");
+        } else {
+            assert_eq!(result.unwrap().models, ["provider/one", "provider/two"]);
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}
