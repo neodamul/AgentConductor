@@ -77,3 +77,30 @@ fn source_bindings_require_registered_read_only_servers_and_an_id_placeholder() 
         assert!(Settings::parse(&settings.to_string()).is_err(), "{binding}");
     }
 }
+
+#[test]
+fn jsonc_comments_and_trailing_commas_preserve_strings_and_reject_incomplete_input() {
+    let raw = r#"{
+        /* a comment, } */
+        "mcp": {
+            "company": {
+                "type": "remote",
+                "url": "https://example.org/path//nested",
+                "headers": {"Authorization": "Bearer {env:COMPANY_TOKEN}",},
+            },
+        }, // end
+    }"#;
+    let settings = Settings::parse(raw).unwrap();
+    let saved = serde_json::to_value(settings).unwrap();
+    assert_eq!(
+        saved["mcp"]["company"]["url"],
+        "https://example.org/path//nested"
+    );
+    assert_eq!(
+        saved["mcp"]["company"]["headers"]["Authorization"],
+        "Bearer {env:COMPANY_TOKEN}"
+    );
+    for value in ["/* unfinished", "{\"mcp\":", "[]", &" ".repeat(49153)] {
+        assert!(Settings::parse(value).is_err());
+    }
+}
