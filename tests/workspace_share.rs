@@ -182,3 +182,6 @@ fn workspace_menu_offers_export_and_import_with_preview() {
             && html.contains("id=\"start-import-verified\"")
     );
 }
+
+#[path = "workspace_share/goals.rs"]
+mod goals;

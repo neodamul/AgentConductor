@@ -1,0 +1,9 @@
+# Rust coverage verification
+
+Issue [#1215](https://github.com/neodamul/AgentConductor/issues/1215) tracks a minimum of 90% line coverage for the compiled macOS Rust production source. This is a test quality attribute. It does not replace browser behavior, Windows packaging or release validation.
+
+The baseline at f6f83c3e was 28,407 covered lines out of 34,439. The first verified checkpoint reached 29,396 of 34,446 (85.34%), leaving 1,606 additional lines to cover at that denominator. The seven additional executable lines came from exposing the release source directory to an isolated package test and separating native menu construction from installation. The production paths remain in the measurement.
+
+Use Rust instrumented with \`-C instrument-coverage\` and matching LLVM tools. Send \`LLVM_PROFILE_FILE\` to an owned temporary directory and collect any fallback \`.profraw\` files emitted by test subprocesses. Merge the profiles, export all built test and executable objects, and sum line counts only below the repository's \`src/\`. Record the numerator and denominator together. The instrumented Rust run excludes the four design-parity browser matrix entries and Node's browser harness entry. Report those checks independently. The native AppKit menu and NSString bridge run without opening an app window.
+
+The checkpoint covered the operator CLI, checkpoint transport, session management, token accounting, model catalog pagination, coordinator recovery, offline updates, archive verification, and rollback of file writes and invalid Goal imports. The coverage checkpoint combines the fresh all-target Rust run with focused reruns of suites changed during that run. LLVM reported mismatched profile hashes for some functions when combining executable objects. An exact full run against one build remains part of the final gate.

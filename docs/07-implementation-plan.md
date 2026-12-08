@@ -4818,3 +4818,12 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Verify: `tests/failure_policy.rs` fixtures per implementation and kind; doc sync test for `docs/agent-cli-errors.md`; messages, interface_language and i18n runtime checks; local Clippy, formatting and affected workflow tests passed. The release batch verifies the packaged Windows target.
 - [x] Review follow-up: reject generic Codex token or numeric wording as authentication evidence. Exercise planning and worker sign-in blocks through owned subprocess fixtures.
 - [ ] Complete: merged in the 0.2.31 release.
+
+## #1215 Raise macOS Rust line coverage to 90%
+
+- [x] Plan: measure the same macOS Rust production source scope as the #1212 baseline. Treat line coverage as a verification quality attribute and leave the Windows and browser measurements independent.
+- [ ] Task: cover unexecuted operator workflows and failure cases using owned repositories, subprocess fixtures, and explicit output or state assertions.
+- [ ] Verify: rerun the complete applicable suite and show at least 90% line coverage of instrumented Rust source using matching compiler and LLVM tools.
+- [ ] Complete: record absolute line counts and ship the verified tests.
+
+Checkpoint: macOS Rust line coverage is 29,396/34,446 (85.34%) across 309 production files, from 28,407/34,439 (82.48%). The all-target Rust run passed 1,117 tests with 17 ignored and five browser harness entries measured separately. New or moved suites were also run individually. See [Rust coverage verification](../knowledge/wiki/rust-coverage-verification.md) for the measurement boundary and remaining threshold.

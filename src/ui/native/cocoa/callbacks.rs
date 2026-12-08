@@ -204,3 +204,7 @@ pub(super) fn bridge_delegate() -> Result<Id, String> {
     }
     Ok(send0(delegate, "new"))
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/unit/macos_bridge.rs"]
+mod tests;

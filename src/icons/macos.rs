@@ -192,3 +192,7 @@ fn render(bundle: &str) -> Option<String> {
     send0(rep, "release");
     result
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/macos_icon.rs"]
+mod tests;

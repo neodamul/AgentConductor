@@ -194,3 +194,71 @@ fn task_usage_sums_results_per_attempt_and_falls_back_to_the_last_report() {
     assert_eq!(db.task_usage("task-1").unwrap(), Some((120, 27)));
     assert_eq!(db.task_usage("task-2").unwrap(), None);
 }
+
+#[test]
+fn a_rejected_event_batch_rolls_back_usage_tool_state_and_outbox() {
+    use agentconductor::protocol::{Event, EventKind};
+    use serde_json::json;
+
+    let mut db = Store::open(":memory:").unwrap();
+    let event = |seq, payload| Event {
+        seq,
+        raw_offset: 0,
+        session_id: None,
+        kind: EventKind::Tool,
+        payload,
+    };
+    let start = || {
+        event(
+            2,
+            json!({"type":"item.started","item":{"type":"command_execution","command":"  cargo    test  "}}),
+        )
+    };
+    let end = || {
+        event(
+            3,
+            json!({"type":"item.completed","item":{"type":"command_execution"}}),
+        )
+    };
+    for (id, attempt, sequence) in [
+        ("", 1, 1),
+        ("work", 0, 1),
+        ("work", u64::MAX, 1),
+        ("work", 1, u64::MAX),
+    ] {
+        assert!(
+            db.append_task_events(id, attempt, &[event(sequence, json!({}))])
+                .is_err()
+        );
+    }
+    assert!(db.pending_memory().unwrap().is_empty());
+
+    db.append_task_events("work", 1, &[start()]).unwrap();
+    let key = "task_activity/work/1";
+    let running = db.document(key).unwrap();
+    assert_eq!(running["tool"]["name"], "cargo test");
+    assert!(running["tool"]["since_ms"].is_u64());
+    let before = db.pending_memory().unwrap();
+    assert!(
+        db.append_task_events(
+            "work",
+            1,
+            &[
+                end(),
+                event(2, json!({"type":"result","usage":{"input_tokens":42}}))
+            ],
+        )
+        .unwrap_err()
+        .contains("evidence changed")
+    );
+    assert_eq!(db.pending_memory().unwrap(), before);
+    assert_eq!(db.document(key).unwrap(), running);
+    assert_eq!(db.task_events("work", 1).unwrap().len(), 1);
+    assert_eq!(db.task_usage("work").unwrap(), None);
+
+    db.append_task_events("work", 1, &[end()]).unwrap();
+    assert!(db.document(key).unwrap()["tool"].is_null());
+    assert_eq!(db.task_events("work", 1).unwrap()[1]["seq"], 3);
+    assert!(db.history(10).unwrap().is_empty());
+    assert_eq!(db.count_events(&["intermediate"]).unwrap(), 2);
+}

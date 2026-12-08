@@ -198,3 +198,7 @@ impl Action {
         })
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/controller_action.rs"]
+mod tests;

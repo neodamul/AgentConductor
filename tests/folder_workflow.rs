@@ -149,39 +149,6 @@ async fn generate_plan_uses_a_private_read_only_snapshot_of_a_plain_folder() {
     std::fs::remove_dir_all(root).unwrap();
 }
 
-#[test]
-fn applying_a_folder_candidate_preserves_backups_for_modified_and_deleted_files() {
-    let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
-    let project = root.join("project");
-    std::fs::create_dir_all(&project).unwrap();
-    std::fs::write(project.join("changed.txt"), "old").unwrap();
-    std::fs::write(project.join("deleted.txt"), "keep in backup").unwrap();
-    let workspace = folder::prepare(&project, &root.join("private")).unwrap();
-    let git = agentconductor::git::Repository::open(&workspace).unwrap();
-    let source = folder::load(&workspace).unwrap().unwrap();
-    std::fs::write(workspace.join("changed.txt"), "new").unwrap();
-    std::fs::remove_file(workspace.join("deleted.txt")).unwrap();
-    let candidate = git
-        .snapshot(
-            &source.base,
-            &["changed.txt".into(), "deleted.txt".into()],
-            &root.join("index"),
-        )
-        .unwrap();
-    let run = root.join("run");
-    std::fs::create_dir(&run).unwrap();
-    source.apply(&git, &candidate, &run).unwrap();
-    assert_eq!(std::fs::read(project.join("changed.txt")).unwrap(), b"new");
-    assert!(!project.join("deleted.txt").exists());
-    assert_eq!(
-        std::fs::read(run.join("folder-apply/backup/deleted.txt")).unwrap(),
-        b"keep in backup"
-    );
-    assert!(run.join("folder-apply/COMPLETED").is_file());
-    assert!(source.apply(&git, &candidate, &run).is_err());
-    std::fs::remove_dir_all(root).unwrap();
-}
-
 /// A plain folder has no .git, but its history is kept outside it: a planned
 /// `git diff --check` test still runs against that history instead of failing every time.
 #[tokio::test]
@@ -311,3 +278,6 @@ async fn a_new_agent_cli_config_does_not_block_approval_or_merge() {
     std::fs::remove_dir_all(folder::history_directory(&project).unwrap()).unwrap();
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[path = "folder_workflow/coverage_contract.rs"]
+mod coverage_contract;

@@ -10,6 +10,13 @@ fn menu_item(title: &str, key: &str, action: &str, target: Id) -> Result<Id, Str
     Ok(item)
 }
 pub(super) fn install(app: Id, window: Id) -> Result<(), String> {
+    let main = build(window)?;
+    send1(app, "setMainMenu:", main);
+    send0(main, "release");
+    Ok(())
+}
+
+fn build(window: Id) -> Result<Id, String> {
     let main = send0(class("NSMenu"), "new");
     for (title, items) in [
         (
@@ -80,7 +87,9 @@ pub(super) fn install(app: Id, window: Id) -> Result<(), String> {
         send0(submenu, "release");
         send0(parent, "release");
     }
-    send1(app, "setMainMenu:", main);
-    send0(main, "release");
-    Ok(())
+    Ok(main)
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/unit/macos_menu.rs"]
+mod tests;
