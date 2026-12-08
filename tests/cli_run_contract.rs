@@ -159,3 +159,6 @@ mod planning;
 
 #[path = "cli_contract/recovery.rs"]
 mod recovery;
+
+#[path = "cli_contract/guarded_commands.rs"]
+mod guarded_commands;
