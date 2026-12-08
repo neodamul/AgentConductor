@@ -1432,7 +1432,7 @@
   "startup.new_goal": "New Goal",
   "startup.new_goal_pill": "New goal",
   "startup.new_goal_note": "The working directory and coordinator stay; a new Goal is added.",
-  "startup.select_goal": "Select goal",
+  "startup.select_goal": "Select",
   "startup.goal_context_changed": "Goal context changed; review a fresh plan before execution",
   "native.verifier_timeout_invalid": "Tool check timeout must be 5 to 600 seconds: {value}",
   "native.update_channel_invalid": "Update channel must be stable or beta: {value}",

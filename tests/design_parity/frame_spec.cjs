@@ -73,6 +73,10 @@ module.exports=[
     mock: { url: '?theme=light#workspace', selector: '.goal-list-row .goal-folder:not(.goal-trash)' },
     app: { setup: "SIM.home.slugs=[{slug:'refresh-token-rotation',goal:'g',active:true,progress:{stage:'completed',phases:[]}},{slug:'cache-cleanup',goal:'c',active:false,progress:{stage:'phase',phases:[]}}];", run: "document.getElementById('start-goal-list-open').click()", selector: '#start-goal-list .goal-folder' } },
   // GitHub #1169: the labelled Tokens button opens the Goal token usage dialog.
+  // GitHub #1214: the labelled main actions share one row at the Tokens size.
+  { name: 'goal-row-main-action', props: ['fontSize', 'paddingTop', 'paddingLeft', 'borderTopLeftRadius'], keys: ['height'], pixel: false,
+    mock: { url: '?theme=light#workspace', selector: '.goal-list-row .goal-row-main-actions>.goal-row-main' },
+    app: { setup: "SIM.home.slugs=[{slug:'refresh-token-rotation',goal:'g',active:true,progress:{stage:'completed',phases:[]}}];", run: "document.getElementById('start-goal-list-open').click()", selector: '#start-goal-list .goal-row-main-actions>.goal-result' } },
   { name: 'goal-tokens', props: ['borderTopLeftRadius'], keys: ['height', 'borderTopLeftRadius'], pixel: false,
     mock: { url: '?theme=light#workspace', selector: '.goal-list-row .goal-tokens' },
     app: { setup: "SIM.home.slugs=[{slug:'refresh-token-rotation',goal:'g',active:true,progress:{stage:'completed',phases:[]}}];", run: "document.getElementById('start-goal-list-open').click()", selector: '#start-goal-list .goal-tokens' } },

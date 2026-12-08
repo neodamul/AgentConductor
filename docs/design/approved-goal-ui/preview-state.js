@@ -179,7 +179,7 @@ function renderWorkspaceGoals(){
   if(goal.createdMs){const date=new Date(goal.createdMs),time=document.createElement('time');time.className='goal-history-date';time.dateTime=date.toISOString();time.textContent=date.toLocaleDateString('ko');info.append(time);}
   if(goal.references?.length){const refs=document.createElement('small');refs.className='goal-history-refs';refs.textContent=goal.references.map(([kind,id])=>(kind==='jira'?'Jira':'Confluence')+': '+id).join(' · ');info.append(refs,slug);}
   // GitHub #753/#1152: the goal text keeps its line breaks and shows collapsed; Phase states are part of the expandable content.
-  // The toggle is only enabled when there is something to expand; a click on the row itself inspects it (separate from 이어서 진행).
+  // The toggle is only enabled when there is something to expand; a click on the row itself inspects it (separate from 선택).
   const text=goal.description?document.createElement('p'):null,phases=goal.phases?.length?document.createElement('ul'):null,toggle=document.createElement('button');
   if(text){text.className='goal-row-text';text.textContent=goal.description;}
   if(phases){phases.className='goal-phases';phases.hidden=true;goal.phases.forEach(phase=>{const li=document.createElement('li'),tag=document.createElement('span'),name=document.createElement('span'),detail=document.createElement('small');li.className='phase-'+phase.state;tag.className='phase-tag';tag.textContent=phase.state==='completed'?'완료':phase.state==='running'?'진행 중':'예정';name.textContent=phase.name;detail.textContent=phase.detail||'';li.append(tag,name,detail);phases.append(li);});}
@@ -194,7 +194,7 @@ function renderWorkspaceGoals(){
   row.onkeydown=event=>{if(event.target===row&&(event.key==='Enter'||event.key===' ')){event.preventDefault();inspect();}};
   const state=document.createElement('div');state.className='goal-row-state';state.textContent=(goal.state==='completed'?'✓ 완료':goal.state==='draft'?'준비 중':'● 실행 중');
   const position=document.createElement('small');position.className='goal-row-position';position.textContent=goal.position;state.append(position);
-  const action=document.createElement('button');action.className='btn q goal-row-main';action.textContent=goal.state==='completed'?'결과 보기':'이어서 진행';
+  const action=document.createElement('button');action.className='btn q goal-row-main';action.textContent=goal.state==='completed'?'결과':'선택';
   action.onclick=()=>{if(goal.state==='completed')showGoalResult(goal.id);else enterGoal(goal);};
   const actions=document.createElement('div');actions.className='goal-row-actions';
   const folder=document.createElement('a');folder.className='goal-folder';
@@ -209,8 +209,8 @@ function renderWorkspaceGoals(){
   const tokens=document.createElement('button');tokens.type='button';tokens.className='btn q goal-tokens';tokens.title='토큰 사용량';tokens.setAttribute('aria-label',goal.name+' 토큰 사용량');tokens.hidden=goal.state==='draft';tokens.onclick=()=>openTokenUsage(goal);
   tokens.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5"/><path d="M12 16V6"/><path d="M17 16v-8"/></svg><span>토큰</span>';
   /* State and actions share one compact column so the Goal text keeps the row width. */
-  /* Two button rows keep the column narrow: the labelled main action, then the icon tools with delete set apart. */
-  actions.append(tokens,folder);const tools=document.createElement('div');tools.className='goal-row-tools';tools.append(actions,trash);const side=document.createElement('div');side.className='goal-row-side';side.append(state,action,tools);row.append(info,side);list.append(row);globalThis.updateActionIcon?.(action);
+  /* GitHub #1214: two button rows keep the column narrow: the labelled main actions on one row at the Tokens size, then the icon tools with delete set apart. */
+  actions.append(tokens,folder);const tools=document.createElement('div');tools.className='goal-row-tools';tools.append(actions,trash);const side=document.createElement('div');side.className='goal-row-side';const mainRow=document.createElement('div');mainRow.className='goal-row-main-actions';mainRow.append(action);side.append(state,mainRow,tools);row.append(info,side);list.append(row);globalThis.updateActionIcon?.(action);
  });
 }
 

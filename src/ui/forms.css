@@ -46,4 +46,5 @@
 .goal-list-row .goal-row-state{display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}.goal-list-row .goal-row-position{color:var(--soft);font-size:11px}
 .goal-list-row .goal-row-tools{display:flex;align-items:center;gap:4px}.goal-list-row .goal-row-actions{gap:4px}.goal-list-row .goal-folder{width:28px;height:28px}
 .goal-list-row .goal-row-tools>.goal-trash{width:28px;height:28px;margin-inline-start:4px;position:relative;border-color:var(--line)}.goal-list-row .goal-row-tools>.goal-trash::before{content:'';position:absolute;inset-inline-start:-5px;top:4px;bottom:4px;border-inline-start:1px solid var(--line)}
+.goal-list-row .goal-row-main-actions{display:flex;align-items:center;gap:4px}.goal-list-row .goal-row-main-actions>.small-button{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:auto;padding:4px 10px;font-size:12px;line-height:normal}
 .goal-list-row .goal-tokens{display:inline-flex;align-items:center;gap:6px;box-sizing:border-box;height:auto;padding:4px 10px;font-size:12px;line-height:normal}.goal-list-row .goal-tokens svg{width:13px;height:13px}
