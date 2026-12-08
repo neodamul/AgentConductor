@@ -34,6 +34,31 @@ fn a_snapshot_from_one_workspace_answers_for_the_same_login_elsewhere() {
     );
     assert_eq!(shared["observed_at"], now);
     assert_eq!(shared["status"], "available");
+    assert_eq!(
+        shared["refresh_minutes"], 5,
+        "local refresh preference remains local"
+    );
+    let equal_age = json!({"status":"custom","observed_at":now,"windows":[]});
+    assert_eq!(
+        quota::with_account(
+            equal_age.clone(),
+            &profile("claude", json!({})),
+            now + 1,
+            &b
+        ),
+        equal_age,
+        "a shared snapshot must not overwrite equally recent workspace data"
+    );
+    let different_cli = {
+        let mut agent = profile("claude", json!({}));
+        agent.executable = "another-account-cli".into();
+        agent
+    };
+    assert_eq!(
+        quota::with_account(missing.clone(), &different_cli, now + 1, &b),
+        missing,
+        "another executable must not reuse the account snapshot"
+    );
     assert_eq!(shared["windows"][0]["remaining_percent"], 60.0);
 
     let other_login = profile("claude", json!({"CLAUDE_CONFIG_DIR":"/elsewhere"}));
