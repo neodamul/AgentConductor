@@ -290,3 +290,6 @@ mod cli;
 
 #[path = "cooperative/memory_cli.rs"]
 mod memory_cli;
+
+#[path = "cooperative/exit_boundaries.rs"]
+mod exit_boundaries;
