@@ -39,6 +39,7 @@ impl Startup {
                     }
                     _ => value,
                 };
+                let value = crate::quota::with_account(value, profile, now, &self.broker.dir);
                 quotas.insert(profile.id.clone(), value);
             }
         }

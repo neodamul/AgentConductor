@@ -12,6 +12,8 @@ mod budget;
 mod reset_time;
 mod zones;
 pub use budget::Budget;
+mod account;
+pub use account::with_account;
 mod workspace;
 pub use workspace::stored_for_run;
 pub(crate) use workspace::workspace_cache;
@@ -132,6 +134,9 @@ pub fn persist(
     profile: &crate::plan::AgentProfile,
     result: Result<Snapshot, String>,
 ) -> Result<(), String> {
+    if let (Ok(snapshot), Some(place)) = (&result, store.0.path()) {
+        account::share(std::path::Path::new(place), profile, snapshot);
+    }
     let (snapshot, error) = match result {
         Ok(snapshot) => (Some(snapshot), None),
         Err(error) => (None, Some(error)),
@@ -165,6 +170,13 @@ pub fn stored(
     }
     let snapshot: Snapshot =
         serde_json::from_value(value["snapshot"].clone()).map_err(|e| e.to_string())?;
+    view_value(&snapshot, profile, now)
+}
+fn view_value(
+    snapshot: &Snapshot,
+    profile: &crate::plan::AgentProfile,
+    now: i64,
+) -> Result<Value, String> {
     let view = snapshot.view_within(now, fresh_limit(profile.quota_refresh_minutes));
     let mut value = serde_json::to_value(&view).map_err(|e| e.to_string())?;
     value["status"] = if view.windows.iter().all(|w| w.used_percent.is_none())
