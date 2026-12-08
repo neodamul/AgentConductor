@@ -257,6 +257,9 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
         [command, dir, task, model, flag] if command == "session-model" && flag == "--register" => {
             Some(workflow::register_model(Path::new(dir), task, model))
         }
+        [command, dir, agent] if command == "native-callback" => {
+            Some(workflow::use_native_callback(Path::new(dir), agent))
+        }
         [command, dir, task, effort] if command == "session-effort" => Some(workflow::set_effort(
             Path::new(dir),
             task,

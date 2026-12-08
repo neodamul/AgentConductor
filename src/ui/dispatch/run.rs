@@ -44,6 +44,13 @@ impl Room {
             {
                 startup.pause_phase_chain(reason)?;
             }
+            if let Request::Action {
+                action: Action::NativeCallback { agent },
+                ..
+            } = &request
+            {
+                startup.use_native_callback(agent)?;
+            }
             startup.request_advance();
         }
         match request {

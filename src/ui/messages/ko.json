@@ -1832,5 +1832,9 @@
   "startup.token_usage_task": "작업",
   "startup.token_usage_task_count": "{value1}개",
   "startup.token_usage_note": "작업 {value1}개 중 {value2}개가 사용량을 보고했습니다. 재시도를 포함해 작업마다 보고된 사용량을 모두 더합니다.",
-  "startup.token_usage_empty": "이 Goal은 아직 실행되지 않았습니다."
+  "startup.token_usage_empty": "이 Goal은 아직 실행되지 않았습니다.",
+  "room.notice_permission_refused": "CLI가 이 에이전트의 전체 권한을 거부했습니다",
+  "room.notice_native_callback": "native_callback 사용",
+  "room.native_callback_title": "{value1}을(를) native_callback으로 바꿀까요?",
+  "room.native_callback_description": "이 에이전트가 전체 권한을 요청하지 않고, 도구 요청마다 AgentConductor가 직접 응답합니다. 에이전트 설정도 함께 바뀌어 새 계획에도 적용되고, 거부된 작업은 다시 실행됩니다."
 }

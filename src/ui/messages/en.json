@@ -1832,5 +1832,9 @@
   "startup.token_usage_task": "Task",
   "startup.token_usage_task_count": "{value1}",
   "startup.token_usage_note": "{value2} of {value1} tasks reported usage. Every usage report of a task, retries included, is added up.",
-  "startup.token_usage_empty": "This Goal has no run yet."
+  "startup.token_usage_empty": "This Goal has no run yet.",
+  "room.notice_permission_refused": "The CLI refused full access for this agent",
+  "room.notice_native_callback": "Use native_callback",
+  "room.native_callback_title": "Switch {value1} to native_callback?",
+  "room.native_callback_description": "This agent stops asking for full access: AgentConductor answers each tool request itself. The agent settings switch too, so new plans use it, and the refused tasks run again."
 }
