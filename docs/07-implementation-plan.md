@@ -4826,7 +4826,7 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [ ] Verify: rerun the complete applicable suite and show at least 90% line coverage of instrumented Rust source using matching compiler and LLVM tools.
 - [ ] Complete: record absolute line counts and ship the verified tests.
 
-Checkpoint: macOS Rust line coverage reached 29,635/34,446 (86.03%) across 309 production files, from 28,407/34,439 (82.48%). The latest all-target Rust pass executed 1,130 tests, with one fixture failure fixed and rechecked in three successful cooperative suite runs. New suites passed focused verification; 17 ignored tests and five browser harness entries remain outside this run. See [Rust coverage verification](../knowledge/wiki/rust-coverage-verification.md) for the measurement boundary and remaining threshold.
+Checkpoint: after the v0.2.31 main sync, the macOS all-target run passed 1,198 tests, with 17 ignored and six browser-dependent entries filtered. The provisional aggregate is 30,206/34,850 lines (86.67%) across 315 production files, up from the earlier 82.48% baseline. LLVM reported 301 function-hash mismatches, so this is not yet a reliable 90% gate; matching-artifact measurement and further test coverage remain open. The separately reproduced window restoration overflow was fixed in #1243 and merged into this branch. See [Rust coverage verification](../knowledge/wiki/rust-coverage-verification.md).
 
 ## 0.2.31 release preparation
 
