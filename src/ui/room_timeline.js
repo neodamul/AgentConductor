@@ -75,8 +75,8 @@ function renderActivityReport(reports, state) {
   }));
   const foldKey = activityFoldKey();
   const fold = next => {
-    $('activity-report-toggle').setAttribute('aria-expanded', String(!next));
-    $('activity-report-toggle').title = acMessage(next ? 'room.activity_report_expand' : 'room.activity_report_fold');
+    // GitHub #1217: the shared disclosure chevron, state and label.
+    acDisclosure($('activity-report-toggle'), !next, 'room.activity_report');
     $('activity-report-content').hidden = next;
     summary.hidden = !next;
   };
