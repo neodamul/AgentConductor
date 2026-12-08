@@ -42,6 +42,7 @@ mod advance;
 mod advance_cleanup;
 mod launch;
 mod next_phase;
+mod permission_switch;
 mod phase_block;
 mod phase_flow;
 mod settle;

@@ -266,3 +266,5 @@ html[lang=en] .profile-tools .move-agent{padding-inline:4px}
 .inline-control>.small-button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
 .inline-control.needs-agent>select,.inline-control.needs-agent .ac-choice-trigger{border-color:var(--err);box-shadow:0 0 0 1px var(--err)}
 .assign-guide{margin:7px 0 0;font-size:12px;line-height:1.6;color:var(--warn)}.assign-guide[hidden]{display:none}
+/* GitHub #1238: the automatic-merge note under the completed summary. */
+.review-summary .review-auto-note{margin:10px 0 0;font-size:13px;line-height:1.5}

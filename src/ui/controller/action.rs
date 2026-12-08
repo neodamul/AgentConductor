@@ -44,6 +44,10 @@ pub(in crate::ui) enum Action {
         #[serde(default)]
         effort: Option<String>,
     },
+    /// GitHub #1230: the operator's switch of a refused full-access Claude agent.
+    NativeCallback {
+        agent: String,
+    },
     Schedule {
         task: String,
         at: String,
@@ -84,6 +88,7 @@ impl Action {
             Self::Reassign { .. } => "reassign",
             Self::Model { .. } => "model",
             Self::Effort { .. } => "effort",
+            Self::NativeCallback { .. } => "native_callback",
             Self::Schedule { .. } => "schedule",
             Self::ToolApprove { .. } => "tool_approve",
             Self::ToolReject { .. } => "tool_reject",
@@ -145,6 +150,7 @@ impl Action {
                 task.clone(),
                 effort.clone().unwrap_or_else(|| "default".into()),
             ],
+            Self::NativeCallback { agent } => vec!["native-callback".into(), agent.clone()],
             Self::Schedule { task, at } => vec!["schedule".into(), task.clone(), at.clone()],
             Self::ToolApprove { sha } => vec!["tool-approve".into(), sha.clone()],
             Self::ToolReject { sha } => vec!["tool-reject".into(), sha.clone()],

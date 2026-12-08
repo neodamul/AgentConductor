@@ -305,3 +305,24 @@ fn codex_quota_probe_requires_authentication_evidence_not_generic_token_wording(
     obs.payload = &payload;
     assert_eq!(policy.decide(&obs).kind, Kind::SignedOut);
 }
+
+#[test]
+fn quota_wording_wins_over_capacity_wording_and_never_retries() {
+    // GitHub #1218: quota goes to the fallback (or waits for its reset) on every stage, without capacity retries.
+    let text = "You've hit your usage limit; the model is at capacity, try a different model";
+    for provider in ["claude", "codex", "opencode"] {
+        for stage in [Stage::Coordinator, Stage::Agent] {
+            let decision =
+                policy_for(&profile(provider)).decide(&Observation::text(stage, text, 100));
+            assert_eq!(decision.kind, Kind::AccountQuota, "{provider} {stage:?}");
+            assert_eq!(decision.action, Action::Fallback, "{provider} {stage:?}");
+        }
+    }
+    let capacity = Observation::text(Stage::Coordinator, "Selected model is at capacity", 100);
+    let mut retry = capacity;
+    retry.attempts.enough_time_for_retry = true;
+    assert_eq!(
+        policy_for(&profile("claude")).decide(&retry).action,
+        Action::Retry
+    );
+}

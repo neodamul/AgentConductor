@@ -239,6 +239,8 @@ mod review;
 pub use review::*;
 mod assignment;
 mod pending_edit;
+mod permission_switch;
+pub use permission_switch::*;
 mod session_model;
 pub use assignment::*;
 pub use session_model::*;

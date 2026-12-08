@@ -77,6 +77,17 @@ pub(super) async fn drive(
             if report.tasks[i].status != "pending" {
                 continue;
             }
+            // GitHub #1230: one full-access refusal stands for its agent; the agent's other tasks wait for the operator.
+            if let Some(refusal) = report.tasks.iter().zip(&plan.tasks).find_map(|(t, p)| {
+                (p.agent == plan.tasks[i].agent && t.status == "permission_denied")
+                    .then_some(t.error.as_deref())
+                    .flatten()
+                    .filter(|e| crate::protocol::claude_permissions::refuses_agent(e))
+            }) {
+                report.tasks[i].error = Some(refusal.to_string());
+                report.tasks[i].status = "blocked".into();
+                continue;
+            }
             if report.tasks[i].timeouts > 0
                 && report.tasks[i].retry_not_before > (now() / 1000) as i64
             {

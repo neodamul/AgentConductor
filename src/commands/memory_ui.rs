@@ -157,6 +157,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
                 "reassign",
                 "session-model",
                 "session-effort",
+                "native-callback",
                 "schedule",
                 "tool-approve",
                 "tool-reject",

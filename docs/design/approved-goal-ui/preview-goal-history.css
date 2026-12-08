@@ -19,7 +19,7 @@
 
 /* Goal list rows: state and actions share one right column; the Goal text takes the rest. */
 .goal-list-row{grid-template-columns:minmax(0,1fr) auto;align-items:start}
-.goal-list-row .goal-row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}.goal-list-row .goal-row-side>.btn{padding:4px 10px}
+.goal-list-row .goal-row-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;min-width:0}.goal-list-row .goal-row-main-actions{display:flex;align-items:center;gap:4px}.goal-list-row .goal-row-main-actions>.btn{display:inline-flex;align-items:center;gap:6px;padding:4px 10px}
 .goal-list-row .goal-row-state{display:flex;flex-direction:column;align-items:flex-end;gap:1px;white-space:nowrap}.goal-list-row .goal-row-position{color:var(--soft);font-size:11px}
 .goal-list-row .goal-row-actions{gap:4px}.goal-list-row .goal-row-actions .btn{padding:4px 10px}
 .goal-list-row .goal-row-actions .goal-folder{width:28px;height:28px}

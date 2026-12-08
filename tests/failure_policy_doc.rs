@@ -3,8 +3,9 @@ use std::collections::BTreeSet;
 
 #[test]
 fn every_kind_and_preset_rule_has_a_documented_row() {
-    let doc = include_str!("../docs/agent-cli-errors.md");
-    let source = include_str!("../src/failure_policy/mod.rs");
+    // A Windows checkout may carry CRLF line endings.
+    let doc = include_str!("../docs/agent-cli-errors.md").replace("\r\n", "\n");
+    let source = include_str!("../src/failure_policy/mod.rs").replace("\r\n", "\n");
     let kinds = source
         .split_once("pub enum Kind {\n")
         .unwrap()

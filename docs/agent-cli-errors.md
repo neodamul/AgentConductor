@@ -35,8 +35,9 @@ AgentConductor classifies failure evidence before choosing whether to retry, wai
 | Codex | `account_quota` | Usage-limit wording or structured usage-limit code and reset fields | Use the reviewed fallback or reset as above. |
 | OpenCode | `signed_out` | HTTP 401 or the provider's unauthorized call error | Block and ask the operator to reconnect the provider through `/connect`. `failure.opencode.signed_out` |
 | OpenCode | `unreachable` | Configured number of consecutive transport retry events | Stop the CLI's own retry loop and apply the shared transport policy. |
+| OpenCode | `account_quota`, `spend_cap`, `rate_limit` | The first retry event whose error is a quota, spend-cap or rate limit | Stop the CLI's own retry loop at once and apply the shared quota policy (fallback, or wait for the reset). |
 | Custom | Profile-defined | `agent_settings.x-failures`; optional stage, text fragments, or HTTP statuses | The chosen kind uses the shared policy and message. |
 
-Structured error and status fields take precedence over free text. A reset can be a Unix timestamp, seconds until retry, or an ISO timestamp with an explicit offset. A clock time alone has no reliable date or zone.
+Structured error and status fields take precedence over free text. In free text, quota and spend-cap wording wins over capacity wording, so an exhausted account goes straight to the fallback instead of the coordinator's capacity retries (#1218). A reset can be a Unix timestamp, seconds until retry, or an ISO timestamp with an explicit offset. A clock time alone has no reliable date or zone.
 
 The Codex signed-out string was captured with `codex login status` in an isolated configuration. The expired-token and usage-limit examples follow the [Codex auth implementation](https://github.com/openai/codex/blob/main/codex-rs/login/src/auth/manager.rs) and a [CLI usage-limit report](https://github.com/openai/codex/issues/44217). The OpenCode HTTP 401 fixture follows an [OpenCode CLI report](https://github.com/anomalyco/opencode/issues/21737).

@@ -59,6 +59,7 @@ fn run_action_buttons_use_shared_svg_icons() {
         "tool-decision-deny",
         "tool-decision-allow",
         "denied-resume",
+        "resume",
     ] {
         assert!(
             JS.contains(&format!("'{id}':")),
@@ -74,5 +75,16 @@ fn run_action_buttons_use_shared_svg_icons() {
         "content:'▷ '",
     ] {
         assert!(!run_css.contains(glyph), "text glyph remains: {glyph}");
+    }
+    // GitHub #1224: the Resume label carries no triangle; the play icon is the only one.
+    for catalog in [
+        include_str!("../src/ui/messages/en.json"),
+        include_str!("../src/ui/messages/ko.json"),
+    ] {
+        let line = catalog
+            .lines()
+            .find(|line| line.contains("\"room.resume\""))
+            .unwrap();
+        assert!(!line.contains('▷') && !line.contains('▶'), "{line}");
     }
 }

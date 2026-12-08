@@ -135,3 +135,18 @@ fn codex_auth_failure_outweighs_later_quota_noise() {
     assert!(decision.restriction.is_none());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn opencode_quota_retry_event_stops_at_the_first_one() {
+    // GitHub #1218: an exhausted account is not retried by the CLI three times before the fallback.
+    let event = r#"{"type":"retry","error":{"message":"You've hit your usage limit. Try again at 2026-12-08T14:18:00+09:00."}}"#;
+    let (profile, result, root) = fixture(
+        r#"{"id":"opencode","executable":"opencode","args":[],"parser":"opencode"}"#,
+        &format!("{event}\n"),
+        "",
+    );
+    let decision = process_failure(&profile, &result, 10, Stage::Agent).unwrap();
+    assert_eq!(decision.kind, Kind::AccountQuota);
+    assert_ne!(decision.action, Action::Retry);
+    std::fs::remove_dir_all(root).unwrap();
+}

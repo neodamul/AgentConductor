@@ -10,9 +10,11 @@ pub fn refresh_due(last: Option<u64>, now: u64, minutes: u16) -> bool {
     last.is_none_or(|last| now < last || now - last >= minutes * 60_000)
 }
 
+/// GitHub #1228: a snapshot observed in a task stream, another workspace or a query counts as a refresh.
 pub fn due_by_profile(
     profiles: &[crate::plan::AgentProfile],
     last: &BTreeMap<String, u64>,
+    quotas: &serde_json::Value,
     now: u64,
 ) -> serde_json::Value {
     serde_json::Value::Object(
@@ -28,7 +30,11 @@ pub fn due_by_profile(
                 (
                     profile.id.clone(),
                     refresh_due(
-                        last.get(&profile.id).copied(),
+                        last.get(&profile.id).copied().max(
+                            quotas[&profile.id]["observed_at"]
+                                .as_u64()
+                                .map(|s| s * 1000),
+                        ),
                         now,
                         profile.quota_refresh_minutes,
                     )
