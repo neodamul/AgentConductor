@@ -245,7 +245,9 @@ q('read-plan').onclick=async()=>{if(busy()||state?.repository_busy)return;let pi
     canSave:()=>!mutating&&!maintenance,revision:()=>state?.revision,refresh:()=>poll()});
   bindAppearanceSettings({q,request,notice,epoch:()=>workspaceEpoch,loadSignal,loadUpdateSource});
   // #130: empty fields mean the compiled-in repository and the app data folder.
-  async function loadUpdateSource(){try{const s=await request({kind:'update_settings'});q('update-repository').value=s.repository;q('update-repository').placeholder=s.default_repository;q('update-channel').value=s.channel||'stable';q('verifier-timeout').value=s.verifier_timeout||60;}catch(e){notice(e.message,true);}}
+  async function loadUpdateSource(){try{const s=await request({kind:'update_settings'});q('update-repository').value=s.repository;q('update-repository').placeholder=s.default_repository;q('update-channel').value=s.channel||'stable';q('verifier-timeout').value=s.verifier_timeout||60;q('activity-details').checked=s.activity_details!==false;acActivityDetails(s.activity_details);}catch(e){notice(e.message,true);}}
+  // GitHub #1219: the Room activity log follows the saved detail setting from the first paint.
+  request({kind:'update_settings'}).then(s=>acActivityDetails(s.activity_details)).catch(()=>{});
   // DD-100: the dialog opens at once; the signal preference and last route load afterwards.
   async function loadSignal(){try{const s=await request({kind:'signal_transport'});q('signal-transport').value=s.preference.transport;q('signal-port').value=s.preference.port;syncSignalSettings();const l=s.last;AC_I18N.bind(q('signal-last'),()=>(l?acMessage("startup.last_signal", {value1:l.effective})+(l.cause?acMessage("startup.fallback", {value1:l.cause}):''):acMessage("startup.no_signal_sent_yet")));}catch(e){AC_I18N.bind(q('signal-last'),()=>(e.message));}}
   let cachePreview=null;

@@ -2,6 +2,8 @@
 //! worker the app started, so it is refused while any run or app job is active.
 use super::*;
 
+const ACTIVITY_DETAILS_KEY: &str = "activity_log_details";
+
 impl Room {
     pub(super) fn update(&self, kind: &str) -> Result<serde_json::Value, String> {
         match kind {
@@ -28,9 +30,19 @@ impl Room {
                 let seconds = seconds.as_u64().unwrap_or(0);
                 crate::workflow::save_verifier_timeout(seconds)?;
             }
+            // GitHub #1219: the activity log shows details unless the operator switches them off.
+            if let Some(details) = request["activity_details"].as_bool() {
+                crate::ui::language::store(
+                    ACTIVITY_DETAILS_KEY,
+                    if details { "on" } else { "off" },
+                )?;
+            }
         }
         let mut settings = crate::update_source::settings();
         settings["verifier_timeout"] = crate::workflow::verifier_timeout().into();
+        settings["activity_details"] =
+            (crate::ui::language::stored_text(ACTIVITY_DETAILS_KEY).as_deref() != Some("off"))
+                .into();
         Ok(settings)
     }
 

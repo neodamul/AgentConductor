@@ -77,3 +77,8 @@
 }
 #composer-note.warn { color:var(--warn); font-weight:600; }
 #activity-report:not([hidden]) + #task-notice { margin-top:10px; }
+/* GitHub #1219: with details off, rows keep their number, title and time; warnings and errors keep one line. */
+[data-activity-details="off"] #activity .event .event-text { display:none; }
+[data-activity-details="off"] #activity .event:is(.warning,.error) .event-text {
+  display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
