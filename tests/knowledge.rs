@@ -136,3 +136,51 @@ async fn unsupported_sources_cannot_be_promoted_as_canonical_knowledge() {
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn invalid_lesson_metadata_and_untrusted_sources_are_never_persisted() {
+    let (root, plan) = support::setup("shared");
+    let run = root.join("run");
+    let repo = root.join("repo");
+    workflow::run(plan, &repo, &run, 5).await.unwrap();
+    let mut lessons = Vec::new();
+    let mut lesson = draft();
+    lesson.confidence = 1.1;
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.confidence = -0.1;
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.task = "  ".into();
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.response = "x".repeat(4097);
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.sources.clear();
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.sources = vec![lesson.sources[0].clone(); 9];
+    lessons.push(lesson);
+    fs::write(repo.join("large.txt"), vec![b"x"[0]; 1024 * 1024 + 1]).unwrap();
+    let mut lesson = draft();
+    lesson.sources[0].path = "large.txt".into();
+    lessons.push(lesson);
+    #[cfg(unix)]
+    {
+        fs::hard_link(repo.join("base.txt"), repo.join("hard-link.txt")).unwrap();
+        let mut lesson = draft();
+        lesson.sources[0].path = "hard-link.txt".into();
+        lessons.push(lesson);
+    }
+    for lesson in lessons {
+        let hash = workflow::digest(&serde_json::to_vec(&lesson).unwrap());
+        assert!(workflow::knowledge_accept(&run, &lesson, &hash).is_err());
+    }
+    assert!(
+        agentconductor::knowledge::status(&run, &repo)
+            .unwrap()
+            .is_empty()
+    );
+    fs::remove_dir_all(root).unwrap();
+}
