@@ -69,3 +69,63 @@ async fn guarded_cli_rejects_invalid_requests_without_modifying_the_run() {
     );
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn startup_execution_requires_the_reviewed_plan_base_and_an_unpaused_phase_chain() {
+    let (root, plan) = support::setup("shared");
+    let repo = root.join("repo");
+    let run = root.join("run");
+    let plan_path = root.join("plan.json");
+    fs::write(&plan_path, serde_json::to_vec(&plan).unwrap()).unwrap();
+    let digest = json_call(&["validate", path(&plan_path)])["plan_digest"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let base = agentconductor::git::Repository::open(&repo)
+        .unwrap()
+        .head()
+        .unwrap();
+    let start = |approval: &str, head: &str| {
+        bin()
+            .args([
+                "startup-run",
+                path(&plan_path),
+                path(&repo),
+                path(&run),
+                approval,
+                head,
+            ])
+            .output()
+            .unwrap()
+    };
+
+    let stale = start("not-the-plan", &base);
+    assert!(!stale.status.success());
+    assert!(String::from_utf8_lossy(&stale.stderr).contains("exact plan digest"));
+    assert!(!run.exists());
+    fs::write(root.join("phase-chain.stop"), "{}").unwrap();
+    let paused = start(&digest, &base);
+    assert!(!paused.status.success());
+    assert!(String::from_utf8_lossy(&paused.stderr).contains("Phase chain is paused"));
+    assert!(!run.exists());
+    fs::remove_file(root.join("phase-chain.stop")).unwrap();
+
+    let wrong_base = start(&digest, &"0".repeat(40));
+    assert!(!wrong_base.status.success());
+    assert!(String::from_utf8_lossy(&wrong_base.stderr).contains("base changed"));
+    assert!(!repo.join("one.txt").exists());
+    let accepted = start(&digest, &base);
+    assert!(
+        accepted.status.success(),
+        "{}",
+        String::from_utf8_lossy(&accepted.stderr)
+    );
+    let report: Value = serde_json::from_slice(&accepted.stdout).unwrap();
+    assert_eq!(report["state"], "waiting_approval");
+    let merge = bin().args(["merge", path(&run)]).output().unwrap();
+    assert!(
+        !merge.status.success(),
+        "no merge without explicit approval"
+    );
+    fs::remove_dir_all(root).unwrap();
+}
