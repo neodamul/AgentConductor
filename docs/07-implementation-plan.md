@@ -4810,3 +4810,10 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Task: hotfix.txt is `1`; README and manuals name 0.2.30.1; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.30.1 and publish.
+
+## 0.2.31 — #1210 failure decision maker (DD-232)
+
+- [x] Plan: design recorded in DD-232 and the issue body; implementation handed to Codex (owner-codex).
+- [ ] Task: `src/failure_policy/` trait and per-agent implementations, preset `x-failures`, message IDs in both catalogs, callers migrated, old classifiers deleted.
+- [ ] Verify: `tests/failure_policy.rs` fixtures per implementation and kind; doc sync test for `docs/agent-cli-errors.md`; messages, interface_language and i18n runtime checks; all existing tests unchanged.
+- [ ] Complete: merged in the 0.2.31 release.
