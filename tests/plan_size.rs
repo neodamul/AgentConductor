@@ -144,3 +144,6 @@ fn review_can_add_and_remove_tasks_and_read_a_plan_file() {
     assert!(SCRIPT.contains("kind:'read_plan'") && SCRIPT.contains("kind:'pick_file'"));
     assert!(SCRIPT.contains("\"startup.add_task\"") && SCRIPT.contains("\"startup.remove_task\""));
 }
+
+#[path = "planning/input_boundaries.rs"]
+mod input_boundaries;
