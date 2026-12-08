@@ -184,3 +184,34 @@ async fn invalid_lesson_metadata_and_untrusted_sources_are_never_persisted() {
     );
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn lesson_cli_rejects_large_or_malformed_documents_before_creating_state() {
+    let root = std::env::temp_dir().join(format!(
+        "ac-knowledge-input-{}",
+        agentconductor::native_guard::session_id().unwrap()
+    ));
+    fs::create_dir(&root).unwrap();
+    let lesson = root.join("lesson.json");
+    let absent_run = root.join("absent-run");
+    for body in [b"{malformed".to_vec(), vec![b"x"[0]; 16 * 1024 + 1]] {
+        fs::write(&lesson, body).unwrap();
+        for arguments in [
+            vec!["knowledge-digest", lesson.to_str().unwrap()],
+            vec![
+                "knowledge-accept",
+                absent_run.to_str().unwrap(),
+                lesson.to_str().unwrap(),
+                "digest",
+            ],
+        ] {
+            let output = std::process::Command::new(env!("CARGO_BIN_EXE_agentconductor"))
+                .args(arguments)
+                .output()
+                .unwrap();
+            assert!(!output.status.success());
+            assert!(!absent_run.exists());
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}
