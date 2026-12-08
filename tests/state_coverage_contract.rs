@@ -51,3 +51,30 @@ fn read_only_snapshot_cannot_create_or_modify_a_workflow() {
     drop(store);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn memory_outbox_batches_are_ordered_and_delivery_never_discards_unseen_items() {
+    let mut db = Store::open(":memory:").unwrap();
+    for n in 0..130 {
+        db.record(
+            &format!("event-{n}"),
+            &json!({"number":n}),
+            &format!("observation {n}"),
+        )
+        .unwrap();
+    }
+    let first = db.pending_memory().unwrap();
+    assert_eq!(first.len(), 128);
+    assert_eq!(first.first().unwrap().1, "observation 0");
+    assert_eq!(first.last().unwrap().1, "observation 127");
+    for (id, _) in first {
+        db.memory_delivered(id).unwrap();
+    }
+    let remaining = db.pending_memory().unwrap();
+    assert_eq!(remaining.len(), 2);
+    assert_eq!(remaining[0].1, "observation 128");
+    assert_eq!(remaining[1].1, "observation 129");
+    assert!(db.memory_delivered(i64::MAX).is_err());
+    assert!(db.recall("   ").unwrap().is_empty());
+    assert!(!db.recall("observation 129").unwrap().is_empty());
+}
