@@ -1,5 +1,7 @@
 use super::*;
 mod claude;
+mod permission_denial;
+pub(super) use permission_denial::DENIAL_REASON;
 mod permissions;
 mod worker;
 pub(crate) use permissions::validate_permissions;
