@@ -71,3 +71,69 @@ fn normalizes_codex_events_without_starting_a_provider() {
     assert_eq!(events[1]["kind"], "result");
     assert_eq!(events[1]["session_id"], "thread-1");
 }
+
+#[test]
+fn normalize_supports_local_transcripts_without_a_trailing_newline() {
+    use serde_json::Value;
+    use std::fs;
+
+    let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
+    fs::create_dir(&root).unwrap();
+    let transcript = root.join("transcript.jsonl");
+    for (provider, raw, session, kind) in [
+        (
+            "claude",
+            r#"{"type":"system","subtype":"init","session_id":"claude-1"}
+{"type":"result","result":"Done"}"#,
+            "claude-1",
+            "result",
+        ),
+        (
+            "opencode",
+            r#"{"type":"text","sessionID":"opencode-1","part":{"text":"Done"}}
+{"type":"step_finish"}"#,
+            "opencode-1",
+            "progress",
+        ),
+        (
+            "custom",
+            r#"{"type":"session","session_id":"local-1"}
+{"type":"result","payload":{"summary":"Done"}}"#,
+            "local-1",
+            "result",
+        ),
+    ] {
+        fs::write(&transcript, raw).unwrap();
+        let output = Command::new(env!("CARGO_BIN_EXE_agentconductor"))
+            .args(["normalize", provider])
+            .arg(&transcript)
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{provider}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let events = String::from_utf8(output.stdout).unwrap();
+        let events: Vec<Value> = events
+            .lines()
+            .map(|line| serde_json::from_str(line).unwrap())
+            .collect();
+        assert_eq!(events.len(), 2, "{provider}");
+        assert_eq!(events[1]["kind"], kind, "{provider}");
+        assert_eq!(events[1]["session_id"], session, "{provider}");
+    }
+    for (provider, input, error) in [
+        ("unknown", transcript.as_path(), "unknown provider"),
+        ("codex", root.join("missing.jsonl").as_path(), "open events"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_agentconductor"))
+            .args(["normalize", provider])
+            .arg(input)
+            .output()
+            .unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains(error));
+    }
+    fs::remove_dir_all(root).unwrap();
+}

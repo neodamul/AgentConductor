@@ -95,3 +95,86 @@ echo '{"id":3,"result":{"data":[{"model":"alpha"},{"model":"beta"}],"nextCursor"
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn custom_model_discovery_uses_the_configured_cli_output_shape() {
+    use agentconductor::plan::AgentProfile;
+    use serde_json::json;
+    use std::fs;
+
+    let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
+    fs::create_dir(&root).unwrap();
+    let mut profile: AgentProfile = serde_json::from_value(json!({
+        "id":"local","parser":"custom","executable":"/bin/echo","args":[]
+    }))
+    .unwrap();
+    assert!(
+        models::discover(&profile, &root.join("unconfigured"))
+            .await
+            .unwrap_err()
+            .contains("not configured")
+    );
+    profile.model_discovery = Some(
+        serde_json::from_value(json!({
+            "args":[r#"{"models":[{"id":"local/one"},{"id":"local/one"},{"id":"local/two"}]}"#],
+            "models_pointer":"/models","model_pointer":"/id"
+        }))
+        .unwrap(),
+    );
+    let discovered = models::discover(&profile, &root.join("object-list"))
+        .await
+        .unwrap();
+    assert_eq!(discovered.models, ["local/one", "local/two"]);
+    assert_eq!(discovered.cli_version, "configured");
+    assert!(root.join("object-list/query/stdout.jsonl").is_file());
+
+    let config = profile.model_discovery.as_mut().unwrap();
+    config.models_pointer = "".into();
+    config.model_pointer = "".into();
+    config.args = vec![r#"["ac/small","ac/big"]"#.into()];
+    let discovered = models::discover(&profile, &root.join("string-list"))
+        .await
+        .unwrap();
+    assert_eq!(discovered.models, ["ac/small", "ac/big"]);
+
+    for (directory, executable, args, error) in [
+        (
+            "not-json",
+            "/bin/echo",
+            vec!["bad output"],
+            "did not return one JSON document",
+        ),
+        (
+            "missing-id",
+            "/bin/echo",
+            vec![r#"[{"id":"nested"}]"#],
+            "did not select a string",
+        ),
+        ("empty", "/bin/echo", vec!["[]"], "empty model catalog"),
+        (
+            "bad-item",
+            "/bin/echo",
+            vec![r#"["--bad"]"#],
+            "invalid catalog model ID",
+        ),
+        (
+            "oversized",
+            "/usr/bin/awk",
+            vec!["BEGIN {for (i=0; i<1048577; i++) printf \"x\"}"],
+            "exceeds 1 MiB",
+        ),
+        (
+            "failed",
+            "/usr/bin/false",
+            vec![],
+            "custom model query failed",
+        ),
+    ] {
+        profile.executable = executable.into();
+        profile.model_discovery.as_mut().unwrap().args =
+            args.into_iter().map(str::to_owned).collect();
+        let result = models::discover(&profile, &root.join(directory)).await;
+        assert!(result.unwrap_err().contains(error), "{directory}");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
