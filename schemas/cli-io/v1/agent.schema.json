@@ -560,6 +560,26 @@
       "minLength": 1,
       "description": "Display name used in messages."
     },
+    "x-failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind"],
+        "properties": {
+          "kind": {
+            "enum": ["unreachable", "transient_capacity", "rate_limit", "account_quota",
+              "spend_cap", "unavailable", "signed_out", "account_mode", "first_run_setup", "trust_prompt",
+              "timeout", "invalid_reply", "lease_contention", "cancelled", "task_failure"]
+          },
+          "stage": {"enum": ["agent", "coordinator", "terminal", "auth_probe", "endpoint"]},
+          "any": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+          "status": {"type": "array", "minItems": 1, "items": {"type": "integer", "minimum": 400, "maximum": 599}}
+        },
+        "anyOf": [{"required": ["any"]}, {"required": ["status"]}],
+        "additionalProperties": false
+      },
+      "description": "Ordered CLI failure rules; a structured HTTP status is checked before CLI wording."
+    },
     "x-retry-event": {
       "type": "object",
       "required": ["event_type"],

@@ -2,6 +2,17 @@
   "schema": "acio.agent/1",
   "preset": "opencode",
   "label": "OpenCode",
+  "x-failures": [
+    {
+      "kind": "signed_out",
+      "any": [
+        "AI_APICallError: Unauthorized"
+      ],
+      "status": [
+        401
+      ]
+    }
+  ],
   "x-retry-event": {
     "event_type": "retry",
     "error_pointer": "/error",

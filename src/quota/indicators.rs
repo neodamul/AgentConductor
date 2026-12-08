@@ -71,7 +71,9 @@ pub fn indicators(quotas: &Value, profiles: &[AgentProfile], language: &str, now
 fn error_code(error: &Value) -> Option<&'static str> {
     if error == super::NO_PROJECT_FOLDER {
         Some("no_project_folder")
-    } else if error == super::SIGNED_OUT {
+    } else if ["en", "ko"].iter().any(|lang| {
+        error == crate::ui::messages::in_language(lang, crate::failure_policy::CLAUDE_SIGNED_OUT)
+    }) {
         Some("claude_signed_out")
     } else {
         None

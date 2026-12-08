@@ -1,7 +1,6 @@
 mod custom;
+pub use crate::failure_policy::quota_restriction as restriction;
 pub use custom::{parse_custom_output, query_custom};
-mod restriction;
-pub use restriction::restriction;
 mod display;
 mod indicators;
 pub use display::{Badge, badge, badges, budget_rows, window_labels, window_reset_labels};
@@ -16,11 +15,11 @@ mod workspace;
 pub use workspace::stored_for_run;
 pub(crate) use workspace::workspace_cache;
 mod terminal;
+pub(crate) use terminal::NO_PROJECT_FOLDER;
 pub use terminal::{
     CLAUDE_WAIT, claude_blocker, claude_signed_out, claude_trust_answer, claude_trust_prompt,
     claude_usage_ready, parse_claude_usage, query_claude, query_claude_within,
 };
-pub(crate) use terminal::{NO_PROJECT_FOLDER, SIGNED_OUT};
 mod claude;
 pub(crate) use claude::observe_events;
 pub use claude::parse_claude_event;

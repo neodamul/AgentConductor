@@ -32,7 +32,11 @@ fn custom_plain_stderr_is_detected() {
         "connection refused",
     );
     assert_eq!(
-        process_restriction(&profile, &result, 10).unwrap().source,
+        process_failure(&profile, &result, 10, Stage::Agent)
+            .unwrap()
+            .restriction
+            .unwrap()
+            .source,
         "unreachable"
     );
     std::fs::remove_dir_all(root).unwrap();
@@ -47,14 +51,18 @@ fn opencode_retry_trait_uses_its_configured_threshold() {
         &format!("{event}\n{event}\n"),
         "",
     );
-    assert!(process_restriction(&profile, &result, 10).is_none());
+    assert!(process_failure(&profile, &result, 10, Stage::Agent).is_none());
     let (profile, result, second_root) = fixture(
         r#"{"id":"opencode","executable":"opencode","args":[],"parser":"opencode"}"#,
         &format!("{event}\n{event}\n{event}\n"),
         "",
     );
     assert_eq!(
-        process_restriction(&profile, &result, 10).unwrap().source,
+        process_failure(&profile, &result, 10, Stage::Agent)
+            .unwrap()
+            .restriction
+            .unwrap()
+            .source,
         "unreachable"
     );
     std::fs::remove_dir_all(root).unwrap();
@@ -69,7 +77,7 @@ fn successful_plain_output_does_not_change_routing() {
         "",
     );
     result.exit_code = Some(0);
-    assert!(process_restriction(&profile, &result, 10).is_none());
+    assert!(process_failure(&profile, &result, 10, Stage::Agent).is_none());
     std::fs::remove_dir_all(root).unwrap();
 }
 
@@ -109,5 +117,21 @@ async fn operator_stop_takes_priority_over_retry_events() {
     .unwrap()
     .unwrap();
     assert!(restriction.is_none());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn codex_auth_failure_outweighs_later_quota_noise() {
+    let (profile, result, root) = fixture(
+        r#"{"id":"codex","executable":"codex","args":[],"parser":"codex"}"#,
+        r#"{"type":"error","message":"401 Unauthorized"}
+{"type":"turn.failed","error":{"message":"rate limit","resets_at":100}}
+"#,
+        "",
+    );
+    let decision = process_failure(&profile, &result, 10, Stage::Coordinator).unwrap();
+    assert_eq!(decision.action, Action::Block);
+    assert_eq!(decision.message, "failure.codex.signed_out");
+    assert!(decision.restriction.is_none());
     std::fs::remove_dir_all(root).unwrap();
 }

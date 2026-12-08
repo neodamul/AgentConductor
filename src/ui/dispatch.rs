@@ -17,7 +17,7 @@ impl Room {
         let result = self.route(bytes);
         diagnostics::done(&kind, started.elapsed(), result.as_ref().err());
         result.map_err(|error| {
-            if crate::leases::is_contention(&error) {
+            if crate::failure_policy::lease_contention(&error) {
                 crate::ui::messages::text("native.repository_action_finishing").into()
             } else {
                 error

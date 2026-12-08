@@ -1,4 +1,5 @@
 use super::*;
+use crate::failure_policy::{Action, Observation, Stage, policy_for};
 
 pub(in crate::workflow) async fn worker(
     task: Task,
@@ -16,6 +17,8 @@ pub(in crate::workflow) async fn worker(
     let mut checkpoint_blocked = false;
     let mut relinquished = false;
     let mut permission_denied = false;
+    let mut operator_blocked = false;
+    let policy = policy_for(&agent);
     let result = async {
         let _session_lease = match report.session_id.as_deref() {
             Some(id) => Some(crate::leases::SessionLease::acquire(
@@ -129,9 +132,18 @@ pub(in crate::workflow) async fn worker(
                 }
                 if event.kind==EventKind::Error {
                     let message=event.payload.to_string();
-                    report.restriction=availability::detect(&event.payload,&message,(now()/1000) as i64).or(report.restriction.take());
-                    if event.payload["denied"]==true {denied=denied.or(Some(message.clone()));}
-                    provider_error=Some(crate::coordinator::event_error(&event.payload));
+                    let detail=crate::coordinator::event_error(&event.payload);
+                    let mut obs=Observation::text(Stage::Agent,&message,(now()/1000) as i64);
+                    obs.payload=&event.payload;
+                    let decision=policy.decide(&obs);
+                    if event.payload["denied"]==true {denied=denied.or(Some(message));}
+                    if decision.action==Action::Block {
+                        operator_blocked=true;
+                        provider_error=Some(decision.detail(&detail));
+                    } else if !operator_blocked {
+                        report.restriction=decision.restriction.or(report.restriction.take());
+                        provider_error=Some(detail);
+                    }
                 }
                 if event.kind==EventKind::Denied {
                     denied = agent.denial_condition.as_ref().map(|d| d.describe(&event.payload)).or(denied);
@@ -149,9 +161,20 @@ pub(in crate::workflow) async fn worker(
             let claude_denied = agent.parser == crate::protocol::Provider::Claude && denied.is_some();
             // An explicit policy denial wins over unrelated quota text in retained logs.
             if claude_denied { report.restriction = None; }
-            if !claude_denied && report.restriction.is_none() && !timed_out && !stopped {
-                report.restriction = crate::coordinator::fallback::process_restriction(&agent, &process, (now()/1000) as i64);
+            if !claude_denied && report.restriction.is_none() && !timed_out && !stopped
+                && let Some(decision) = crate::coordinator::fallback::process_failure(&agent, &process, (now()/1000) as i64, Stage::Agent)
+            {
+                if decision.action == Action::Block && denied.is_none() {
+                    operator_blocked = true;
+                    if provider_error.is_none() {
+                        let detail = crate::coordinator::output_excerpt(&process.stdout,&process.stderr);
+                        provider_error=Some(decision.detail(&detail));
+                    }
+                } else if !operator_blocked {
+                    report.restriction = decision.restriction;
+                }
             }
+            if operator_blocked { report.restriction = None; }
             if report.restriction.as_ref().is_some_and(|r| r.source == "unreachable") {
                 if stopped || stop_file.exists() || denied.is_some() {
                     report.restriction = None;
@@ -227,7 +250,7 @@ pub(in crate::workflow) async fn worker(
                     "Agent exceeded the {timeout}s task limit; partial work is retained for automatic resume."
                 ));
                 "pending"
-            } else if checkpoint_blocked {
+            } else if checkpoint_blocked || (operator_blocked && !permission_denied) {
                 "blocked"
             } else if permission_denied {
                 "permission_denied"

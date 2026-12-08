@@ -8,7 +8,13 @@ pub fn parse_claude_event(payload: &Value, observed_at: i64) -> Result<Snapshot,
             .get("api_error_status")
             .is_some_and(|v| v.as_i64().is_some_and(|n| n >= 400))
     {
-        let r = crate::availability::detect(payload, &payload.to_string(), observed_at)
+        use crate::failure_policy::{Observation, Stage, builtin};
+        let detail = payload.to_string();
+        let mut obs = Observation::text(Stage::Agent, &detail, observed_at);
+        obs.payload = payload;
+        let r = builtin(crate::protocol::Provider::Claude)
+            .decide(&obs)
+            .restriction
             .ok_or("not a Claude availability restriction")?;
         let mut s = snapshot("claude stream-json api_error", observed_at, vec![])?;
         s.restriction = Some(r);

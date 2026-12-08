@@ -1,5 +1,10 @@
 //! Select a coordinator per invocation without changing the saved profile or plan.
-use crate::{availability::Restriction, plan::AgentProfile, state::Store};
+use crate::{
+    availability::Restriction,
+    failure_policy::{Observation, Stage, fallback_reason, policy_for},
+    plan::AgentProfile,
+    state::Store,
+};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, HashSet},
@@ -168,7 +173,7 @@ impl Chain {
                     switch: Some(Switch {
                         from: self.primary.id.clone(),
                         to: profile.id.clone(),
-                        reason: reason(restriction),
+                        reason: fallback_reason(restriction),
                         available_at: restriction.available_at,
                     }),
                     profile,
@@ -197,7 +202,7 @@ impl Chain {
         profile: &AgentProfile,
         mut restriction: Restriction,
     ) -> Result<(), String> {
-        restriction.reason = reason(&restriction);
+        restriction.reason = fallback_reason(&restriction);
         Store::open(&self.cache_path)?.record(
             &cache_key(profile),
             &serde_json::to_value(&restriction).map_err(|e| e.to_string())?,
@@ -219,24 +224,6 @@ fn active(restriction: &Restriction, now: i64) -> bool {
     restriction.available_at.is_none_or(|at| at > now)
 }
 
-fn reason(restriction: &Restriction) -> String {
-    let text = restriction.reason.to_ascii_lowercase();
-    if restriction.source == "unreachable" {
-        "unreachable"
-    } else if text.contains("rate_limit") || text.contains("rate limit") || text.contains("429") {
-        "rate_limit"
-    } else if restriction.source == "transient_capacity"
-        || text.contains("unavailable")
-        || text.contains("overloaded")
-        || text.contains("503")
-    {
-        "unavailable"
-    } else {
-        "account_limit"
-    }
-    .into()
-}
-
 fn cache_key(profile: &AgentProfile) -> String {
     format!(
         "coordinator-quota/{}",
@@ -250,7 +237,9 @@ fn restriction(
     view: &serde_json::Value,
     now: i64,
 ) -> Result<Option<Restriction>, String> {
-    let quota = crate::quota::restriction(view, now).or_else(|| individual_budget_limit(view, now));
+    let mut obs = Observation::text(Stage::CoordinatorQuota, "", now);
+    obs.payload = view;
+    let quota = policy_for(profile).decide(&obs).restriction;
     if quota.is_some() {
         return Ok(quota);
     }
@@ -269,21 +258,4 @@ fn newer_available(view: &serde_json::Value, previous: i64) -> bool {
     view["status"] == "available" && view["observed_at"].as_i64().is_some_and(|at| at > previous)
 }
 
-pub(crate) use super::{endpoint_retry::process_restriction, invoke::run_read_only};
-
-fn individual_budget_limit(view: &serde_json::Value, now: i64) -> Option<Restriction> {
-    if view["status"] != "available" {
-        return None;
-    }
-    let budget = view["budgets"].as_array()?.iter().find(|budget| {
-        budget["scope"] == "individual"
-            && budget["unlimited"] == false
-            && budget["remaining_percent"].as_f64() == Some(0.0)
-    })?;
-    Some(Restriction {
-        observed_at: view["observed_at"].as_i64()?,
-        available_at: budget["resets_at"].as_i64().filter(|reset| *reset > now),
-        reason: "room.account_quota_exhausted".into(),
-        source: "quota_observation".into(),
-    })
-}
+pub(crate) use super::{endpoint_retry::process_failure, invoke::run_read_only};

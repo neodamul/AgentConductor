@@ -2,6 +2,36 @@
   "schema": "acio.agent/1",
   "preset": "claude",
   "label": "Claude",
+  "x-failures": [
+    {
+      "kind": "first_run_setup",
+      "any": [
+        "Let's get started.",
+        "Choose the text style"
+      ],
+      "stage": "terminal"
+    },
+    {
+      "kind": "signed_out",
+      "any": [
+        "Not logged in",
+        "Please run /login",
+        "Select login method",
+        "OAuth token has expired"
+      ]
+    },
+    {
+      "kind": "trust_prompt",
+      "any": [
+        "Permission Required:",
+        "Do you trust the files",
+        "Yes, I trust this folder",
+        "Enter y/n",
+        "Please answer y or n"
+      ],
+      "stage": "terminal"
+    }
+  ],
   "capabilities": {
     "read_only": true,
     "workspace_write": true,

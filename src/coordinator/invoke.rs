@@ -1,5 +1,8 @@
 use super::fallback::{Chain, Selection};
 use super::*;
+use crate::failure_policy::{
+    Action, Attempts, Kind, Observation, Stage, first_rewrite, policy_for,
+};
 
 fn current_unix_time() -> i64 {
     std::time::SystemTime::now()
@@ -95,8 +98,11 @@ pub(super) async fn run_json_attempt(
     fs::create_dir(dir).map_err(|e| e.to_string())?;
     fs::write(&task_file, prompt).map_err(|e| e.to_string())?;
     let mut prompt = prompt.to_string();
-    let mut asked_again = false;
-    let mut timeout_retried = false;
+    let mut attempts = Attempts {
+        goal_rewrite,
+        ..Attempts::default()
+    };
+    let policy = policy_for(profile);
     let began = std::time::Instant::now();
     let signal_grace = if goal_rewrite {
         timeout.min(Duration::from_secs(20)) / 20
@@ -105,9 +111,8 @@ pub(super) async fn run_json_attempt(
     };
     // A model "at capacity" is momentary (user decision 2026-10-14): ask again after a short
     // pause, at most three times, keeping each earlier attempt's logs.
-    let mut retries = 0;
     loop {
-        let first_rewrite = goal_rewrite && !timeout_retried && !asked_again && retries == 0;
+        let first_rewrite = first_rewrite(attempts);
         let attempt_timeout = if goal_rewrite {
             let remaining = timeout.saturating_sub(began.elapsed() + 2 * signal_grace);
             if remaining.is_zero() {
@@ -148,10 +153,21 @@ pub(super) async fn run_json_attempt(
             |stop| process::run_until(spec, stop),
         )
         .await?;
-        if let Some((observed, now)) = capture.as_mut()
-            && let Some(restriction) =
-                retry_restriction.or_else(|| fallback::process_restriction(profile, &result, *now))
-            && restriction.source != "transient_capacity"
+        let provider_failure =
+            fallback::process_failure(profile, &result, observed_at, Stage::Coordinator);
+        if let Some(decision) = provider_failure
+            .as_ref()
+            .filter(|d| d.action == Action::Block)
+        {
+            return Err(decision.detail(&failure("coordinator", &result)));
+        }
+        if let Some((observed, _)) = capture.as_mut()
+            && let Some(restriction) = retry_restriction.or_else(|| {
+                provider_failure
+                    .as_ref()
+                    .filter(|d| d.kind != Kind::TransientCapacity)
+                    .and_then(|d| d.restriction.clone())
+            })
         {
             let unreachable = restriction.source == "unreachable";
             **observed = Some(restriction);
@@ -160,63 +176,64 @@ pub(super) async fn run_json_attempt(
             }
             return Err(failure("coordinator", &result));
         }
-        if first_rewrite
+        attempts.valid_rewrite = first_rewrite
             && result.timed_out
-            && !result.stopped
-            && !read_profile_document(profile, &result.stdout, field).is_ok_and(|reply| {
+            && read_profile_document(profile, &result.stdout, field).is_ok_and(|reply| {
                 reply[field]
                     .as_str()
                     .is_some_and(|goal| !goal.trim().is_empty())
-            })
-        {
-            timeout_retried = true;
-            fs::rename(dir.join("process"), dir.join("process-timeout-1"))
-                .map_err(|e| e.to_string())?;
-            let instruction = "Previous attempt timed out. Answer now using only the supplied text. Do not use tools.";
-            if let Some((task, format)) = prompt.rsplit_once("\n# Format\n") {
-                prompt = format!("{task}\n{instruction}\n\n# Format\n{format}");
-            }
-            fs::write(&task_file, &prompt).map_err(|e| e.to_string())?;
-            continue;
-        }
+            });
+        attempts.enough_time_for_retry = !goal_rewrite
+            || (!result.timed_out
+                && timeout.saturating_sub(began.elapsed()) > CAPACITY_RETRY_PAUSE);
         let outcome = if result.exit_code != Some(0) || result.timed_out || result.stopped {
             Err(failure("coordinator", &result))
         } else {
             read_profile_document(profile, &result.stdout, field)
         };
-        match outcome {
-            Err(error)
-                if !timeout_retried
-                    && retries < 3
-                    && !result.stopped
-                    && (!goal_rewrite
-                        || (!result.timed_out
-                            && timeout.saturating_sub(began.elapsed()) > CAPACITY_RETRY_PAUSE))
-                    && crate::availability::transient_capacity(&error) =>
-            {
-                retries += 1;
+        let Err(error) = outcome else { return outcome };
+        let mut obs = Observation::text(Stage::Coordinator, &error, observed_at);
+        obs.exit_code = result.exit_code;
+        obs.stopped = result.stopped;
+        obs.timed_out = result.timed_out;
+        obs.invalid_reply = error.starts_with(document::NO_JSON);
+        obs.attempts = attempts;
+        let decision = policy.decide(&obs);
+        match (decision.kind, decision.action) {
+            (Kind::Timeout, Action::Retry) => {
+                attempts.timeout_retried = true;
+                fs::rename(dir.join("process"), dir.join("process-timeout-1"))
+                    .map_err(|e| e.to_string())?;
+                let instruction = "Previous attempt timed out. Answer now using only the supplied text. Do not use tools.";
+                if let Some((task, format)) = prompt.rsplit_once("\n# Format\n") {
+                    prompt = format!("{task}\n{instruction}\n\n# Format\n{format}");
+                }
+                fs::write(&task_file, &prompt).map_err(|e| e.to_string())?;
+            }
+            (Kind::TransientCapacity, Action::Retry) => {
+                attempts.capacity += 1;
                 fs::rename(
                     dir.join("process"),
-                    dir.join(format!("process-capacity-{retries}")),
+                    dir.join(format!("process-capacity-{}", attempts.capacity)),
                 )
                 .map_err(|e| e.to_string())?;
                 tokio::time::sleep(CAPACITY_RETRY_PAUSE).await;
             }
-            // GitHub #235: a reply that is not the requested JSON is asked for once more, with the reason.
-            Err(error)
-                if !timeout_retried
-                    && !asked_again
-                    && result.exit_code == Some(0)
-                    && !result.stopped
-                    && error.starts_with(document::NO_JSON) =>
-            {
-                asked_again = true;
+            (Kind::InvalidReply, Action::Retry) => {
+                attempts.format_retried = true;
                 prompt = crate::prompt_form::with_previous_reply(&prompt, &error);
                 fs::rename(dir.join("process"), dir.join("process-format-1"))
                     .map_err(|e| e.to_string())?;
                 fs::write(&task_file, &prompt).map_err(|e| e.to_string())?;
             }
-            outcome => return outcome,
+            (Kind::TransientCapacity, Action::Fallback) => {
+                if let Some((observed, _)) = capture.as_mut() {
+                    **observed = decision.restriction;
+                }
+                return Err(error);
+            }
+            (_, Action::Block) => return Err(decision.detail(&error)),
+            _ => return Err(error),
         }
     }
 }

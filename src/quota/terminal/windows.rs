@@ -338,8 +338,8 @@ fn collect(
                     data.extend(chunk);
                     let text = super::plain(&String::from_utf8_lossy(&data[start..]));
                     if super::claude_trust_prompt(&text) {
-                        if answers >= super::TRUST_ANSWERS {
-                            return Err(super::TRUST_REFUSED.into());
+                        if let Some(message) = super::trust_refusal(answers) {
+                            return Err(message.into());
                         }
                         s.input
                             .write_all(super::claude_trust_answer(&text))

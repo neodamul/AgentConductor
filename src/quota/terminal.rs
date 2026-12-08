@@ -3,13 +3,12 @@ use super::Snapshot;
 mod parse;
 mod screens;
 mod session_env;
+use crate::failure_policy::CLAUDE_SIGNED_OUT;
+pub use crate::failure_policy::{claude_blocker, claude_signed_out, claude_trust_prompt};
 pub use parse::parse_claude_usage;
-pub(crate) use screens::SIGNED_OUT;
 #[cfg_attr(not(any(target_os = "macos", windows)), allow(unused_imports))]
-use screens::{TRUST_ANSWERS, TRUST_REFUSED, plain};
-pub use screens::{
-    claude_blocker, claude_signed_out, claude_trust_answer, claude_trust_prompt, claude_usage_ready,
-};
+use screens::plain;
+pub use screens::{claude_trust_answer, claude_usage_ready};
 
 /// GitHub #297 / #315: the whole Claude query (start, trust screen, prompt, `/usage` answer) is given up
 /// after this long. A company PC with scanning, managed settings or a proxy needed more than 20 s and
@@ -20,17 +19,22 @@ pub const CLAUDE_WAIT: std::time::Duration = std::time::Duration::from_secs(180)
 /// `unread` is the last reason a screen could not be parsed: a screen that was read but not
 /// understood must not look like a CLI that never answered (GitHub #295).
 fn quota_timeout(sent: bool, wait: std::time::Duration, unread: Option<&str>) -> String {
+    use crate::ui::messages::{render, text};
     let stage = if sent {
-        "response timed out after /usage"
+        "failure.claude.usage_response"
     } else {
-        "prompt timed out before /usage"
+        "failure.claude.usage_prompt"
     };
-    let unread = unread.map_or(String::new(), |reason| {
-        format!("; screen not understood: {reason}")
+    let unread = unread.map_or_else(String::new, |reason| {
+        render("failure.claude.usage_read_error", &[("reason", reason)])
     });
-    format!(
-        "Claude quota {stage} after {} s{unread}; no generation requested",
-        wait.as_secs()
+    render(
+        "failure.claude.usage_timeout",
+        &[
+            ("stage", text(stage)),
+            ("seconds", &wait.as_secs().to_string()),
+            ("unread", &unread),
+        ],
     )
 }
 
@@ -43,9 +47,7 @@ fn settled_unreadable(wait: std::time::Duration) -> std::time::Duration {
 }
 
 fn quota_unreadable(reason: &str) -> String {
-    format!(
-        "Claude quota screen not understood after /usage: {reason}; if this Claude CLI is signed out or billed per API use, run claude, sign in with /login to your subscription, then refresh; no generation requested"
-    )
+    crate::ui::messages::render("failure.claude.usage_unreadable", &[("reason", reason)])
 }
 
 pub async fn query_claude(
@@ -54,7 +56,7 @@ pub async fn query_claude(
     cwd: &std::path::Path,
 ) -> Result<Snapshot, String> {
     if auth_signed_out(profile).await {
-        return Err(SIGNED_OUT.into());
+        return Err(crate::ui::messages::text(CLAUDE_SIGNED_OUT).into());
     }
     query_claude_within(profile, dir, cwd, CLAUDE_WAIT).await
 }
@@ -98,6 +100,12 @@ async fn auth_signed_out(profile: &crate::plan::AgentProfile) -> bool {
     let _ = child.wait().await;
     out.is_ok_and(|out| claude_signed_out(&out))
 }
+#[cfg(any(target_os = "macos", windows))]
+fn trust_refusal(answers: u8) -> Option<&'static str> {
+    (crate::failure_policy::trust_answers(answers) == crate::failure_policy::Action::Block)
+        .then(|| crate::ui::messages::text(crate::failure_policy::CLAUDE_TRUST_REFUSED))
+}
+
 /// GitHub #679: the usage popup recognises this text and shows a hint instead of a failure.
 pub(crate) const NO_PROJECT_FOLDER: &str = "Choose a project folder for this workspace first; Claude reports usage only inside a trusted project folder";
 /// Claude only answers /usage inside a project folder it already trusts.
@@ -236,8 +244,8 @@ pub async fn query_claude_within(
                 .map_err(|e| e.to_string())?;
             let text = plain(&String::from_utf8_lossy(&data[start..]));
             if claude_trust_prompt(&text) {
-                if answers >= TRUST_ANSWERS {
-                    return Err(TRUST_REFUSED.into());
+                if let Some(message) = trust_refusal(answers) {
+                    return Err(message.into());
                 }
                 input
                     .write_all(claude_trust_answer(&text))

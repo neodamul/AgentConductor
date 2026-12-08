@@ -141,24 +141,17 @@ pub async fn query(
     result
 }
 
-/// GitHub #317: no login and an expired login read the same; an API-key login keeps its own advice.
+/// GitHub #317: billing-mode errors and an expired login have different remedies.
 pub fn codex_rate_limit_error(detail: &str) -> &'static str {
-    let detail = detail.to_ascii_lowercase();
-    if detail.contains("chatgpt authentication required") {
-        "Codex is signed in with an API key; usage windows are reported only for ChatGPT sign-in (run codex login and choose ChatGPT)"
-    } else if [
-        "authentication required",
-        "401",
-        "unauthorized",
-        "token",
-        "sign in again",
-        "log in again",
-    ]
-    .iter()
-    .any(|signed_out| detail.contains(signed_out))
-    {
-        "Codex is not signed in or the login expired; run codex login, then refresh"
+    use crate::failure_policy::{Observation, Stage, builtin};
+    let decision = builtin(crate::protocol::Provider::Codex).decide(&Observation::text(
+        Stage::AuthProbe,
+        detail,
+        0,
+    ));
+    crate::ui::messages::text(if decision.action == crate::failure_policy::Action::Block {
+        decision.message
     } else {
-        "account quota query failed; inspect local query logs"
-    }
+        "failure.codex.quota_query"
+    })
 }

@@ -4814,6 +4814,6 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 ## 0.2.31 — #1210 failure decision maker (DD-232)
 
 - [x] Plan: design recorded in DD-232 and the issue body; implementation handed to Codex (owner-codex).
-- [ ] Task: `src/failure_policy/` trait and per-agent implementations, preset `x-failures`, message IDs in both catalogs, callers migrated, old classifiers deleted.
+- [x] Task: central policy and per-agent implementations, preset `x-failures`, bilingual remedies, and caller migration.
 - [ ] Verify: `tests/failure_policy.rs` fixtures per implementation and kind; doc sync test for `docs/agent-cli-errors.md`; messages, interface_language and i18n runtime checks; all existing tests unchanged.
 - [ ] Complete: merged in the 0.2.31 release.

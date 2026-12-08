@@ -1,4 +1,5 @@
 use agentconductor::quota;
+use agentconductor::ui::messages::text;
 #[test]
 fn screen_reader_usage_reports_windows_without_confusing_stats_or_costs() {
     let text = "\x1b[2KSettings  Status Config Usage Stats\r\nTotal cost: $0.0000\nCurrent session\n100% 100% used\nResets 2:09pm (Asia/Seoul)\nCurrent week (all models)\n43% 43% used\nResets Oct 12 at 2:59am (Asia/Seoul)\nWhat's contributing to your limits usage?\n99% of your usage came from sessions active for 8+ hours\n";
@@ -101,10 +102,9 @@ fn explicit_enterprise_header_is_preserved_but_never_inferred_from_windows() {
 fn first_run_stops_the_query_and_trust_is_recognised() {
     // DD-94: screen reported from a real Windows machine; first-run setup is not answered.
     let onboarding = "Welcome to Claude Code v2.1.218\nLet's get started.\nChoose the text style that looks best with your terminal\nEnter selection [1-7], or Escape to cancel:";
-    assert!(
-        quota::claude_blocker(onboarding)
-            .unwrap()
-            .contains("first-run")
+    assert_eq!(
+        quota::claude_blocker(onboarding),
+        Some(text("failure.claude.first_run_setup"))
     );
     // The folder-trust screen is answered by the collector, not reported as a blocker.
     assert!(quota::claude_blocker("Permission Required: trust").is_none());
@@ -135,10 +135,7 @@ fn signed_out_and_expired_screens_stop_the_query_with_one_message() {
         "Claude Code v2.1.296\n$ /usage\nOAuth token has expired. Please run /login",
     ] {
         let blocker = quota::claude_blocker(screen).unwrap();
-        assert!(
-            blocker.contains("not signed in or the login expired"),
-            "{screen}"
-        );
+        assert_eq!(blocker, text("failure.claude.signed_out"), "{screen}");
         assert!(blocker.contains("/login"));
         assert!(!quota::claude_usage_ready(screen), "{screen}");
     }
@@ -154,16 +151,16 @@ fn codex_signed_out_or_expired_errors_share_one_message_and_api_key_keeps_its_ow
     ];
     for detail in signed_out {
         let message = quota::codex_rate_limit_error(detail);
-        assert!(
-            message.contains("not signed in or the login expired"),
-            "{detail}"
-        );
+        assert_eq!(message, text("failure.codex.signed_out"), "{detail}");
         assert!(message.contains("codex login"));
     }
     let api_key =
         quota::codex_rate_limit_error("chatgpt authentication required to read rate limits");
-    assert!(api_key.contains("API key"));
-    assert!(quota::codex_rate_limit_error("boom").contains("inspect local query logs"));
+    assert_eq!(api_key, text("failure.codex.account_mode"));
+    assert_eq!(
+        quota::codex_rate_limit_error("boom"),
+        text("failure.codex.quota_query")
+    );
 }
 
 #[test]
