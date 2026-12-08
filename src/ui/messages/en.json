@@ -1778,5 +1778,9 @@
   "startup.token_usage_task": "Task",
   "startup.token_usage_task_count": "{value1}",
   "startup.token_usage_note": "{value2} of {value1} tasks reported usage. Every usage report of a task, retries included, is added up.",
-  "startup.token_usage_empty": "This Goal has no run yet."
+  "startup.token_usage_empty": "This Goal has no run yet.",
+  "room.review_merged_automatically": "Merged automatically",
+  "room.review_target": "Target",
+  "room.review_target_value": "{value1} · {value2}",
+  "room.review_auto_merged_note": "This Phase was merged automatically after verification passed, without a review round."
 }
