@@ -4,6 +4,11 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.31.1
+
+- A corrupted saved window position with extreme coordinates no longer overflows the Windows restore check; the window opens at the default instead (#1242).
+- macOS Rust regression tests now cover at least 90% of production source lines, with new workflow and failure-case tests (#1215).
+
 ## v0.2.31
 
 - Agent CLI failures are judged in one place with one implementation per agent (retry, wait, fallback, block), with bilingual remedies; `docs/agent-cli-errors.md` lists every handled error (#1210).
