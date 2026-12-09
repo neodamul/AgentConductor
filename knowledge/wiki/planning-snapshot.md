@@ -8,8 +8,8 @@ Company CLIs cannot prove read-only behavior, so the product isolates planning i
 trusting a label. `Repository::export_tree` writes only regular tracked blobs of the
 reviewed base (via `ls-tree` and one `cat-file --batch`) into `<plan-dir>/snapshot`,
 outside the repository; symlinks, submodules, untracked and ignored files are never
-materialized. The coordinator runs there; the snapshot is removed even on failure, and
-HEAD, porcelain status and the ignored-file listing of the target must be unchanged.
+materialized. The coordinator runs there, and HEAD, porcelain status and the ignored-file
+listing of the target must be unchanged.
 Verified templates (Codex read-only sandbox, guarded Claude read-only tools) keep their
 restrictions. Residual risk: absolute-path writes and network access are not sandboxed;
 changes to the target are detected and refuse the proposal.
@@ -19,6 +19,19 @@ changes to the target are detected and refuse the proposal.
 Red: an `unverified` coordinator was refused. Green: a hostile mock planner that asserts
 the ignored `secret.env` is absent, deletes `base.txt` and writes `hostile.txt` leaves
 the target unchanged and the snapshot removed.
+
+## Cleanup and restart recovery (#1245)
+
+The planner tries to remove the snapshot after the subprocess returns. Two short retries
+handle temporary file locks. If cleanup still fails, the coordinator retains its original
+result and logs the retained path. A later invocation uses a fresh snapshot if the
+previous path still exists.
+
+The startup broker checks the recorded process identity before treating a retained job
+as interrupted. A failed or interrupted planning job updates its matching proposal and
+retains the job evidence so the operator can retry. The regression tests force a cleanup
+error and reopen a workspace with a recorded PID whose child has exited, then verify that
+a new plan reaches review.
 
 ## Source fingerprints
 

@@ -6,6 +6,12 @@ fn main() {
     assert!(prompt.contains("snapshot-relative paths"));
     assert!(std::path::Path::new("base.txt").is_file());
     assert!(!std::path::Path::new(".git").exists());
+    #[cfg(unix)]
+    if std::env::var("AC_PLANNING_RECOVERY").as_deref() == Ok("cleanup-failed") {
+        let snapshot = std::env::current_dir().unwrap();
+        std::fs::rename(&snapshot, snapshot.with_extension("moved")).unwrap();
+        std::fs::write(snapshot, "deterministic directory cleanup failure").unwrap();
+    }
     let events = [
         r#"{"type":"assistant","message":{"content":[{"type":"tool_use","id":"g-deny","name":"Glob","input":{"path":"/original/project"}}]}}"#,
         r#"{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"g-deny","is_error":true,"content":"permission denied"}]}}"#,

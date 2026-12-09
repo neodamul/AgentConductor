@@ -3,7 +3,11 @@ use agentconductor::{planner, protocol::Provider};
 mod support;
 #[tokio::test]
 async fn actual_planner_accepts_snapshot_recovery_but_preserves_unresolved_failures() {
-    for mode in ["recovered", "unresolved"] {
+    let mut modes = vec!["recovered", "unresolved"];
+    if cfg!(unix) {
+        modes.push("cleanup-failed");
+    }
+    for mode in modes {
         let (root, plan) = support::setup("shared");
         let exe = root.join(if cfg!(windows) {
             "planner.exe"
@@ -34,15 +38,20 @@ async fn actual_planner_accepts_snapshot_recovery_but_preserves_unresolved_failu
             &root.join("planning"),
         )
         .await;
-        if mode == "recovered" {
-            let plan = result.unwrap();
+        if mode != "unresolved" {
+            let plan = result.unwrap_or_else(|error| panic!("{mode}: {error}"));
             assert_eq!(plan.tasks.len(), 3);
             plan.validate().unwrap();
         } else {
             assert!(result.unwrap_err().contains("permission_denials"));
             assert!(!root.join("planning/plan.json").exists());
         }
-        assert!(!root.join("planning/snapshot").exists());
+        if mode == "cleanup-failed" {
+            assert!(root.join("planning/plan.json").is_file());
+            assert!(root.join("planning/snapshot").is_file());
+        } else {
+            assert!(!root.join("planning/snapshot").exists());
+        }
         agentconductor::git::Repository::open(&root.join("repo"))
             .unwrap()
             .clean()

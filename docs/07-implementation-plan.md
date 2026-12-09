@@ -4839,5 +4839,19 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 
 - [x] Plan: release #1242 (PR #1243) and #1215 (PR #1237), milestone 0.2.31.1, on top of 0.2.31.
 - [x] Task: hotfix.txt is `1`; CHANGELOG, README and manuals name 0.2.31.1; recapture the screens, then render the HTML manuals.
+- [x] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [x] Complete: merge, tag v0.2.31.1 and publish.
+
+## #1245 Retain valid plans when snapshot cleanup fails
+
+- [x] Plan: preserve the coordinator result and let operators retry interrupted plans.
+- [x] Task: retry temporary snapshot cleanup, isolate subsequent attempts, and persist settled planning failures.
+- [x] Verify: reproduce both failures before the fix and run the affected planner and startup suites locally.
+- [x] Complete: merge the issue-linked pull request for 0.2.31.2.
+
+## 0.2.31.2 hotfix preparation
+
+- [x] Plan: release #1245 (PR #1246) and #1248 (PR #1249), milestone 0.2.31.2, on top of 0.2.31.1.
+- [x] Task: hotfix.txt is `2`; CHANGELOG, README and manuals name 0.2.31.2; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
-- [ ] Complete: merge, tag v0.2.31.1 and publish.
+- [ ] Complete: merge, tag v0.2.31.2 and publish.

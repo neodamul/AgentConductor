@@ -1,3 +1,4 @@
+Recaptured 2026-12-09 for 0.2.31.2 (hotfix preparation, #1245, #1248): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-09 for 0.2.31.1 (hotfix preparation, #1242, #1215): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-07 for 0.2.30.1 (hotfix preparation, #1207): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.
 Recaptured 2026-12-07 for 0.2.30 (release preparation): seven current application UI sample renders refreshed with scripts/capture_docs.cjs. Deterministic browser renders, not authenticated native-session evidence.
