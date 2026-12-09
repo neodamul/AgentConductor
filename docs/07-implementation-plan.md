@@ -4851,7 +4851,7 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 
 ## 0.2.31.2 hotfix preparation
 
-- [x] Plan: release #1245 (PR #1246), milestone 0.2.31.2, on top of 0.2.31.1.
+- [x] Plan: release #1245 (PR #1246) and #1248 (PR #1249), milestone 0.2.31.2, on top of 0.2.31.1.
 - [x] Task: hotfix.txt is `2`; CHANGELOG, README and manuals name 0.2.31.2; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.31.2 and publish.

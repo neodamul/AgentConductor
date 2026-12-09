@@ -8,6 +8,7 @@ the GitHub Release notes for its tag.
 
 - A valid plan from the coordinator now reaches review even when its temporary planning snapshot cannot be removed; cleanup retries and later attempts use a fresh directory (#1245).
 - A planning run that failed or was interrupted is recorded, so reopening the workspace offers a retry instead of a stuck planning screen (#1245).
+- A completed Goal opened read-only now shows Completed in its status pill instead of Preparing (#1248).
 
 ## v0.2.31.1
 
