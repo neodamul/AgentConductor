@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn unknown_run_ownership_stops_history_cleanup_until_it_can_be_verified() {
-    let root = std::env::temp_dir().join(format!(
+    let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-history-cleanup-{}",
         crate::native_guard::session_id().unwrap()
     ));

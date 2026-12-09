@@ -2,7 +2,7 @@ use super::*;
 
 #[test]
 fn final_reports_keep_only_the_latest_bounded_result_and_message() {
-    let dir = std::env::temp_dir().join(format!(
+    let dir = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-phase-events-{}",
         crate::native_guard::session_id().unwrap()
     ));
@@ -43,7 +43,7 @@ fn final_reports_keep_only_the_latest_bounded_result_and_message() {
 
 #[test]
 fn malformed_or_excessive_phase_evidence_is_rejected() {
-    let dir = std::env::temp_dir().join(format!(
+    let dir = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-phase-invalid-{}",
         crate::native_guard::session_id().unwrap()
     ));
@@ -59,7 +59,7 @@ fn malformed_or_excessive_phase_evidence_is_rejected() {
 
 #[test]
 fn replan_evidence_checks_the_whole_file_even_when_the_preview_is_truncated() {
-    let dir = std::env::temp_dir().join(format!(
+    let dir = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-phase-hash-{}",
         crate::native_guard::session_id().unwrap()
     ));

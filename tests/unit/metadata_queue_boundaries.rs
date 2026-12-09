@@ -3,7 +3,7 @@ use serde_json::json;
 
 #[test]
 fn invalid_metadata_requests_do_not_create_a_job_or_queue() {
-    let root = std::env::temp_dir().join(format!(
+    let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-metadata-invalid-{}",
         crate::native_guard::session_id().unwrap()
     ));

@@ -3,7 +3,7 @@ use serde_json::json;
 
 #[test]
 fn paused_or_unprepared_phase_never_starts_or_advances_work() {
-    let root = std::env::temp_dir().join(format!(
+    let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-phase-flow-{}",
         crate::native_guard::session_id().unwrap()
     ));
@@ -45,7 +45,7 @@ fn paused_or_unprepared_phase_never_starts_or_advances_work() {
 
 #[test]
 fn only_a_phase_after_the_first_requires_outcome_based_replanning() {
-    let root = std::env::temp_dir().join(format!(
+    let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-phase-index-{}",
         crate::native_guard::session_id().unwrap()
     ));

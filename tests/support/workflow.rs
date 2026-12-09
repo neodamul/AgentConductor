@@ -65,7 +65,8 @@ pub fn fail_once_fixture() -> PathBuf {
 pub fn setup(mode: &str) -> (PathBuf, Plan) {
     // PIDs can be reused after an interrupted test; retain failed evidence and
     // allocate a fresh directory instead of colliding with a previous run.
-    let root = std::env::temp_dir().join(format!(
+    // Canonical: macOS /var is a symlink and secure workspace reads refuse symlinked components.
+    let root = std::env::temp_dir().canonicalize().unwrap().join(format!(
         "ac-flow-{}",
         agentconductor::native_guard::session_id().unwrap()
     ));
