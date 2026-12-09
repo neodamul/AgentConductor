@@ -146,3 +146,21 @@ fn release_notes_open_the_running_version_on_the_update_repository() {
     }
     assert!(bug_report::release_notes("javascript:alert(1)").is_err());
 }
+
+#[test]
+fn release_notes_request_returns_current_version_without_opening_a_browser() {
+    let root = std::env::temp_dir().join(format!("ac-release-notes-{}", std::process::id()));
+    std::fs::create_dir_all(&root).unwrap();
+    let mut env = test_env::lock();
+    env.set("HOME", &root);
+    let response = bug_report::handle(json!({"kind":"release_notes","open":false})).unwrap();
+    assert_eq!(response["opened"], false);
+    assert_eq!(response["version"], agentconductor::update::current());
+    assert!(
+        response["url"]
+            .as_str()
+            .unwrap()
+            .contains("/releases/tag/v")
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}
