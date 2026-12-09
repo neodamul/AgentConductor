@@ -140,7 +140,19 @@ impl Startup {
             }),
             advance_worker: Some(Default::default()),
         };
-        if let Ok(saved) = startup.saved.lock() {
+        if let Ok(mut saved) = startup.saved.lock() {
+            if saved
+                .job
+                .as_ref()
+                .is_some_and(|job| job.operation == "plan")
+                && saved
+                    .proposal
+                    .as_ref()
+                    .is_some_and(|proposal| proposal.phase == "planning")
+                && let Ok(job) = startup.job(&saved)
+            {
+                startup.settle_failed_plan(&mut saved, &job)?;
+            }
             let _ = startup.clear_cache(&saved, None, 8);
             let _ = startup.prune_history(&saved);
             startup.clean_completed_sessions();

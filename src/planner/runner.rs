@@ -32,10 +32,24 @@ pub async fn run(
         Some(stop_file.to_path_buf()),
     )
     .await;
-    let removed = std::fs::remove_dir_all(snapshot.2);
-    let process = process?;
-    removed.map_err(|e| format!("planning snapshot cleanup failed: {e}"))?;
-    Ok(process)
+    cleanup_snapshot(snapshot.2).await;
+    process
+}
+
+async fn cleanup_snapshot(path: &Path) {
+    for delay in [Some(25), Some(75), None] {
+        match tokio::fs::remove_dir_all(path).await {
+            Ok(()) => return,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return,
+            Err(error) => match delay {
+                Some(ms) => tokio::time::sleep(Duration::from_millis(ms)).await,
+                None => eprintln!(
+                    "Planning snapshot cleanup deferred at {}: {error}",
+                    path.display()
+                ),
+            },
+        }
+    }
 }
 
 pub struct PlanningRun<'a> {
@@ -54,7 +68,6 @@ impl PlanningRun<'_> {
     ) -> Result<(crate::coordinator::fallback::Selection, ProcessResult), String> {
         let task_file = self.dir.join("prompt.txt");
         let schema = self.dir.join("output-schema.json");
-        let snapshot = self.dir.join("snapshot");
         let stop = self.dir.with_extension("stop.request");
         let started = std::time::Instant::now();
         let mut attempt = 0;
@@ -75,6 +88,15 @@ impl PlanningRun<'_> {
             } else {
                 format!("{log_name}-fallback-{attempt}")
             });
+            let snapshot = self.dir.join("snapshot");
+            let snapshot = match std::fs::symlink_metadata(&snapshot) {
+                // A retained snapshot belongs to the previous invocation.
+                Ok(_) => self
+                    .dir
+                    .join(format!("snapshot-{}", crate::native_guard::session_id()?)),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound => snapshot,
+                Err(error) => return Err(error.to_string()),
+            };
             let result = run(
                 profile,
                 args,

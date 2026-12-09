@@ -11,6 +11,34 @@ pub(super) enum Settlement {
 }
 
 impl Startup {
+    pub(super) fn settle_failed_plan(
+        &self,
+        saved: &mut Saved,
+        job: &serde_json::Value,
+    ) -> Result<(), String> {
+        let Some(phase @ ("failed" | "interrupted")) = job["state"].as_str() else {
+            return Ok(());
+        };
+        if job["kind"] == "plan"
+            && saved
+                .job
+                .as_ref()
+                .is_some_and(|stored| job["id"] == stored.id.as_str())
+            && saved
+                .proposal
+                .as_ref()
+                .is_some_and(|proposal| proposal.phase == "planning")
+        {
+            let mut next = saved.clone();
+            if let Some(proposal) = &mut next.proposal {
+                proposal.phase = phase.into();
+            }
+            self.store(&next)?;
+            *saved = next;
+        }
+        Ok(())
+    }
+
     fn needs_settlement(s: &Saved, job: &serde_json::Value) -> bool {
         job["state"] == "completed"
             && s.job.as_ref().is_some_and(|j| {
