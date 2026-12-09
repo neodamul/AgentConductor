@@ -4822,11 +4822,11 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 ## #1215 Raise macOS Rust line coverage to 90%
 
 - [x] Plan: measure the same macOS Rust production source scope as the #1212 baseline. Treat line coverage as a verification quality attribute and leave the Windows and browser measurements independent.
-- [ ] Task: cover unexecuted operator workflows and failure cases using owned repositories, subprocess fixtures, and explicit output or state assertions.
-- [ ] Verify: rerun the complete applicable suite and show at least 90% line coverage of instrumented Rust source using matching compiler and LLVM tools.
+- [x] Task: cover unexecuted operator workflows and failure cases using owned repositories, subprocess fixtures, and explicit output or state assertions.
+- [x] Verify: rerun the complete applicable suite and show at least 90% line coverage of instrumented Rust source using matching compiler and LLVM tools.
 - [ ] Complete: record absolute line counts and ship the verified tests.
 
-Checkpoint: after the v0.2.31 main sync, the macOS all-target run passed 1,198 tests, with 17 ignored and six browser-dependent entries filtered. The provisional aggregate is 30,206/34,850 lines (86.67%) across 315 production files, up from the earlier 82.48% baseline. LLVM reported 301 function-hash mismatches, so this is not yet a reliable 90% gate; matching-artifact measurement and further test coverage remain open. The separately reproduced window restoration overflow was fixed in #1243 and merged into this branch. See [Rust coverage verification](../knowledge/wiki/rust-coverage-verification.md).
+Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 production source lines (90.002%), across 315 files, with zero missing profiles and eight objects without mappings. The local all-target run passed 1,221 tests, with 17 ignored and six browser-dependent entries filtered. Newly added model, blocker and release-notes tests were also rerun in their affected suites. Windows and browser verification remain separate. See [Rust coverage verification](../knowledge/wiki/rust-coverage-verification.md).
 
 ## 0.2.31 release preparation
 
