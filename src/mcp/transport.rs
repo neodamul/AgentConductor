@@ -244,3 +244,7 @@ impl Client {
         }
     }
 }
+
+#[cfg(all(test, unix))]
+#[path = "../../tests/unit/mcp_transport_boundaries.rs"]
+mod boundary_tests;

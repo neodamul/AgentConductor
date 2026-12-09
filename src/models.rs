@@ -210,6 +210,8 @@ pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog
         .await
         .map_err(|_| "model discovery timed out; no model generation was requested".to_string())
         .and_then(|r| r);
+    // tokio writes in the background; flush so the evidence is complete when discovery returns.
+    let _ = evidence.flush().await;
     drop(input);
     drop(group);
     let _ = child.wait().await;

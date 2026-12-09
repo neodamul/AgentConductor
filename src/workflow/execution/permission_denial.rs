@@ -68,3 +68,7 @@ pub(super) fn guarded_after_approval(agent: AgentProfile, report: &TaskReport) -
     }
     guarded
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/permission_denial_boundary.rs"]
+mod boundary_tests;

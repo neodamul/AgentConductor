@@ -116,3 +116,67 @@ fn hidden_cli_archives_package_and_prints_archive_path() {
     );
     fs::remove_dir_all(root).unwrap();
 }
+
+#[cfg(unix)]
+#[test]
+fn special_files_and_non_utf8_names_leave_no_partial_archive() {
+    use std::{ffi::OsString, os::unix::ffi::OsStringExt, os::unix::net::UnixListener};
+    let root = fixture();
+    let package = root.join("package");
+    fs::create_dir(&package).unwrap();
+    let socket = package.join("socket");
+    let listener = UnixListener::bind(&socket).unwrap();
+    assert!(
+        archive_package(&package)
+            .unwrap_err()
+            .contains("special file")
+    );
+    assert!(!package.with_extension("zip.pending").exists());
+    drop(listener);
+    fs::remove_file(socket).unwrap();
+    let invalid = package.join(OsString::from_vec(vec![0xff]));
+    // APFS may refuse invalid UTF-8 before the application sees the name.
+    if fs::write(&invalid, "data").is_ok() {
+        assert!(archive_package(&package).unwrap_err().contains("UTF-8"));
+        assert!(!package.with_extension("zip.pending").exists());
+        fs::remove_file(invalid).unwrap();
+    }
+    let input_file = root.join("not-a-directory");
+    fs::write(&input_file, "data").unwrap();
+    assert!(
+        archive_package(&input_file)
+            .unwrap_err()
+            .contains("directory")
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn archive_clamps_future_timestamps_and_accepts_empty_folders() {
+    let root = fixture();
+    let package = root.join("package");
+    fs::create_dir(&package).unwrap();
+    fs::create_dir(package.join("empty")).unwrap();
+    let file = package.join("future.txt");
+    fs::write(&file, "future").unwrap();
+    let future = std::time::UNIX_EPOCH + std::time::Duration::from_secs(5_000_000_000);
+    fs::File::options()
+        .write(true)
+        .open(&file)
+        .unwrap()
+        .set_times(fs::FileTimes::new().set_modified(future))
+        .unwrap();
+    let archive = archive_package(&package).unwrap();
+    let mut contents = ZipArchive::new(fs::File::open(archive).unwrap()).unwrap();
+    assert_eq!(contents.len(), 1);
+    assert_eq!(
+        contents
+            .by_name("package/future.txt")
+            .unwrap()
+            .last_modified()
+            .unwrap()
+            .year(),
+        2107
+    );
+    fs::remove_dir_all(root).unwrap();
+}

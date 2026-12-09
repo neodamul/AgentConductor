@@ -57,3 +57,7 @@ impl Startup {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/cache_compaction.rs"]
+mod tests;

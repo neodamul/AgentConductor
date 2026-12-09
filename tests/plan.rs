@@ -259,3 +259,6 @@ fn checks_that_pass_without_the_deliverable_are_vacuous() {
         "{err}"
     );
 }
+
+#[path = "planning/profile_validation.rs"]
+mod profile_validation;

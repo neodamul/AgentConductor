@@ -43,6 +43,13 @@ fn active_receipts_remain_addressable_after_the_listing_limit_and_detect_tamperi
     assert!(!ledger.requests().unwrap().iter().any(|r| r.id == oldest));
     assert_eq!(ledger.receipt(&oldest).unwrap().unwrap().context.epoch, 0);
     assert!(ledger.receipt("missing").unwrap().is_none());
+    let store = agentconductor::state::Store::read_only_snapshot(dir.join("state.sqlite")).unwrap();
+    assert_eq!(
+        store.tool_receipt(&oldest).unwrap().unwrap().context.epoch,
+        0
+    );
+    assert!(store.tool_receipt("missing").unwrap().is_none());
+    drop(store);
     let db = rusqlite::Connection::open(dir.join("state.sqlite")).unwrap();
     db.execute(
         "UPDATE tool_requests SET payload='{}' WHERE id=?1",
@@ -50,6 +57,9 @@ fn active_receipts_remain_addressable_after_the_listing_limit_and_detect_tamperi
     )
     .unwrap();
     assert!(ledger.receipt(&oldest).is_err());
+    let store = agentconductor::state::Store::read_only_snapshot(dir.join("state.sqlite")).unwrap();
+    assert!(store.tool_receipt(&oldest).is_err());
+    drop(store);
     drop((ledger, db));
     cleanup(dir);
 }
@@ -171,4 +181,56 @@ fn cleanup(dir: PathBuf) {
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
     std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
+fn approval_lifetime_and_payload_boundaries_fail_closed() {
+    let (dir, mut ledger, context) = setup();
+    assert!(ledger.request(&context, &request(), -1).is_err());
+    let mut invalid = request();
+    invalid.input = json!("not-an-object");
+    assert!(ledger.request(&context, &invalid, 100).is_err());
+    invalid = request();
+    invalid.reason.clear();
+    assert!(ledger.request(&context, &invalid, 100).is_err());
+    invalid = request();
+    invalid.tool = "x".repeat(257);
+    assert!(ledger.request(&context, &invalid, 100).is_err());
+    let mut missing = context.clone();
+    missing.session.clear();
+    assert!(ledger.request(&missing, &request(), 100).is_err());
+    assert!(ledger.requests().unwrap().is_empty());
+
+    let id = ledger.request(&context, &request(), 100).unwrap();
+    for (now, expires) in [(100, 100), (100, 1001), (99, 101)] {
+        assert!(
+            ledger
+                .decide(&id, &id, true, &context, now, expires)
+                .is_err()
+        );
+        assert_eq!(
+            ledger.consume(&id, &context, &request(), 100).unwrap(),
+            Decision::Pending
+        );
+    }
+    ledger.decide(&id, &id, true, &context, 100, 1000).unwrap();
+    assert!(ledger.decide(&id, &id, true, &context, 100, 1000).is_err());
+    assert_eq!(
+        ledger.consume(&id, &context, &request(), 99).unwrap(),
+        Decision::Denied
+    );
+    assert_eq!(
+        ledger.consume(&id, &context, &request(), 1000).unwrap(),
+        Decision::Denied
+    );
+    assert_eq!(
+        ledger.consume(&id, &context, &request(), 999).unwrap(),
+        Decision::Allowed
+    );
+    assert_eq!(
+        ledger.consume(&id, &context, &request(), 999).unwrap(),
+        Decision::Denied
+    );
+    drop(ledger);
+    cleanup(dir);
 }

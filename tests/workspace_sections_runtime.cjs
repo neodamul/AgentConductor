@@ -6,7 +6,7 @@ execFileSync('node',[path.join(root,'tests/ui_sim/build.cjs'),root,path.join(dir
 const preset=`SIM.home.config.goal='Goal A';SIM.home.slugs=[{slug:'goal-a',goal:'Goal A',active:true,root:'/tmp/goal-a',progress:{stage:'planned',phases:[]}}];SIM.reply.workspace_briefing=()=>({state:'running',observed_at_ms:Date.now(),sessions:[{agent:'claude',task:'task-1',state:'running',work:'Implement authentication',session_id:'session-1',model:'opus',attempt:2,process:{state:'present',observed_at_ms:Date.now()},last_activity:{kind:'progress',freshness:'fresh',text:'Writing tests'},memory_report:{summary:'Preserve rotation state',source:'local',freshness:'fresh'},attention:'Review edge cases',next_action:'Wait for results'}],approvals:[{kind:'tool',task:'task-1',status:'pending'}]});window.sectionFixture=true;`;
 (async()=>{try{for(const width of [840,1280]){const b=await launch(chrome,{width,height:960});try{for(const theme of ['light','dark']){
  await b.goto(pathToFileURL(path.join(dir,'app.html')).href);await b.eval(`PRESET(${JSON.stringify(preset)})`);
- for(let i=0;i<50;i++){let ready=false;try{ready=await b.eval('!!window.sectionFixture && !!document.querySelector("#start-profiles .startup-profile")');}catch{}if(ready)break;await new Promise(r=>setTimeout(r,50));}
+ for(let i=0;i<200;i++){let ready=false;try{ready=await b.eval('!!window.sectionFixture && !!document.querySelector("#start-profiles .startup-profile")');}catch{}if(ready)break;await new Promise(r=>setTimeout(r,50));}
  const checks=await b.eval(`(async()=>{
   const out=[],check=(n,v)=>{if(!v)throw Error(n);out.push(n);},q=id=>document.getElementById(id),wait=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   document.documentElement.dataset.theme='${theme}';

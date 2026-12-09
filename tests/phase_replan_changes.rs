@@ -104,3 +104,59 @@ fn adoption_changes_only_current_phase_and_rejects_unsafe_or_reused_ids() {
     );
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn replan_detects_task_reordering_and_rejects_changed_execution_authority() {
+    let (root, original) = support::setup("shared");
+    let mut reordered = original.clone();
+    reordered.tasks.swap(0, 1);
+    let result = phase_replan::compare(&original, &reordered).unwrap();
+    assert_eq!(result["unchanged"], false);
+    for task in &reordered.tasks[..2] {
+        let change = result["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|change| change["id"] == task.id)
+            .unwrap();
+        assert_eq!(change["kind"], "changed");
+        assert!(
+            change["fields"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|field| field == "order")
+        );
+    }
+    let mut changed_agent = original.clone();
+    changed_agent.agents[0].permission_mode = "read_only".into();
+    assert!(phase_replan::compare(&original, &changed_agent).is_err());
+    let mut changed_goal = original.clone();
+    changed_goal.goal = "different goal".into();
+    assert!(phase_replan::compare(&original, &changed_goal).is_err());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn profile_fingerprint_ignores_catalog_and_refresh_but_tracks_execution_settings() {
+    let (root, plan) = support::setup("shared");
+    let baseline = phase_replan::execution_fingerprint(&plan.agents).unwrap();
+    let mut changed = plan.agents.clone();
+    changed[0].quota_refresh_minutes = 12;
+    changed[0].catalog = Some(
+        serde_json::from_value(serde_json::json!({
+            "models":["fixture"],"source":"operator","queried_at":1,"cli_version":"test"
+        }))
+        .unwrap(),
+    );
+    assert_eq!(
+        phase_replan::execution_fingerprint(&changed).unwrap(),
+        baseline
+    );
+    changed[0].executable = "different-agent".into();
+    assert_ne!(
+        phase_replan::execution_fingerprint(&changed).unwrap(),
+        baseline
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}

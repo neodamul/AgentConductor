@@ -120,3 +120,82 @@ async fn ignored_sensitive_files_affect_the_binding_without_becoming_git_objects
     assert!(!String::from_utf8_lossy(&objects.stdout).contains(".env"));
     fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn verifier_rejects_missing_sessions_aliases_and_changed_git_baselines() {
+    use agentconductor::state::Store;
+    use std::os::unix::fs::symlink;
+
+    let (root, plan) = support::setup("shared");
+    let repo = root.join("repo");
+    let run = root.join("run");
+    let original = workflow::run(plan, &repo, &run, 5).await.unwrap();
+    let mut no_session = original.clone();
+    no_session.tasks[0].session_id = None;
+    let mut store = Store::open(run.join("state.sqlite")).unwrap();
+    store
+        .record(
+            "workflow",
+            &serde_json::to_value(&no_session).unwrap(),
+            "fixture",
+        )
+        .unwrap();
+    let gated = ToolRequest {
+        tool: "Bash".into(),
+        input: json!({"command":"curl https://example.invalid"}),
+        reason: "Network access".into(),
+    };
+    assert!(
+        context(&run, "one.txt", &gated)
+            .unwrap_err()
+            .contains("session")
+    );
+    store
+        .record(
+            "workflow",
+            &serde_json::to_value(&original).unwrap(),
+            "restore",
+        )
+        .unwrap();
+    drop(store);
+
+    let ordinary = ToolRequest {
+        tool: "Read".into(),
+        input: json!({"file_path":"base.txt"}),
+        reason: "read".into(),
+    };
+    assert!(
+        context(&run, "one.txt", &ordinary)
+            .unwrap_err()
+            .contains("human-gated")
+    );
+    let sensitive = ToolRequest {
+        tool: "Read".into(),
+        input: json!({"file_path":".env"}),
+        reason: "sensitive".into(),
+    };
+    symlink(repo.join("base.txt"), repo.join(".env")).unwrap();
+    assert!(context(&run, "one.txt", &sensitive).is_err());
+    fs::remove_file(repo.join(".env")).unwrap();
+    fs::hard_link(repo.join("base.txt"), repo.join(".env")).unwrap();
+    assert!(context(&run, "one.txt", &sensitive).is_err());
+    fs::remove_file(repo.join(".env")).unwrap();
+
+    let commit = Command::new("git")
+        .arg("-C")
+        .arg(&repo)
+        .args(["commit", "--allow-empty", "-m", "move baseline"])
+        .output()
+        .unwrap();
+    assert!(
+        commit.status.success(),
+        "{}",
+        String::from_utf8_lossy(&commit.stderr)
+    );
+    assert!(
+        context(&run, "one.txt", &gated)
+            .unwrap_err()
+            .contains("baseline changed")
+    );
+    fs::remove_dir_all(root).unwrap();
+}

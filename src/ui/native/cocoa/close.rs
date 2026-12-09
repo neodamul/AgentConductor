@@ -72,3 +72,7 @@ pub(super) fn close_if_confirmed(bridge: &Bridge) {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "../../../../tests/unit/macos_close.rs"]
+mod tests;

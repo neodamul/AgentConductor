@@ -48,3 +48,7 @@ pub(super) fn validate(v: &Value, s: &Value, depth: usize) -> Result<(), String>
     }
     Ok(())
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/mcp_schema_contract.rs"]
+mod tests;

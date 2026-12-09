@@ -29,6 +29,33 @@ fn the_open_default_workspace_is_deleted_and_an_empty_one_opens() {
     let listed = call(&room, serde_json::json!({"kind":"saved_workspaces"})).unwrap();
     let entry = listed["workspaces"][0].clone();
     assert_eq!(entry["name"], "Ladder game");
+
+    #[cfg(unix)]
+    {
+        let unrelated = root.join("unrelated");
+        std::fs::create_dir(&unrelated).unwrap();
+        std::fs::write(unrelated.join("marker"), "keep").unwrap();
+        let trash = home.join(".agentconductor/workspace-trash");
+        std::os::unix::fs::symlink(&unrelated, &trash).unwrap();
+        let result = call(
+            &room,
+            serde_json::json!({"kind":"delete_workspace","path":entry["path"],"name":entry["name"]}),
+        );
+        // Restore the fixture's regular layout before the actual archive.
+        std::fs::remove_file(&trash).unwrap();
+        assert!(result.is_err());
+        assert_eq!(
+            std::fs::read_to_string(unrelated.join("marker")).unwrap(),
+            "keep"
+        );
+        assert_eq!(std::fs::read_dir(&unrelated).unwrap().count(), 1);
+        assert!(desktop.join("startup.json").is_file());
+        assert_eq!(
+            call(&room, serde_json::json!({"kind":"snapshot"})).unwrap()["config"]["name"],
+            "Ladder game",
+            "a failed archive returns to the original workspace"
+        );
+    }
     call(
         &room,
         serde_json::json!({"kind":"delete_workspace","path":entry["path"],"name":entry["name"]}),

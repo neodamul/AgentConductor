@@ -437,3 +437,7 @@ pub async fn preview_with_progress(
     p.id = p.digest()?;
     Ok(p)
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/mcp_routing_boundaries.rs"]
+mod boundary_tests;

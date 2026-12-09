@@ -278,3 +278,6 @@ fn reviewed_upstream_license_bytes_survive_git_autocrlf_checkout() {
     assert_eq!(fs::read(&license).unwrap(), original);
     fs::remove_dir_all(root).unwrap();
 }
+
+#[path = "release_package/coverage.rs"]
+mod coverage;
