@@ -60,11 +60,16 @@ fn now_ms() -> u64 {
 /// Empty the file when Cargo.toml moves to the next patch version.
 const HOTFIX: &str = include_str!("../hotfix.txt");
 
-/// The published release version without a company suffix, for example `0.2.24.1`.
+/// The published release version without a company suffix. GitHub #1250: always four parts, so a
+/// regular release is `0.2.32.0` and a hotfix `0.2.32.1`.
 pub fn release() -> String {
-    match HOTFIX.trim() {
-        "" => env!("CARGO_PKG_VERSION").to_owned(),
-        hotfix => format!("{}.{hotfix}", env!("CARGO_PKG_VERSION")),
+    release_from(env!("CARGO_PKG_VERSION"), HOTFIX)
+}
+
+fn release_from(cargo: &str, hotfix: &str) -> String {
+    match hotfix.trim() {
+        "" => format!("{cargo}.0"),
+        hotfix => format!("{cargo}.{hotfix}"),
     }
 }
 

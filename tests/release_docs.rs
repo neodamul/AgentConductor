@@ -86,12 +86,12 @@ fn publishing_waits_for_the_screenshot_check_with_full_history() {
     );
 }
 
-/// GitHub #1182: hotfix.txt holds the fourth version part; an empty file means none.
+/// GitHub #1182: hotfix.txt holds the fourth version part; an empty file means `.0` (#1250).
 #[test]
 fn the_release_version_takes_its_hotfix_part_from_hotfix_txt() {
     let hotfix = read("hotfix.txt");
     let expected = match hotfix.trim() {
-        "" => env!("CARGO_PKG_VERSION").to_owned(),
+        "" => format!("{}.0", env!("CARGO_PKG_VERSION")),
         part => format!("{}.{part}", env!("CARGO_PKG_VERSION")),
     };
     assert_eq!(agentconductor::update::release(), expected);
