@@ -197,3 +197,7 @@ impl Startup {
         Ok(result)
     }
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/startup_history_cleanup.rs"]
+mod tests;

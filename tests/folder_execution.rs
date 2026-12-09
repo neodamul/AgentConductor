@@ -285,3 +285,6 @@ fn direct_codex_arguments_keep_permissions_model_and_resume_session() {
     );
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[path = "folder_workflow/binding_contract.rs"]
+mod binding_contract;

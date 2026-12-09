@@ -7,7 +7,7 @@ mod notice;
 #[path = "../tests/unit/release_package.rs"]
 mod tests;
 
-pub use driver::build_archive;
+pub use driver::{build_archive, build_archive_from};
 
 use files::{
     copy_file, project_version, referenced_assets, required_string, sha256_file, write_bytes,

@@ -70,3 +70,52 @@ async fn two_malformed_replies_fail_after_exactly_two_runs() {
     );
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn oversized_prompt_is_rejected_before_any_agent_or_log_is_created() {
+    let root = std::env::temp_dir().join(format!(
+        "ac-format-limit-{}",
+        agentconductor::native_guard::session_id().unwrap()
+    ));
+    std::fs::create_dir_all(root.join("project")).unwrap();
+    let script = agent(&root, &[r#"{\"answer\":\"unexpected\"}"#]);
+    let result = coordinator::run_json_within(
+        &profile(&script),
+        &root.join("project"),
+        &root.join("run"),
+        &"x".repeat(128 * 1024 + 1),
+        "answer",
+        None,
+        Duration::from_secs(5),
+    )
+    .await;
+    assert!(result.unwrap_err().contains("exceeds 128 KiB"));
+    assert!(!root.join("count").exists());
+    assert!(!root.join("run").exists());
+    std::fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn missing_executable_reports_failure_without_claiming_a_reply() {
+    let root = std::env::temp_dir().join(format!(
+        "ac-format-missing-{}",
+        agentconductor::native_guard::session_id().unwrap()
+    ));
+    std::fs::create_dir_all(root.join("project")).unwrap();
+    let result = coordinator::run_json_within(
+        &profile(&root.join("missing-cli")),
+        &root.join("project"),
+        &root.join("run"),
+        "Return an answer.",
+        "answer",
+        None,
+        Duration::from_secs(2),
+    )
+    .await;
+    assert!(result.is_err());
+    assert_eq!(
+        std::fs::read_to_string(root.join("run/prompt.txt")).unwrap(),
+        "Return an answer."
+    );
+    std::fs::remove_dir_all(root).unwrap();
+}

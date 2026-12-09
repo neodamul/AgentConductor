@@ -182,3 +182,9 @@ fn workspace_menu_offers_export_and_import_with_preview() {
             && html.contains("id=\"start-import-verified\"")
     );
 }
+
+#[path = "workspace_share/goals.rs"]
+mod goals;
+
+#[path = "workspace_share/invalid_imports.rs"]
+mod invalid_imports;

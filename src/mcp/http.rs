@@ -179,3 +179,7 @@ fn decode(bytes: &[u8], id: Option<&Value>, deleting: bool) -> Result<Option<Res
         }
     }
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/mcp_http_boundaries.rs"]
+mod boundary_tests;

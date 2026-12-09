@@ -136,3 +136,82 @@ async fn unsupported_sources_cannot_be_promoted_as_canonical_knowledge() {
     }
     fs::remove_dir_all(root).unwrap();
 }
+
+#[tokio::test]
+async fn invalid_lesson_metadata_and_untrusted_sources_are_never_persisted() {
+    let (root, plan) = support::setup("shared");
+    let run = root.join("run");
+    let repo = root.join("repo");
+    workflow::run(plan, &repo, &run, 5).await.unwrap();
+    let mut lessons = Vec::new();
+    let mut lesson = draft();
+    lesson.confidence = 1.1;
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.confidence = -0.1;
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.task = "  ".into();
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.response = "x".repeat(4097);
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.sources.clear();
+    lessons.push(lesson);
+    let mut lesson = draft();
+    lesson.sources = vec![lesson.sources[0].clone(); 9];
+    lessons.push(lesson);
+    fs::write(repo.join("large.txt"), vec![b"x"[0]; 1024 * 1024 + 1]).unwrap();
+    let mut lesson = draft();
+    lesson.sources[0].path = "large.txt".into();
+    lessons.push(lesson);
+    #[cfg(unix)]
+    {
+        fs::hard_link(repo.join("base.txt"), repo.join("hard-link.txt")).unwrap();
+        let mut lesson = draft();
+        lesson.sources[0].path = "hard-link.txt".into();
+        lessons.push(lesson);
+    }
+    for lesson in lessons {
+        let hash = workflow::digest(&serde_json::to_vec(&lesson).unwrap());
+        assert!(workflow::knowledge_accept(&run, &lesson, &hash).is_err());
+    }
+    assert!(
+        agentconductor::knowledge::status(&run, &repo)
+            .unwrap()
+            .is_empty()
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn lesson_cli_rejects_large_or_malformed_documents_before_creating_state() {
+    let root = std::env::temp_dir().join(format!(
+        "ac-knowledge-input-{}",
+        agentconductor::native_guard::session_id().unwrap()
+    ));
+    fs::create_dir(&root).unwrap();
+    let lesson = root.join("lesson.json");
+    let absent_run = root.join("absent-run");
+    for body in [b"{malformed".to_vec(), vec![b"x"[0]; 16 * 1024 + 1]] {
+        fs::write(&lesson, body).unwrap();
+        for arguments in [
+            vec!["knowledge-digest", lesson.to_str().unwrap()],
+            vec![
+                "knowledge-accept",
+                absent_run.to_str().unwrap(),
+                lesson.to_str().unwrap(),
+                "digest",
+            ],
+        ] {
+            let output = std::process::Command::new(env!("CARGO_BIN_EXE_agentconductor"))
+                .args(arguments)
+                .output()
+                .unwrap();
+            assert!(!output.status.success());
+            assert!(!absent_run.exists());
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}

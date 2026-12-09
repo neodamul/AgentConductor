@@ -202,3 +202,4 @@
 - [Alternate Rust UI retirement](rust-ui-retirement.md) — removed implementation, dedicated validation and unused dependency graph (#940).
 
 - [Completed Goal immutability](completed-goal-immutability.md) — #997 archive controls, native refusal and retained chat/views.
+- [Rust coverage verification](rust-coverage-verification.md): instrumentation scope, checkpoint evidence and the 90% line coverage gate (#1215).

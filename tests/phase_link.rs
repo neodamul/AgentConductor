@@ -86,3 +86,61 @@ fn run_and_merge_advance_the_phase_tree() {
     assert!(!Path::new(&slug.join("verification/01-core/one.md")).exists());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn phase_lookup_rebinds_relocated_goal_folders_and_keeps_a_bounded_description() {
+    use agentconductor::workflow;
+    use std::fs;
+
+    let (root, plan) = support::setup("shared");
+    let project = root.join("repo");
+    for (run_name, goal, nested) in [
+        ("run-direct", "goal-direct", false),
+        ("run-nested", "goal-nested", true),
+    ] {
+        let old = project.join(".agentconductor").join(goal);
+        let new = if nested {
+            project.join("team").join(goal)
+        } else {
+            project.join(goal)
+        };
+        let run = root.join(run_name);
+        fs::create_dir_all(old.parent().unwrap()).unwrap();
+        fs::create_dir_all(new.parent().unwrap()).unwrap();
+        fs::create_dir(&run).unwrap();
+        let mut task = plan.tasks[0].clone();
+        task.id = "work".into();
+        phases::write(
+            &old,
+            "Analysis",
+            &[phases::PhaseSpec {
+                id: "01-review".into(),
+                name: "Review".into(),
+                tasks: vec![task],
+            }],
+        )
+        .unwrap();
+        workflow::link_phase_at_launch(&run, &old, "01-review").unwrap();
+        fs::rename(&old, &new).unwrap();
+        let spec = new.join("phase/01-review.md");
+        fs::write(
+            &spec,
+            "# Phase\n\nTasks:\n- Verify sources\n- Check output\n",
+        )
+        .unwrap();
+        let status = workflow::phase_status(&run).unwrap();
+        assert_eq!(status["goal_root"], serde_json::json!(new));
+        assert_eq!(status["phase"], "01-review");
+        assert_eq!(status["description"], "Tasks: Verify sources, Check output");
+        assert!(run.join("slug-phase.json").is_file());
+
+        if nested {
+            fs::write(spec, format!("# Phase\n\n{}", "한".repeat(205))).unwrap();
+            assert_eq!(
+                workflow::phase_status(&run).unwrap()["description"],
+                format!("{}…", "한".repeat(200))
+            );
+        }
+    }
+    fs::remove_dir_all(root).unwrap();
+}

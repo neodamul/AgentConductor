@@ -250,3 +250,7 @@ impl Startup {
 #[path = "metadata_observation.rs"]
 mod observation;
 pub(super) use observation::{MetadataAudit, MetadataObservation};
+
+#[cfg(test)]
+#[path = "../../../tests/unit/metadata_queue_boundaries.rs"]
+mod boundary_tests;

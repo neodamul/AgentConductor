@@ -113,3 +113,29 @@ fn a_reparse_goal_to_the_project_root_is_refused_without_touching_source() {
     assert_eq!(fs::read_to_string(source).unwrap(), "keep");
     assert!(retained.join(".agentconductor").exists());
 }
+
+#[test]
+fn invalid_or_missing_goal_ownership_never_deletes_project_data() {
+    let f = Fixture::new();
+    let goal = f.folder();
+    let marker = goal.join(agentconductor::slugs::MARKER);
+    let original = fs::read(&marker).unwrap();
+    let evidence = goal.join("important.txt");
+    fs::write(&evidence, "keep this data").unwrap();
+
+    fs::write(&marker, "untrusted marker").unwrap();
+    assert!(
+        f.call(json!({"kind":"goal_folder","slug":"first_goal"}))
+            .is_err()
+    );
+    assert!(f.mutate(f.delete()).is_err());
+    assert_eq!(fs::read(&evidence).unwrap(), b"keep this data");
+    fs::remove_file(&marker).unwrap();
+    assert!(f.mutate(f.delete()).is_err());
+    assert_eq!(fs::read(&evidence).unwrap(), b"keep this data");
+    fs::write(&marker, original).unwrap();
+    for slug in ["../outside", "unknown", ""] {
+        assert!(f.call(json!({"kind":"goal_folder","slug":slug})).is_err());
+    }
+    assert_eq!(f.snapshot()["slugs"].as_array().unwrap().len(), 1);
+}

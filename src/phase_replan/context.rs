@@ -179,3 +179,7 @@ fn log_evidence(path: &Path, expected: &str, limit: usize) -> Result<Value, Stri
         json!({"text":String::from_utf8_lossy(&sample),"truncated":total>sample.len(),"bytes":total,"sha256":expected}),
     )
 }
+
+#[cfg(test)]
+#[path = "../../tests/unit/phase_evidence_boundaries.rs"]
+mod boundary_tests;

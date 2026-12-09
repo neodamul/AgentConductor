@@ -224,31 +224,6 @@ fn deleting_an_inactive_goal_preserves_the_current_draft_and_unlinks_only_the_go
     );
 }
 
-#[test]
-fn planning_goal_deletion_requests_cancellation_and_keeps_the_folder() {
-    let mut f = Fixture::new();
-    let plan = f.root.join("workspace/plan-current");
-    fs::create_dir(&plan).unwrap();
-    let process = f.root.join("workspace/coordinator-ui-planning/process");
-    fs::create_dir_all(&process).unwrap();
-    let owner = serde_json::json!({"coordinator_pid":std::process::id(),"pid":std::process::id(),"process_group":std::process::id(),"phase":"running","exit_code":null,"termination_signal":null,"stopped":false,"timed_out":false});
-    fs::write(
-        process.join("owner.json"),
-        serde_json::to_vec(&owner).unwrap(),
-    )
-    .unwrap();
-    let run = f.root.join("workspace/run-planned");
-    f.edit_saved(|s| {
-        s["job"] = json!({"id":"planning","operation":"plan","started_ms":0});
-        s["proposal"] = json!({"directory":plan,"repository_base":"base","run":run,"phase":"planning","slug":"first_goal"});
-    });
-    let answer = f.mutate(f.delete()).unwrap();
-    assert_eq!(answer["stopping"], true);
-    assert_eq!(answer["deleted"], false);
-    assert!(plan.with_extension("stop.request").exists());
-    assert!(f.folder().exists());
-}
-
 #[cfg(windows)]
 #[test]
 fn goal_deletion_ignores_reused_pids_in_retained_failed_job_records() {
@@ -277,3 +252,6 @@ fn goal_deletion_ignores_reused_pids_in_retained_failed_job_records() {
     assert_eq!(f.mutate(f.delete()).unwrap()["deleted"], true);
     assert!(!f.folder().exists());
 }
+
+#[path = "goal_row_actions/coverage_contract.rs"]
+mod coverage_contract;

@@ -268,3 +268,7 @@ pub(super) enum PhaseAdvance {
     },
     Finished,
 }
+
+#[cfg(test)]
+#[path = "../../../tests/unit/phase_flow_boundaries.rs"]
+mod boundary_tests;

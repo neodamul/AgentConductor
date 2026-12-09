@@ -71,3 +71,40 @@ fn a_state_entered_again_after_another_state_is_notified_again() {
     );
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn invalid_disabled_or_unselected_links_never_send_and_missing_secret_is_logged() {
+    let (root, _) = support::setup("shared");
+    let mut env = test_env::lock();
+    env.set("HOME", root.join("home"));
+    let workspace = root.join("desktop");
+    std::fs::create_dir_all(&workspace).unwrap();
+    let run = root.join("runs/run-guard");
+    let link = messenger::link_path(&run);
+    let sent = run.with_file_name("run-guard.messenger-sent");
+    let log = run.with_file_name("run-guard.messenger.log");
+
+    messenger::notify_run(&run, "failed", 0, 1);
+    assert!(!sent.exists());
+    std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+    std::fs::write(&link, "{bad").unwrap();
+    messenger::notify_run(&run, "failed", 0, 1);
+    assert!(!sent.exists());
+
+    let mut settings = Settings::default();
+    messenger::link_run(&run, &workspace, "workspace", "private goal", &settings).unwrap();
+    messenger::notify_run(&run, "failed", 0, 1);
+    assert!(!sent.exists());
+
+    settings.enabled = true;
+    settings.events = vec!["completed".into()];
+    messenger::link_run(&run, &workspace, "workspace", "private goal", &settings).unwrap();
+    messenger::notify_run(&run, "failed", 0, 1);
+    assert_eq!(std::fs::read_to_string(&sent).unwrap(), "failed");
+    assert!(!log.exists());
+    messenger::notify_run(&run, "completed", 1, 1);
+    let text = std::fs::read_to_string(log).unwrap();
+    assert!(text.contains("no webhook URL saved"));
+    assert!(!text.contains("private goal"));
+    std::fs::remove_dir_all(root).unwrap();
+}

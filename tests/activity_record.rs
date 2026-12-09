@@ -77,3 +77,42 @@ fn task_events_carry_the_time_they_were_read() {
     drop(store);
     std::fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn conflicting_or_overflowing_event_batches_roll_back_atomically() {
+    let mut store = Store::open(":memory:").unwrap();
+    store
+        .append_task_events("task", 1, &[event(1, json!({"text":"original"}))])
+        .unwrap();
+    let original = store.task_events("task", 1).unwrap();
+    let before = store.document("task_activity/task/1").unwrap();
+    assert!(
+        store
+            .append_task_events(
+                "task",
+                1,
+                &[
+                    event(2, json!({"text":"must roll back"})),
+                    event(1, json!({"text":"altered"})),
+                ]
+            )
+            .is_err()
+    );
+    assert_eq!(store.task_events("task", 1).unwrap(), original);
+    assert_eq!(store.document("task_activity/task/1").unwrap(), before);
+
+    for (task, attempt, sequence) in [
+        ("", 1, 1),
+        ("task", 0, 1),
+        ("task", u64::MAX, 1),
+        ("task", 1, u64::MAX),
+    ] {
+        assert!(
+            store
+                .append_task_events(task, attempt, &[event(sequence, json!({}))])
+                .is_err()
+        );
+    }
+    assert!(store.task_events("task", u64::MAX).is_err());
+    assert_eq!(store.task_events("task", 1).unwrap(), original);
+}

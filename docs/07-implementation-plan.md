@@ -4819,6 +4819,15 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Review follow-up: reject generic Codex token or numeric wording as authentication evidence. Exercise planning and worker sign-in blocks through owned subprocess fixtures.
 - [ ] Complete: merged in the 0.2.31 release.
 
+## #1215 Raise macOS Rust line coverage to 90%
+
+- [x] Plan: measure the same macOS Rust production source scope as the #1212 baseline. Treat line coverage as a verification quality attribute and leave the Windows and browser measurements independent.
+- [x] Task: cover unexecuted operator workflows and failure cases using owned repositories, subprocess fixtures, and explicit output or state assertions.
+- [x] Verify: rerun the complete applicable suite and show at least 90% line coverage of instrumented Rust source using matching compiler and LLVM tools.
+- [ ] Complete: record absolute line counts and ship the verified tests.
+
+Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 production source lines (90.002%), across 315 files, with zero missing profiles and eight objects without mappings. The local all-target run passed 1,221 tests, with 17 ignored and six browser-dependent entries filtered. Newly added model, blocker and release-notes tests were also rerun in their affected suites. Windows and browser verification remain separate. See [Rust coverage verification](../knowledge/wiki/rust-coverage-verification.md).
+
 ## 0.2.31 release preparation
 
 - [x] Plan: release #1210 (PR #1211, #1212), #1213 (PR #1240), #1214 (PR #1220), #1216 (PR #1222), #1217 (PR #1223), #1218 (PR #1221), #1219 (PR #1226), #1224 (PR #1225), #1227 (PR #1229), #1228 (PR #1231), #1230 (PR #1233), #1232 (PR #1234), #1235 (PR #1236) and #1238 (PR #1239), milestone 0.2.31. #1215 coverage moved out as a long-term task.

@@ -256,3 +256,6 @@ fn the_acio_protocol_is_a_custom_profile_setting_with_no_mapping_of_its_own() {
             .contains("custom")
     );
 }
+
+#[path = "acio/describe.rs"]
+mod describe_boundaries;
