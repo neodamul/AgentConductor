@@ -81,7 +81,8 @@ async fn committed_package_uses_exact_revision_and_records_verified_archive_hash
 
     let report = build_archive_from(&root).await.unwrap();
     let archive = Path::new(report["archive"].as_str().unwrap());
-    assert!(archive.starts_with(root.join("dist")));
+    // The archive path is canonical (/private/var on macOS, \\?\ on Windows).
+    assert!(archive.starts_with(root.join("dist").canonicalize().unwrap()));
     assert!(
         archive
             .file_name()
