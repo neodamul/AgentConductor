@@ -18,6 +18,9 @@ const{findChrome,launch}=require('./design_parity/cdp.cjs');
     SIM.reply.coordinator=()=>({history:[{event:'amendment',seq:1,summary:'Recorded change',payload:{}}],judgments:[{kind:'amendment',judgment:'applied',id:'old-change',seq:1,detail:'Recorded change'}],stdout:'saved verification',stderr:''});
     SIM.reply.evidence=()=>({report:SIM.room.report,test_output:[],diff:'+finished',truncated:false});
     await until(()=>q('start-save-only').disabled&&q('start-goal').readOnly);
+    // A completed Goal's status pill says Completed, never the Preparing fallback.
+    check('status pill completed',q('start-phase').textContent===acMessage('startup.completed_22a970'));
+    SIM.home.proposal=null;await until(()=>q('start-phase').textContent===acMessage('startup.completed_22a970'));SIM.home.proposal=SIM.proposal('starting');SIM.home.proposal.plan=SIM.plan;
     const startIds=['save-only','save','roles-save','prepare','regenerate','draft','read-plan','edit','run','auto-merge','coordinator','coordinator-model'];
     for(const id of startIds){const n=q('start-'+id);check('locked '+id,n.disabled||n.readOnly);check('reason '+id,!!n.title);}
     // GitHub #1040: the reusable agent registry stays manageable with a completed Goal selected.
