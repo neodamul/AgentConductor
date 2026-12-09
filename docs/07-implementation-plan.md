@@ -4847,4 +4847,4 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Plan: preserve the coordinator result and let operators retry interrupted plans.
 - [x] Task: retry temporary snapshot cleanup, isolate subsequent attempts, and persist settled planning failures.
 - [x] Verify: reproduce both failures before the fix and run the affected planner and startup suites locally.
-- [ ] Complete: merge the issue-linked pull request for 0.2.32.
+- [ ] Complete: merge the issue-linked pull request for 0.2.31.2.
