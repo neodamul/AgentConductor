@@ -79,7 +79,10 @@ async fn blocking_finding_is_attributed_to_the_named_task_and_prevents_approval(
         report
             .error
             .as_deref()
-            .unwrap()
+            .unwrap_or_else(|| panic!(
+                "failed without a run error; tasks: {}",
+                serde_json::to_string(&report.tasks).unwrap()
+            ))
             .contains("blocking issue for one.txt"),
         "{:?}",
         report.error
@@ -115,7 +118,10 @@ async fn a_successful_test_that_mutates_a_candidate_cannot_approve_that_candidat
         report
             .error
             .as_deref()
-            .unwrap()
+            .unwrap_or_else(|| panic!(
+                "failed without a run error; tasks: {}",
+                serde_json::to_string(&report.tasks).unwrap()
+            ))
             .contains("test commands modified candidate files")
     );
     assert!(report.tests.iter().all(|test| test.exit_code == Some(0)));
