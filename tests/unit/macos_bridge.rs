@@ -81,6 +81,7 @@ fn navigation_policy_allows_only_the_owned_embedded_document() {
     // same object-returning ABI as request(). No application window is created.
     let action_class = unsafe { objc_allocateClassPair(class("NSObject"), name.as_ptr(), 0) };
     assert!(!action_class.is_null());
+    // SAFETY: the class is not yet registered and each method matches its selector's signature.
     unsafe {
         class_addMethod(
             action_class,

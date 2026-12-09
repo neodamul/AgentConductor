@@ -68,10 +68,8 @@ fn the_appkit_menu_binds_window_actions_and_edit_shortcuts() {
             send0(send0(item, "keyEquivalent"), "UTF8String").cast::<std::ffi::c_char>();
         assert!(!key_equivalent.is_null());
         // SAFETY: NSString's UTF8String is NUL terminated and the menu owns this item.
-        assert_eq!(
-            unsafe { CStr::from_ptr(key_equivalent) }.to_bytes(),
-            key.as_bytes()
-        );
+        let key_equivalent = unsafe { CStr::from_ptr(key_equivalent) };
+        assert_eq!(key_equivalent.to_bytes(), key.as_bytes());
         assert_eq!(send0(item, "action"), sel(action));
         assert_eq!(send0(item, "target"), target);
     }

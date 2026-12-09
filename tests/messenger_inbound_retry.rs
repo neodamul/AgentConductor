@@ -39,7 +39,7 @@ fn rejected_decision_is_audited_as_ignored_and_not_applied_twice() {
     fs::write(&response_file, response).unwrap();
     fs::write(&curl, format!("#!/bin/sh\ninput=$(cat)\ncase \"$input\" in *conversations.history*) cat '{}';; esac\n", response_file.display())).unwrap();
     fs::set_permissions(&curl, fs::Permissions::from_mode(0o755)).unwrap();
-    // This test is the only test in this process, so no other test reads the environment.
+    // SAFETY: this test is the only test in this process, so no other thread reads the environment.
     unsafe { std::env::set_var("AGENTCONDUCTOR_MESSENGER_CURL", &curl) };
     let settings = Settings {
         enabled: true,
@@ -71,6 +71,7 @@ fn rejected_decision_is_audited_as_ignored_and_not_applied_twice() {
     let ledger = Ledger::open(&run.join("state.sqlite")).unwrap();
     assert_eq!(ledger.requests().unwrap()[0].status, "pending");
     drop(ledger);
+    // SAFETY: as above, no other thread reads the environment.
     unsafe { std::env::remove_var("AGENTCONDUCTOR_MESSENGER_CURL") };
     fs::remove_dir_all(root).unwrap();
 }
