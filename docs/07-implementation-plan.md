@@ -4855,3 +4855,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: hotfix.txt is `2`; CHANGELOG, README and manuals name 0.2.31.2; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.31.2 and publish.
+
+## 0.2.31.2 documentation refresh
+
+- [x] Plan: compare the published tag and its planning recovery and completed Goal behavior with the public guides.
+- [x] Task: update the README and bilingual manuals, and refresh the local sample gallery.
+- [x] Verify: eight local documentation tests passed; inspected both completed Goal captures and checked screenshot freshness.
+- [x] Complete: prepare and push the documentation update for review.
