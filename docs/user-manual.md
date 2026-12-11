@@ -164,6 +164,9 @@ For a phased Goal, the Plan heading identifies the reviewing Phase by position a
 **Generate plan** reads a temporary snapshot and requests analysis plus ordered phases.
 Claude and Codex planning use native JSON Schema output contracts; OpenCode and custom CLIs receive the same contract in their prompt. Phases, tasks, file scopes, dependencies and test arguments remain arrays. Invalid replies still fail validation and never approve execution. The app manages `--json-schema` / `--output-schema`; leave those flags out of registered profile arguments to avoid a schema conflict. The retained `output-schema.json` beside the planning prompt helps diagnose output errors.
 Generate plan clears the previous visible failure immediately and selects Review. The current coordinator CLI icon pulses without status color; progress follows the new job. Preparation shows elapsed time before the coordinator starts. Disabled approval shows its reason: save actual edits or wait for the active job. Reverting edits does not block approval. A failure keeps its cause in **Review the plan**; expand **Error details** to inspect and copy the retained CLI or parsing output before retrying. Logs remain available.
+
+If the planning process failed or was interrupted, reopening the workspace shows the recorded state. Review the retained error if available, then select **Generate plan** again. A valid plan still opens for review if its temporary snapshot cannot be removed after cleanup retries.
+
 **Read plan…** converts an existing Markdown plan (up to 64 KiB), skipping completed work.
 **Write plan manually** launches no coordinator; fill scoped tasks and test commands yourself.
 
@@ -186,7 +189,9 @@ OS files can be ignored locally without changing `.gitignore`.
 Shared ordinary-folder execution uses existing local dependencies. Worktree execution needs its own dependency setup.
 The planner is told whether the project uses Git. For ordinary folders it proposes direct-file or project-runner checks instead of Git-dependent tests; any retained Git test command resolves through the external history. If evidence shows a test command cannot work here, the coordinator can replace it with a command verifying the same work, records the old/new command and reason, and reruns verification. It must not weaken a test that can run. Final candidate approval remains yours.
 
-On the Plan step, select a task from any Phase in **Phase·Task** to open its matching details. Earlier Phases are read-only; selecting the same history again keeps it expanded. Select a current Phase task to return to its editable proposal. This also works when reviewing a completed Goal.
+On the Plan step, select a task from any Phase in **Phase·Task** to open its matching details. Earlier Phases are read-only; selecting the same history again keeps it expanded. Select a current Phase task to return to its editable proposal. This also works when reviewing a completed Goal. When you open a completed Goal, Workspace shows **Completed** and the Goal fields are read-only. Agent profiles are still editable.
+
+![Completed Goal in the Workspace](assets/ui-completed-goal-current.png)
 
 During next-Phase re-planning, Step 3 names the previous and target Phases and shows live planning progress. Previous task rows are hidden and approval stays disabled until the new plan is ready.
 
