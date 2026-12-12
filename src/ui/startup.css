@@ -52,7 +52,11 @@
 .executable-row{display:flex;align-items:center;gap:10px;margin-top:7px}
 #start-agent-dialog .executable-row input{flex:1;min-width:0;margin:0}
 .executable-row button{height:40px;flex:none;white-space:nowrap}
-#start-agent-dialog{max-height:calc(100vh - 48px);overflow:auto}
+#start-agent-dialog{max-height:calc(100vh - 48px);overflow:hidden}
+#start-agent-dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 102px)}
+#start-agent-dialog .agent-profile-fields{min-height:0;overflow:auto;margin-inline:-6px;padding:0 6px 4px;scroll-padding-block:6px}
+#start-agent-dialog .dialog-actions,#start-agent-error{flex:none}
+#start-agent-error:empty{display:none}
 @media(max-width:700px){#start-agent-dialog .agent-form-grid{grid-template-columns:1fr}}
 .goal-list{display:grid;gap:8px}.goal-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font-size:12px}.goal-item.active{border-color:var(--accent)}.goal-item strong{font-size:13px}.goal-stage{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--accent-soft);color:var(--accent-text);font-size:11px}.goal-phases{margin:6px 0 0;padding-left:16px;color:var(--ink)}.goal-warn{color:var(--warn);margin-top:6px}.goal-item .small-button{margin-top:8px}
 #start-rules{max-width:640px}#start-rules-text{display:block;width:100%;box-sizing:border-box;margin-top:10px;font:12px ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:7px}

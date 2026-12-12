@@ -60,6 +60,24 @@ async function main() {
     assert.equal(await browser.eval(animation), 'quota-spin');
     await browser.reducedMotion('reduce');
     assert.equal(await browser.eval(animation), 'none', 'quota refresh respects reduced motion');
+    for (const width of [640,1280]) {
+      await browser.viewport(width,600);
+      const profile = await browser.eval(`(()=>{
+        const dialog=document.getElementById('start-agent-dialog');
+        const actions=dialog.querySelector('.dialog-actions');
+        const fields=dialog.querySelector('.agent-profile-fields') || dialog;
+        const inside=(element,container)=>element.top>=container.top && element.bottom<=container.bottom;
+        document.querySelector('.profile-tools button').click();
+        const before=dialog.getBoundingClientRect();
+        const initial=inside(actions.getBoundingClientRect(),before);
+        const scrolls=fields.scrollHeight>fields.clientHeight;
+        fields.scrollTop=fields.scrollHeight;
+        const after=inside(actions.getBoundingClientRect(),dialog.getBoundingClientRect());
+        dialog.close();
+        return {initial,after,scrolls};
+      })()`);
+      assert.deepEqual(profile,{initial:true,after:true,scrolls:true},`Profile actions at ${width}×600`);
+    }
     console.log(JSON.stringify(values));
   } finally {
     try { await browser?.close(); } finally { fs.rmSync(temp,{recursive:true,force:true,maxRetries:10,retryDelay:100}); }
