@@ -4868,25 +4868,25 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Plan: retain access to profile actions at reduced window height and show initial focus on keyboard-opened dialogs.
 - [x] Task: separate the profile scroll region from its footer and distinguish pointer from keyboard activation.
 - [x] Verify: reproduce both regressions and pass the focused local tests. In native macOS, confirm visible profile actions through scrolling and saving, as well as the initial focus ring and Escape restoring focus.
-- [ ] Complete: merge the two issue-linked PRs for 0.2.32.0.
+- [x] Complete: merge the two issue-linked PRs for 0.2.32.0.
 
 ## #1253 Clarify the advanced MCP JSON save action
 
 - [x] Plan: make it clear that applying JSON saves the text already in the editor.
 - [x] Task: update the English and Korean button, hint, confirmation, design preview, and manuals.
 - [x] Verify: reproduce the label mismatch, check both locales, and exercise saving edited JSON through the existing handler.
-- [ ] Complete: merge the issue-linked PR for 0.2.32.0.
+- [x] Complete: merge the issue-linked PR for 0.2.32.0.
 
 ## 0.2.32.0 release
 
 - [x] Plan: include the four-part version, MCP JSON save wording, agent profile actions, accessible focus, named chat input, and readable task titles (#1250, #1253, #1255–#1260).
 - [x] Task: merge the issue PRs in order and update the shared release docs and sample UI gallery.
-- [ ] Verify: run local documentation, interface and packaging checks and pass the batched macOS and Windows Release workflow.
-- [ ] Complete: publish v0.2.32.0 and verify both package checksums and embedded manuals.
+- [x] Verify: pass 132 local Rust tests and the local documentation, interface, and macOS packaging checks. The corrected [release workflow](https://github.com/neodamul/AgentConductor/actions/runs/48933577134) passed the batched platform validation and packaging for macOS and Windows.
+- [x] Complete: publish [v0.2.32.0](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.32.0). Verify the published macOS and Windows archives, internal checksums, source commit, and both HTML manuals. Close the release milestone and retain [0.2.33.0](https://github.com/neodamul/AgentConductor/milestone/44) for follow-up work.
 
 ### #1268 Repair the 0.2.32.0 design evidence
 
 - [x] Plan: reproduce the release contract failure and trace the changed reference files and MCP text to #1257 and #1253.
 - [x] Task: update the MCP design interaction check and regenerate the approved reference evidence using the existing capture runner.
 - [x] Verify: pass 228 interaction checks in each of four viewport and theme combinations, regenerate 112 captures, and pass 34 contrast checks.
-- [ ] Complete: merge the repair and publish the verified replacement for the unpublished 0.2.32.0 tag.
+- [x] Complete: merge [PR #1269](https://github.com/neodamul/AgentConductor/pull/1269) and publish the verified replacement for the unpublished 0.2.32.0 tag. The initial [platform run](https://github.com/neodamul/AgentConductor/actions/runs/48929097088) preserved the contract failure evidence.

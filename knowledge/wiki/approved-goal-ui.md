@@ -41,3 +41,16 @@ The reference checks interactions and tokens with fabricated data. It does not v
 macOS widgets, CLI quota, actual deletion, updates, model discovery, approval enforcement or Rust UI parity.
 Revalidate when the behavior contract, CSS/JS hashes, palette, backend schema, or rendering platform changes.
 Implementation acceptance remains open; the paused Rust goal is not resumed by design approval.
+
+### Keep the capture record with changes to the reference
+
+The 0.2.32.0 platform validation passed the native Rust tests on both runners,
+then failed the approved-design byte manifest. Two fixes changed the preview
+HTML and CSS without refreshing their evidence. The first full capture also
+caught the interaction assertion for the superseded MCP save label.
+
+Run the design capture runner and the local Python contract suite after changing
+any reference HTML or CSS. Land the updated interaction assertions, capture
+report, changed PNGs and byte manifest in the same PR. Keep Git line-ending
+conversion disabled for this directory because the manifest hashes raw bytes.
+[#1268](https://github.com/neodamul/AgentConductor/issues/1268)
