@@ -4883,3 +4883,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: merge the issue PRs in order and update the shared release docs and sample UI gallery.
 - [ ] Verify: run local documentation, interface and packaging checks and pass the batched macOS and Windows Release workflow.
 - [ ] Complete: publish v0.2.32.0 and verify both package checksums and embedded manuals.
+
+### #1268 Repair the 0.2.32.0 design evidence
+
+- [x] Plan: reproduce the release contract failure and trace the changed reference files and MCP text to #1257 and #1253.
+- [x] Task: update the MCP design interaction check and regenerate the approved reference evidence using the existing capture runner.
+- [x] Verify: pass 228 interaction checks in each of four viewport and theme combinations, regenerate 112 captures, and pass 34 contrast checks.
+- [ ] Complete: merge the repair and publish the verified replacement for the unpublished 0.2.32.0 tag.
