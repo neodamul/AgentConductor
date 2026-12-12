@@ -1,4 +1,5 @@
 from ui_messages import translated_message
+import json
 import unittest
 import subprocess
 from pathlib import Path
@@ -21,6 +22,17 @@ class McpUi(unittest.TestCase):
         self.assertNotIn("innerHTML", js)
         self.assertNotIn("setInterval", js)
         self.assertIn("AC_I18N.bind", js)
+    def test_advanced_json_button_describes_saving_the_text_area(self):
+        html = (ROOT / "src/ui/mcp.html").read_text(encoding="utf-8")
+        self.assertRegex(html, r'<button[^>]*id="start-mcp-import"[^>]*data-i18n="mcp.import_json"')
+        for language, label, hint in [
+            ("en", "Apply JSON (Save)", "save the JSON in this box"),
+            ("ko", "JSON 적용(저장)", "입력란의 JSON을 저장"),
+        ]:
+            messages = json.loads((ROOT / f"src/ui/messages/{language}.json").read_text(encoding="utf-8"))
+            self.assertEqual(messages["mcp.import_json"], label)
+            self.assertIn(hint, messages["mcp.advanced_json_hint"])
+
     def test_connection_settings_live_in_settings_menu(self):
         main = (ROOT / "src/ui/startup.html").read_text(encoding="utf-8")
         settings = main.split('<dialog id="start-settings"')[1].split('</dialog>')[0]

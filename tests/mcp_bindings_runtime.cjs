@@ -32,5 +32,12 @@ const ui=mcpUi({q,el,request:async()=>({references:[],reference_ranges:[],sugges
  const row=q('mcp-servers').children.find(r=>r.children[0].children[0].textContent==='local-atlas');await row.children[1].children[1].click();state.job={kind:'mcp',state:'failed',id:'failed-discovery',error:'fixture connection refused'};ui.update();assert(q('mcp-servers').textContent.includes('fixture connection refused'),'server discovery failures remain actionable');
  await q('mcp-preview').onclick();assert.equal(packets.at(-1).kind,'mcp_preview','preview uses coordinator-selected routing without a binding form');
  assert(q('mcp-json').value.includes('local-atlas'),'advanced JSON export reflects saved settings');
- const list=q('mcp-servers').childNodes;assert.equal(list.length,2);console.log('MCP registration, discovery/status/errors, automatic preview and internal configuration round trip passed');
+ const list=q('mcp-servers').childNodes;assert.equal(list.length,2);
+ const edited=JSON.parse(q('mcp-json').value);
+ edited.mcp.atlassian.url='https://updated.example';
+ q('mcp-json').value=JSON.stringify(edited);
+ await q('mcp-import').onclick();
+ assert.equal(packets.at(-1).kind,'mcp_save','Apply JSON saves the edited text');
+ assert.equal(state.config.mcp.atlassian.url,'https://updated.example');
+ console.log('MCP registration, discovery/status/errors, automatic preview and internal configuration round trip passed');
 })().catch(e=>{console.error(e);process.exitCode=1;});

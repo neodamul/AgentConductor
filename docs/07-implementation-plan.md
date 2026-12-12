@@ -4862,3 +4862,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: update the README and bilingual manuals, and refresh the local sample gallery.
 - [x] Verify: eight local documentation tests passed; inspected both completed Goal captures and checked screenshot freshness.
 - [x] Complete: prepare and push the documentation update for review.
+
+## #1253 Clarify the advanced MCP JSON save action
+
+- [x] Plan: make it clear that applying JSON saves the text already in the editor.
+- [x] Task: update the English and Korean button, hint, confirmation, design preview, and manuals.
+- [x] Verify: reproduce the label mismatch, check both locales, and exercise saving edited JSON through the existing handler.
+- [ ] Complete: merge the issue-linked PR for 0.2.32.0.
