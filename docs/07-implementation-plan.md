@@ -4862,3 +4862,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: update the README and bilingual manuals, and refresh the local sample gallery.
 - [x] Verify: eight local documentation tests passed; inspected both completed Goal captures and checked screenshot freshness.
 - [x] Complete: prepare and push the documentation update for review.
+
+## Agent profile and dialog accessibility (#1255, #1256)
+
+- [x] Plan: retain access to profile actions at reduced window height and show initial focus on keyboard-opened dialogs.
+- [x] Task: separate the profile scroll region from its footer and distinguish pointer from keyboard activation.
+- [x] Verify: reproduce both regressions and pass the focused local tests. In native macOS, confirm visible profile actions through scrolling and saving, as well as the initial focus ring and Escape restoring focus.
+- [ ] Complete: merge the two issue-linked PRs for 0.2.32.0.
