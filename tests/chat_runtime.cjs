@@ -136,3 +136,12 @@ const key = (q, init) => q('chat-input').handlers.keydown({ preventDefault() {},
   stored = []; ui2.reset(); assert.equal(ui2.turns().length, 0);
   console.log('chat runtime ok');
 })().catch(e => { console.error(e); process.exitCode = 1; });
+
+const chatDocument = fs.readFileSync('src/ui/chat.html', 'utf8');
+const inputMarkup = chatDocument.match(/<textarea\b[^>]*\bid="start-chat-input"[^>]*>/)?.[0];
+const inputName = inputMarkup?.match(/data-i18n-aria-label="([^"]+)"/)?.[1];
+assert.ok(inputName, 'coordinator chat input needs an accessible name');
+for (const language of ['en', 'ko']) {
+  const messages = JSON.parse(fs.readFileSync(`src/ui/messages/${language}.json`, 'utf8'));
+  assert.ok(messages[inputName]?.trim(), `accessible name in ${language}`);
+}
