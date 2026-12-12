@@ -4876,3 +4876,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: update the English and Korean button, hint, confirmation, design preview, and manuals.
 - [x] Verify: reproduce the label mismatch, check both locales, and exercise saving edited JSON through the existing handler.
 - [ ] Complete: merge the issue-linked PR for 0.2.32.0.
+
+## 0.2.32.0 release
+
+- [x] Plan: include the four-part version, MCP JSON save wording, agent profile actions, accessible focus, named chat input, and readable task titles (#1250, #1253, #1255–#1260).
+- [x] Task: merge the issue PRs in order and update the shared release docs and sample UI gallery.
+- [ ] Verify: run local documentation, interface and packaging checks and pass the batched macOS and Windows Release workflow.
+- [ ] Complete: publish v0.2.32.0 and verify both package checksums and embedded manuals.

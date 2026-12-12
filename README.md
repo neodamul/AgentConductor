@@ -25,7 +25,7 @@ The following application UI images use local sample data; no live agents or pro
 ![Completed Goal open in read-only mode](docs/assets/ui-completed-goal-current.png)
 [Completed Goal in Korean](docs/assets/ui-completed-goal-korean-current.png)
 
-> **Version:** 0.2.31.2 · macOS (Apple silicon) and Windows (x86_64). Korean and light/dark themes are in **⚙ Settings**; **☰ → Help → User manual** opens the offline manual.
+> **Version:** 0.2.32.0 · macOS (Apple silicon) and Windows (x86_64). Korean and light/dark themes are in **⚙ Settings**; **☰ → Help → User manual** opens the offline manual.
 
 ## What it does
 
