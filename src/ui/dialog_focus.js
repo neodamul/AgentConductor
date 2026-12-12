@@ -1,11 +1,23 @@
-// #546: a dialog opened by a click must not show a focus ring on the control the browser focuses first (the confirmation
-// dialogs focus Cancel on purpose, so the focus stays where it is). Rings stay hidden until the first key press inside the dialog.
+// A pointer-opened dialog keeps its automatic focus subtle until keyboard input.
+// Keyboard and assistive-technology activation use the normal focus indicator.
 (() => {
+  let pointerInput = false;
+  document.addEventListener('pointerdown', () => { pointerInput = true; }, true);
+  document.addEventListener('keydown', () => { pointerInput = false; }, true);
+  document.addEventListener('click', event => {
+    if (event.isTrusted && event.detail === 0) pointerInput = false;
+  }, true);
+
   const open = HTMLDialogElement.prototype.showModal;
   HTMLDialogElement.prototype.showModal = function () {
     open.apply(this, arguments);
+    if (!pointerInput) return;
     this.classList.add('quiet-focus');
-    const loud = () => this.classList.remove('quiet-focus');
+    const loud = () => {
+      this.classList.remove('quiet-focus');
+      this.removeEventListener('keydown', loud, true);
+      this.removeEventListener('close', loud);
+    };
     this.addEventListener('keydown', loud, { once: true, capture: true });
     this.addEventListener('close', loud, { once: true });
   };
