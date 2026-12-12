@@ -1,6 +1,6 @@
 # AgentConductor User Manual
 
-Version **0.2.31.2** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
+Version **0.2.32.0** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
 
 ## Part 1 — Desktop application
 
@@ -14,7 +14,7 @@ There is no model API key registration or local UI web server.
 Download your platform archive and `SHA256SUMS` from GitHub Releases. Verify the archive,
 extract it and open `AgentConductor.app` or `agentconductor.exe`.
 Packages include the standalone executable, both manuals, screenshots, dependency licenses and SBOM.
-The app version is beside the title. Version 0.2.31.2 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
+The app version is beside the title. Version 0.2.32.0 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
 
 ### 1.1a Application updates
 
@@ -188,6 +188,8 @@ For a committed repository a clean baseline is required. Review the dialog befor
 OS files can be ignored locally without changing `.gitignore`.
 Shared ordinary-folder execution uses existing local dependencies. Worktree execution needs its own dependency setup.
 The planner is told whether the project uses Git. For ordinary folders it proposes direct-file or project-runner checks instead of Git-dependent tests; any retained Git test command resolves through the external history. If evidence shows a test command cannot work here, the coordinator can replace it with a command verifying the same work, records the old/new command and reason, and reruns verification. It must not weaken a test that can run. Final candidate approval remains yours.
+
+Task titles in **Phase·Task** can wrap to two lines. Hover a longer title to see the full text.
 
 On the Plan step, select a task from any Phase in **Phase·Task** to open its matching details. Earlier Phases are read-only; selecting the same history again keeps it expanded. Select a current Phase task to return to its editable proposal. This also works when reviewing a completed Goal. When you open a completed Goal, Workspace shows **Completed** and the Goal fields are read-only. Agent profiles are still editable.
 

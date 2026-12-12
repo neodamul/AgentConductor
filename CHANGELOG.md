@@ -4,6 +4,15 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.32.0
+
+- Release versions now always use four numbers, including `0.2.32.0` for a regular release (#1250).
+- In advanced MCP settings, **Apply JSON (Save)** saves the JSON in the editor and confirms the save (#1253).
+- Agent profile actions stay visible while the fields scroll (#1255).
+- Keyboard-opened dialogs show initial focus. Workspace step panels and the Agent Room feedback field also show keyboard focus (#1256, #1259, #1260).
+- Phase·Task titles can wrap to two lines while preserving status tags and full-title tooltips (#1257).
+- The coordinator chat field has a stable accessible name in English and Korean (#1258).
+
 ## v0.2.31.2
 
 - A valid plan from the coordinator now reaches review even when its temporary planning snapshot cannot be removed; cleanup retries and later attempts use a fresh directory (#1245).
