@@ -1,4 +1,4 @@
-use super::{current_with_suffix, version, version_for};
+use super::{current_with_suffix, release_from, version, version_for};
 
 #[test]
 fn company_suffix_is_added_only_for_a_valid_local_label() {
@@ -8,6 +8,18 @@ fn company_suffix_is_added_only_for_a_valid_local_label() {
     );
     assert_eq!(current_with_suffix("0.1.25", "\n"), "0.1.25");
     assert_eq!(current_with_suffix("0.1.25", "../private"), "0.1.25");
+}
+
+/// GitHub #1250: a regular release has a `.0` fourth part; a company label follows it.
+#[test]
+fn release_versions_always_have_four_parts() {
+    assert_eq!(release_from("0.2.32", "\n"), "0.2.32.0");
+    assert_eq!(release_from("0.2.32", "1\n"), "0.2.32.1");
+    assert_eq!(
+        current_with_suffix(&release_from("0.2.32", ""), "company_name"),
+        "0.2.32.0.company_name"
+    );
+    assert_eq!(version("v0.2.32.0"), version("v0.2.32"));
 }
 
 #[test]
