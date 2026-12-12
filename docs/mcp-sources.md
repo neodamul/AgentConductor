@@ -11,7 +11,7 @@ Selection and retries share a five-minute deadline per reference; each document 
 
 ## Register a local server
 
-Use **Add server** or **Edit** for the guided form; saving registers the server and discovers its tools. For OpenCode JSON/JSONC, open **Advanced JSON import/export** and import the definitions; importing JSON alone does not start a server.
+Use **Add server** or **Edit** for the guided form; saving registers the server and discovers its tools. In **Advanced JSON import/export**, paste or edit OpenCode JSON/JSONC and select **Apply JSON (Save)** to save the definitions. Applying the JSON does not start a server.
 Replace the example command with your installed, licensed company MCP command.
 Use environment references for credentials. AgentConductor does not install a server.
 

@@ -4869,3 +4869,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: separate the profile scroll region from its footer and distinguish pointer from keyboard activation.
 - [x] Verify: reproduce both regressions and pass the focused local tests. In native macOS, confirm visible profile actions through scrolling and saving, as well as the initial focus ring and Escape restoring focus.
 - [ ] Complete: merge the two issue-linked PRs for 0.2.32.0.
+
+## #1253 Clarify the advanced MCP JSON save action
+
+- [x] Plan: make it clear that applying JSON saves the text already in the editor.
+- [x] Task: update the English and Korean button, hint, confirmation, design preview, and manuals.
+- [x] Verify: reproduce the label mismatch, check both locales, and exercise saving edited JSON through the existing handler.
+- [ ] Complete: merge the issue-linked PR for 0.2.32.0.
