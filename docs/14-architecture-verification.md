@@ -8,6 +8,10 @@ This record checks the implementation against the consolidated architecture in
 [README.md](README.md): for every requirement still in force (not superseded or merged), it names
 the tests that exercise it and says whether the behavior is present on `main`.
 
+## CLI behavior recheck (GitHub #1276)
+
+The adapter tests inspect arguments and session selection. The quota fixture checks that a metadata request preserves authentication and requests no generation. Neither establishes that a live subscription is valid. The subprocess tests exercise stdin closure, stderr draining, exit status and cancellation. Profile tests save and reopen registrations. Recovery tests reload a scheduled restriction after restart and exercise fallback without clearing account evidence.
+
 ## Method
 
 1. **Trace integrity** — `tests/architecture_trace.rs` checks that every identifier is defined
@@ -61,9 +65,9 @@ the tests that exercise it and says whether the behavior is present on `main`.
 
 | Requirement | Status | Test evidence | Result |
 |---|---|---|---|
-| R-01 Reuse existing CLI authentication and subscriptions | current | `architecture_trace.rs` | passes |
-| R-02 Control subprocess I/O | current | `architecture_trace.rs` | passes |
-| R-03 Register three native CLIs and arbitrary CLIs | current | `architecture_trace.rs` | passes |
+| R-01 Reuse existing CLI authentication and subscriptions | current | `adapters.rs`, `quota.rs` | local fixtures pass (live subscriptions unverified) |
+| R-02 Control subprocess I/O | current | `process.rs`, `cli_io.rs` | local fixtures pass |
+| R-03 Register three native CLIs and arbitrary CLIs | current | `profile_persistence.rs`, `declarative_cli_profiles.rs`, `adapters.rs` | local fixtures pass |
 | R-20 Query model catalogs through existing authenticated CLI subp | current | `empty_default_agents.rs`, `profile_persistence.rs`, `startup.rs`, `workspace_navigation.rs` | passes |
 | R-31 Planning with unverifiable company CLIs | current | `agent_tools_guide.rs`, `app_brand.rs`, `baseline_commit.rs`, `korean_input.rs` (+14) | passes |
 | R-34 Recognizable agent icons | current | `icons.rs`, `korean_input.rs`, `live_tool_decision.rs`, `native_claude.rs` (+5) | passes |
@@ -91,7 +95,7 @@ the tests that exercise it and says whether the behavior is present on `main`.
 
 | Requirement | Status | Test evidence | Result |
 |---|---|---|---|
-| R-18 Persist subscription/quota/transient restrictions, source ev | current | `architecture_trace.rs` | passes |
+| R-18 Persist subscription/quota/transient restrictions, source ev | current | `recovery.rs`, `fallback.rs` | local fixtures pass |
 | R-19 Support multiple independent logical/provider sessions per p | current | `native_session.rs`, `ownership.rs` | passes |
 | R-22 Remaining subscription quota | current | `agent_tools_guide.rs`, `app_brand.rs`, `korean_input.rs`, `live_tool_decision.rs` (+17) | passes |
 | R-26 Per-agent availability fallback | current | `fallback.rs`, `fallback_models.rs` | passes |
