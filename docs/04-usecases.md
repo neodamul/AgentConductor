@@ -10,7 +10,7 @@ flags/parsers fail before execution. Never collect or log authentication file co
 ## UC-02 Plan and execute a goal
 
 Actors: user/coordinator. Features: SF-02–04. Retrieve wiki/lessons, generate a read-only
-coordinator plan, validate the three-task schema/DAG/scopes, review the plan, create
+coordinator plan, validate 1–12 tasks per plan, their dependencies and file scopes (R-53, QAS-45), review the plan, create
 optional worktrees (shared workspace by default), start up to three ready tasks, and collect JSON events/logs.
 Reject cycles, overlapping ownership, and escaping paths. Failed-task dependents are blocked.
 
