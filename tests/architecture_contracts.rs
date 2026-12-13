@@ -21,10 +21,14 @@ fn plans_separate_size_from_parallelism() {
 #[test]
 fn messenger_and_metadata_scenarios_are_discoverable() {
     let matrix = include_str!("../docs/README.md");
-    for (r, ids) in [(
-        "R-43",
-        &["UC-61", "UC-63", "QAS-66", "QAS-68", "DD-79", "DD-81"][..],
-    )] {
+    for (r, ids) in [
+        (
+            "R-43",
+            &["UC-61", "UC-63", "QAS-66", "QAS-68", "DD-79", "DD-81"][..],
+        ),
+        ("R-78", &["QAS-76", "NFR-05"]),
+        ("R-80", &["QAS-76", "NFR-05"]),
+    ] {
         let record = row(matrix, r);
         for id in ids {
             assert!(

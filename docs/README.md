@@ -80,7 +80,7 @@ requirement changes it.
 | R-71 Fallback model choices are always offered | — | SF-59 | UC-59 | FR-55 | QAS-64 | — | DD-77 | current |
 | R-72 Windows CLI metadata and provider visibility | BG-28 | SF-60 | UC-60 | FR-56, NFR-28 | QAS-65 | — | DD-78 | current |
 | R-73 Self-hosted CLI model catalogs without discovery | BG-29 | SF-61 | UC-62 | FR-57, NFR-29 | QAS-67 | — | DD-80 | current |
-| R-78 Nonblocking agent registration and metadata | BG-33 | SF-65 | UC-68 | FR-63, NFR-34 | QAS-73 | — | DD-86 | current |
+| R-78 Nonblocking agent registration and metadata | BG-33 | SF-65 | UC-68 | FR-63, NFR-05, NFR-34 | QAS-73, QAS-76 | — | DD-86 | current |
 | R-91 Save an edited agent profile visibly | BG-46 | SF-78 | UC-81 | FR-76, NFR-47 | QAS-87 | — | DD-99 | current |
 | R-101 Agent CLI list is a master list | BG-56 | SF-88 | UC-91 | FR-86 | QAS-97 | — | DD-109 | current |
 | R-102 Reorder agent cards | BG-57 | SF-89 | UC-92 | FR-87 | QAS-98 | — | DD-110 | current |
@@ -190,7 +190,7 @@ requirement changes it.
 | R-08 Approve dangerous actions | BG-03 | SF-05, SF-06 | UC-03, UC-04 | FR-08, NFR-01, NFR-03 | QAS-03 | DDR-01, DDR-03 | DD-02, DD-06, DD-07, DD-14, DD-17, DD-18, DD-19 | current |
 | R-09 Stop, resume, feedback, auditing | BG-03 | SF-05, SF-06 | UC-03, UC-04 | FR-09, NFR-01, NFR-03 | QAS-04 | DDR-01, DDR-03 | DD-02, DD-06, DD-07, DD-14, DD-17, DD-18, DD-19 | current |
 | R-30 Live human tool decisions | BG-13 | SF-25 | UC-22 | FR-07, FR-17, NFR-01, NFR-13 | QAS-23 | DDR-01, DDR-09 | DD-32 | current |
-| R-80 Work in ordinary project folders | BG-35 | SF-67 | UC-70 | FR-65, NFR-36 | QAS-75 | — | DD-88 | amended by R-124 |
+| R-80 Work in ordinary project folders | BG-35 | SF-67 | UC-70 | FR-65, NFR-05, NFR-36 | QAS-75, QAS-76 | — | DD-88 | amended by R-124 |
 | R-96 Agents work inside the workspace sandbox; the coordinator decides beyo | BG-51 | SF-83 | UC-86 | FR-81 | QAS-92 | — | DD-104 | amended by R-107, R-122 |
 | R-106 Decide a live tool request from its window | BG-61 | SF-93 | UC-96 | FR-91 | QAS-102 | — | DD-114 | current |
 | R-107 Coordinator decides routine requests and records each decision | BG-62 | SF-94 | UC-97 | FR-92 | QAS-103 | — | DD-115 | current |

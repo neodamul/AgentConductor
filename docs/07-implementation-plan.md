@@ -4915,3 +4915,12 @@ Trace: R-43, UC-61, UC-63, QAS-66, QAS-68.
 - [x] Task: Link the phase-specific scenarios, rules and decisions.
 - [x] Verify: Check the R-43 matrix fields and identifier definitions.
 - [x] Completed: Restore the R-43 messenger links in the architecture matrix.
+
+## GitHub #1275 Link QAS-76 to metadata and project-folder requirements
+
+Trace: R-78, R-80, QAS-76.
+
+- [x] Plan: Trace shared metadata and history constraints.
+- [x] Task: Link both requirements to the shared scenario and resource budget.
+- [x] Verify: Check both rows independently for QAS-76 and NFR-05.
+- [x] Completed: Link QAS-76 to metadata and project-folder requirements.
