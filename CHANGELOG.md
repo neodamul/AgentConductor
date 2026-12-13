@@ -4,6 +4,12 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.33.0
+
+- Release packaging now uses the running executable, including when Cargo builds into an external directory. A binary from another commit is rejected before packaging (#1285).
+- Workspace and CLI documentation now describes the current plan size, parallel worker limit and behavior checks. Release resource documentation includes measured macOS results (#1272–#1277).
+- Source and test files are checked against a 300-line limit. The module split preserves the existing desktop workflow (#1278).
+
 ## v0.2.32.0
 
 - Release versions now always use four numbers, including `0.2.32.0` for a regular release (#1250).

@@ -5049,3 +5049,12 @@ Trace: R-24, UC-17, QAS-18, DD-27.
 - [x] Task: pass the running executable explicitly and compare its embedded build revision with clean HEAD.
 - [x] Verify: exercise a valid binary outside the default build directory and reject a stale revision before creating output.
 - [x] Completed: document the exact-binary packaging contract and release command.
+
+## Stable release 0.2.33.0
+
+Trace: R-24, R-125, R-197, UC-17, QAS-18, DD-27.
+
+- [x] Plan: resolve the release blocker and verify the milestone has no open work.
+- [x] Task: synchronize version, README, release notes and both offline manuals.
+- [ ] Verify: build and smoke-test the exact tagged packages on macOS and Windows.
+- [ ] Completed: verify publication, archive checksums and bundled manuals.
