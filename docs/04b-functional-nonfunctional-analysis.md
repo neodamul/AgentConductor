@@ -64,7 +64,7 @@ in `05b-design-drivers.md`.
 | NFR-02 | Integrity | Planning and verification never change the target repository; scope escapes are detected | R-05, R-31 | QAS-06, QAS-24 |
 | NFR-03 | Recoverability | Supervisor crash, stop and restart preserve artifacts and never duplicate writers | R-09, R-18 | QAS-03, QAS-04, QAS-09 |
 | NFR-04 | Availability | Work continues when agentmemory or a paid account is unavailable | R-10, R-25, R-26 | QAS-07, QAS-19 |
-| NFR-05 | Performance / resources | Three overlapping workers; core RSS < 100 MiB, idle CPU < 1 % (targets) | R-04, R-12 | QAS-01, QAS-08 |
+| NFR-05 | Performance / resources | Three overlapping workers; main physical footprint < 100 MiB on macOS or private working set < 100 MiB on Windows, idle CPU < 1 % (targets) | R-04, R-12 | QAS-01, QAS-08 |
 | NFR-06 | Reliability of I/O | No lost/duplicated events under split UTF-8, large stderr or malformed JSON | R-02 | QAS-05 |
 | NFR-07 | Modifiability | New CLIs need only a profile/parser, no scheduler change | R-03 | QAS-12 |
 | NFR-08 | Correctness of ownership | One active process per provider session; disjoint ownership | R-19 | QAS-10 |

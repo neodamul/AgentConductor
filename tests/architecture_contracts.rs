@@ -54,3 +54,15 @@ fn cli_evidence_exercises_behavior() {
         );
     }
 }
+
+#[test]
+fn resource_targets_use_the_platform_metric() {
+    for text in [
+        include_str!("../docs/01-requirements.md"),
+        include_str!("../docs/04b-functional-nonfunctional-analysis.md"),
+        include_str!("../docs/05-qas.md"),
+    ] {
+        assert!(!text.to_lowercase().contains("core rss <"));
+        assert!(text.contains("physical footprint"));
+    }
+}
