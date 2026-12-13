@@ -19,7 +19,7 @@ fn source_files(root: &Path, result: &mut Vec<PathBuf>) {
 fn source_and_test_files_are_bounded_and_test_bodies_are_separate() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut files = Vec::new();
-    for directory in ["src", "tests", "scripts", "examples"] {
+    for directory in ["src", "tests", "scripts", "examples", "build_support"] {
         let directory = root.join(directory);
         if directory.is_dir() {
             source_files(&directory, &mut files);

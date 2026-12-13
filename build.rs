@@ -1,7 +1,10 @@
 //! Embed the project-owned AC icon in Windows executables using the installed SDK.
 use std::{env, fs, path::PathBuf, process::Command};
+#[path = "build_support/revision.rs"]
+mod revision;
+
 fn main() {
-    println!("cargo:rerun-if-changed=src/ui/assets/ac.ico");
+    revision::embed();
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }

@@ -5040,3 +5040,12 @@ Trace: R-65, QAS-08, QAS-58, NFR-05.
 - [x] Task: Align the platform metrics and record release measurements.
 - [x] Verify: Run three streams for ten minutes and sample an isolated idle workspace.
 - [x] Completed: Align QAS-08 and QAS-58 resource metrics and measure the release.
+
+## GitHub #1285 Package the current release executable
+
+Trace: R-24, UC-17, QAS-18, DD-27.
+
+- [x] Plan: identify why external Cargo targets silently select an older binary.
+- [x] Task: pass the running executable explicitly and compare its embedded build revision with clean HEAD.
+- [x] Verify: exercise a valid binary outside the default build directory and reject a stale revision before creating output.
+- [x] Completed: document the exact-binary packaging contract and release command.
