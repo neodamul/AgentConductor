@@ -132,7 +132,10 @@ fn settings_dialog_edits_and_saves_the_repository() {
     assert!(script.contains("kind:'update_settings'"));
     assert!(script.contains("kind:'set_update_settings'"));
     assert!(script.contains("channel:q('update-channel').value"));
-    let update = include_str!("../src/update.rs");
+    let update = concat!(
+        include_str!("../src/update.rs"),
+        include_str!("../src/update/check.rs")
+    );
     assert!(!update.contains("const REPOSITORY"));
     assert!(update.contains("update_source::api_url()"));
 }
