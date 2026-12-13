@@ -84,3 +84,25 @@ fn user_manual_links_only_assets_the_readme_ships() {
         }
     }
 }
+
+#[test]
+fn both_manuals_cover_retry_and_revision_in_the_resume_due_row() {
+    for (manual, terms) in [
+        (
+            include_str!("../docs/user-manual.md"),
+            ["failed", "revise", "stopped"],
+        ),
+        (
+            include_str!("../docs/user-manual.ko.md"),
+            ["실패", "revise", "중단"],
+        ),
+    ] {
+        let row = manual
+            .lines()
+            .find(|line| line.contains("`agentconductor resume-due RUN`"))
+            .unwrap();
+        for term in terms {
+            assert!(row.contains(term), "Missing {term} in {row}");
+        }
+    }
+}

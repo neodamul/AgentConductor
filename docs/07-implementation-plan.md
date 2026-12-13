@@ -4890,3 +4890,10 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: update the MCP design interaction check and regenerate the approved reference evidence using the existing capture runner.
 - [x] Verify: pass 228 interaction checks in each of four viewport and theme combinations, regenerate 112 captures, and pass 34 contrast checks.
 - [x] Complete: merge [PR #1269](https://github.com/neodamul/AgentConductor/pull/1269) and publish the verified replacement for the unpublished 0.2.32.0 tag. The initial [platform run](https://github.com/neodamul/AgentConductor/actions/runs/48929097088) preserved the contract failure evidence.
+
+## #1270 CLI recovery guidance
+
+- [x] Plan: distinguish an explicit stop from retryable verification failures and revisions in the existing CLI reference.
+- [x] Task: describe the correct command and approval boundary in both languages and render the embedded manuals.
+- [x] Verify: exercise both commands on isolated runs and check manual parity.
+- [x] Complete: deliver the correction for 0.2.33.0.

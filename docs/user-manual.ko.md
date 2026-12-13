@@ -393,7 +393,7 @@ Cargo 빌드 캐시는 앱 캐시와 별개입니다.
 | `agentconductor revise RUN TASK "<feedback>"` | 최대 16 KiB의 작업 피드백을 기록합니다. |
 | `agentconductor stop RUN "<reason>"` | 이유와 함께 소유한 실행을 중단하고 파일과 로그를 보존합니다. |
 | `agentconductor resume RUN` | 중단한 실행을 명시적으로 재개합니다. |
-| `agentconductor resume-due RUN` | 예약 시각에 도달한 작업을 이어갑니다. |
+| `agentconductor resume-due RUN` | 예약 시각이 된 작업을 실행하거나, 재시도 가능한 실패 작업과 검증을 다시 실행하거나, `revise`로 요청한 재작업을 시작합니다. 직접 중단한 실행은 `resume`으로 재개합니다. 새 병합 후보를 승인하기 전에 변경 사항과 테스트 결과를 다시 확인하세요. |
 | `agentconductor watch RUN` | 실행 중 재개 시각에 도달한 작업을 확인합니다. |
 | `agentconductor recover RUN` | 중단된 코디네이터의 소유 프로세스가 없음을 확인하고 복구합니다. |
 
