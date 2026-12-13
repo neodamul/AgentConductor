@@ -4236,6 +4236,8 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 
 ## #948 — Compact Plan command metadata
 
+Trace: R-193, UC-184, QAS-191.
+
 - [x] Plan: requirement → Goal → Feature → Use Case → QAS → design trace.
 - [x] Task: reproduce oversized collapsed rows; reuse ellipsis and translated tooltip binding.
 - [x] Verify: reproduced 1400px collapsed summary before fix; compact summaries, full tooltips and unmodified editor values passed at 840/1280px in Light/Dark.
@@ -4249,6 +4251,8 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 - [x] Completed: stable [v0.2.9](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.9) published; both downloaded archives, binary hashes, exact source, bilingual manuals and license inventory verified. Evidence: `docs/evidence/0.2.9-release.md`; completed branches and task-owned temporary files cleaned.
 
 ## #952 — Windows automatic-merge test fixture cleanup
+
+Trace: R-171, UC-161, QAS-167.
 
 - [x] Plan: release Windows evidence reproduces OS error 32 after behavior assertions; existing cross-platform verification requirement applies.
 - [x] Task: close the test-owned SQLite handle before deleting its fixture. Product code and gate assertions are unchanged.
@@ -4264,12 +4268,16 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 
 ## #955 — Live session counts
 
+Trace: R-19, UC-10, QAS-10.
+
 - [x] Plan: trace Goal/Feature/Use Case/QAS/design; inspect Workspace and Room polling.
 - [x] Task: failing VM/native regressions; narrow session revision and shared coalesced observer.
 - [x] Verify: real Room DOM 0→1 and running→done without dialog; unchanged-query suppression and in-flight coalescing VM checks; 23 focused Rust tests and all-target Clippy passed.
 - [x] Completed: manuals/HTML/wiki updated, merged in PR 964; #955 closed. Remote CI remains batched.
 
 ## #961 — Read-only chat after Goal completion
+
+Trace: R-161, UC-151, QAS-157.
 
 - [x] Plan: trace Goal/Feature/Use Case/QAS/design; inspect retained private evidence and Room chat lifecycle.
 - [x] Task: reproduce stale-state rejection with a deterministic Rust CLI; accept read-only questions from current context while keeping write guards.
@@ -4278,12 +4286,16 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 
 ## #1092 — Deterministic chat concurrency fixture
 
+Trace: R-171, UC-161, QAS-167.
+
 - [x] Plan: Compare the Windows failures with the completed-Goal concurrency fixture.
 - [x] Task: Replace the mock worker's fixed sleep with a bounded release signal.
 - [x] Verify: Reproduce the assertion failure under controlled delay, pass the same case with the fix, and pass eight focused tests plus eight repeat runs locally.
 - [x] Complete: Publish the linked branch for the 0.2.20 batch. Windows CI verification remains pending.
 
 ## #959 — Automatic merge after reviewed fallback
+
+Trace: R-156, UC-146, QAS-152.
 
 - [x] Plan: confirm consent mismatch and reviewed fallback in private run evidence; trace requirements through QAS/design.
 - [x] Task: reproduce consent mismatch and silent success; carry exact opt-in only at reviewed automatic fallback sites, audit it and show blocked-job reasons.
@@ -4292,6 +4304,8 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 
 ## #958 — Pending next-Phase re-plan
 
+Trace: R-195, UC-186, QAS-193.
+
 - [x] Plan: import approved mock 9d6ff974; trace requirements through QAS/design.
 - [x] Task: reproduce stale Phase 1→2 heading during Phase 3 planning; bind pending target, clear old rows/tools, reset selected Phase for a new target.
 - [x] Verify: four actual DOM ready→pending→ready conditions; 14 approved entries ×4 theme/width cells (56 comparisons), zero differences; 752 mock interaction checks; 8 focused Rust checks, all-target Clippy and formatting passed.
@@ -4299,12 +4313,16 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 
 ## #960 — New-run Activity tab
 
+Trace: R-160, UC-150, QAS-156.
+
 - [x] Plan: trace run-scoped tab state and approved default Activity; no mock change needed.
 - [x] Task: actual DOM reproduced "New run inherited review tab"; reset first/new-run tab and discard obsolete evidence.
 - [x] Verify: five actual Room boundaries passed (including background summary); live sessions (#955), auto-merge notices (#959), and seven native routing/focus/docs/layout checks passed.
 - [x] Completed: manuals/HTML/wiki updated, merged in PR 968; #960 closed. CI remains batched.
 
 ## #957 — Expandable review file diffs
+
+Trace: R-07, UC-03, QAS-02.
 
 - [x] Plan: import approved mock aed43254; trace feature/use case/QAS/design; inspect existing result renderer.
 - [x] Task: reproduced absent file toggles; shared bounded file-row renderer with Step 6 and kept unchanged summary DOM during polling.
@@ -4315,12 +4333,16 @@ Final local acceptance: 45 focused plus 36 broader checks passed; source-only fi
 
 ### #954 regression fixture follow-up
 
+Trace: R-171, UC-161, QAS-167.
+
 - [x] Plan: run the complete local UI/script suite after integrating 0.2.10 units.
 - [x] Task: reproduce approval_feedback_runtime.cjs failure (missing planPhase); load the real helper and provide the checkbox parent in its VM fixture.
 - [x] Verify: approval guards and single/multi-Phase visibility pass; all 47 Python/script checks pass.
 - [x] Completed: follow-up merged in PR 970; no product logic or remote CI changed.
 
 ### #954 / #960 complete UI regression contracts
+
+Trace: R-160, UC-150, QAS-156.
 
 - [x] Plan: inspect all failures from the complete 114-script local UI batch (111 passed, three stale test contracts failed).
 - [x] Task: classify save_auto_merge as a direct write; replace the exact loadReview function-string assertion with executed delayed-response guards. The missing approval fixture was already merged in PR 970.
@@ -4335,6 +4357,8 @@ Local verification includes a successful current-source build, all-target Clippy
 
 ## #962 — Safe session cleanup
 
+Trace: R-19, UC-10, QAS-10.
+
 - [x] Plan: user transferred ownership from Claude; trace duplicate action/focus/style through QAS/design.
 - [x] Task: reproduced duplicate submission; added single-flight mutation, stale-read invalidation, focus restoration and approved confirmation styling.
 - [x] Verify: actual dialog duplicate/pending/failure/focus/stale-read checks passed, alongside all nine existing session checks and the #955 observer regression; approved danger controls checked in Light/Dark.
@@ -4342,12 +4366,16 @@ Local verification includes a successful current-source build, all-target Clippy
 
 ## #963 — Task and integration review separation
 
+Trace: R-156, UC-146, QAS-152.
+
 - [x] Plan: user transferred ownership; trace selected-task presentation through QAS/design.
 - [x] Task: reproduced integration summary remaining above a selected task; hide it on the existing task render path.
 - [x] Verify: actual review footer regression passes task → integration visibility plus unchanged revise/review/approved/completed footer behavior.
 - [x] Completed: bilingual manuals/HTML and wiki updated; linked PR prepared for merge before release.
 
 ## #972 — Slack integration verification
+
+Trace: R-43, UC-34, QAS-35.
 
 - [x] Plan: inspect existing settings, channels, transport, inbound authorization and update persistence.
 - [x] Task: document invitation vs webhook setup; use existing tests and a disposable local TLS receiver.
@@ -4364,6 +4392,8 @@ Local verification includes a successful current-source build, all-target Clippy
 
 ### #962 — Release theme-token follow-up
 
+Trace: R-128, UC-118, QAS-124.
+
 - [x] Plan/Red: complete local all-target validation caught interface_theme::colors_come_only_from_the_light_and_dark_token_sets rejecting the new literal white. The four full approved-reference cells passed.
 - [x] Task: use the existing attention-ink variable with identical computed foreground color; do not weaken the palette test.
 - [x] Verify: all six theme contracts and both destructive-control parity cells pass; the original full suite continues collecting remaining results.
@@ -4377,6 +4407,8 @@ Local verification includes a successful current-source build, all-target Clippy
 
 
 ## #992 — Planned TDD Red verification
+
+Trace: R-113, UC-103, QAS-109.
 
 - [x] Plan: issue-linked branch, scope and requirements → QAS → DD trace in [evidence](evidence/992-tdd-red-verification.md).
 - [x] Task / Red: reproduced phase failure and unexpected-pass acceptance.
@@ -4392,6 +4424,8 @@ Local verification includes a successful current-source build, all-target Clippy
 
 
 ## #997 — Completed Goal read-only mode
+
+Trace: R-150, UC-140, QAS-146.
 
 - [x] Plan: approved mock and [architecture trace](evidence/997-completed-goal.md).
 - [x] Task: native and UI Red → Green.
@@ -4480,12 +4514,16 @@ Version 0.2.20 ships #1092 and #1093 (see CHANGELOG). The current application UI
 
 ## #1099 — Markdown in Room plans and activity
 
+Trace: R-115, UC-105, QAS-111.
+
 - [x] Plan: Extend the existing chat rendering contract to display-only Room narratives.
 - [x] Task: Format plan, activity and related prose with the native renderer.
 - [x] Verify: Reproduce the missing native route. Check plan history and preview, activity, lessons and results in Chromium, including raw evidence and safe links. Pass the focused Rust and Python checks.
 - [x] Complete: Prepare the change for the 0.2.22 batch.
 
 ### #1099 — Plain-text task summaries
+
+Trace: R-115, UC-105, QAS-111.
 
 - [x] Plan: Reproduce Markdown markers in the plan row, task rail and inspector heading.
 - [x] Task: Use the same one-line summary for all three surfaces.
@@ -4551,6 +4589,8 @@ Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Footer
 
 ## #1098 — Release disk cleanup
 
+Trace: R-24, UC-17, QAS-18.
+
 - [x] Plan: Add a recurring disk-space check to the existing release workflow.
 - [x] Task: Document how to isolate and remove disposable release artifacts and preserve evidence.
 - [x] Verify: Check the documentation link, completion checklist and local release skill metadata.
@@ -4561,6 +4601,8 @@ Trace: R-120 -> BG-75 -> SF-107 -> UC-110 -> FR-105 -> QAS-116 -> DD-129. Footer
 Version 0.2.22 ships #1098, #1099 and #1101 (see CHANGELOG). The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals describe Markdown formatting in the Agent Room.
 
 ## #1102 Reference-aware Goal history
+
+Trace: R-150, UC-140, QAS-146.
 
 - [x] Plan: trace reference naming and Goal history through requirements, use case, and design.
 - [x] Task: reproduce missing slug references and list behavior in regressions, then implement naming, reference order, search and paging.
@@ -4596,6 +4638,8 @@ Version 0.2.23 ships #1102 (see CHANGELOG). The current application UI sample re
 
 ## #1105 Compact Room header and evidence
 
+Trace: R-139, UC-129, QAS-135.
+
 - [x] Plan: expose more Room space, preserve Goal actions in the collapsed header, and display Markdown logs without losing line breaks. See [Room behavior](design/approved-goal-ui/behavior.md).
 - [x] Task: verify the compact-header and log reference design before porting the Room behaviors.
 - [x] Verify: pass the Room browser regressions, five affected design comparisons, native Markdown tests, and packaging contracts.
@@ -4607,6 +4651,8 @@ Version 0.2.23 ships #1102 (see CHANGELOG). The current application UI sample re
 Version 0.2.24 ships #1105 and #1107 (see CHANGELOG). The current application UI sample renders were recaptured with scripts/capture_docs.cjs, and the user manuals describe the compact Room header, Markdown in Raw logs and the repository-busy message.
 
 ## #1108 Busy probe must not fail a real lease owner
+
+Trace: R-05, UC-02, QAS-06.
 
 - [x] Plan: `Lease::held` takes the exclusive lock for an instant, so `Lease::acquire` retries a conflict for about 100 ms before reporting contention. Hotfix versions add a fourth part through `update::release()`.
 - [x] Task: bounded retry in `Lease::acquire`; `update::HOTFIX` feeds every version display, the update check and packaging.
@@ -4686,6 +4732,8 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1169 Goal token usage by agent and by task
 
+Trace: R-214, UC-206, QAS-213.
+
 - [x] Plan: open a Goal's token usage from its Goal list row (labelled Tokens button), as in the approved mock; the row stacks state, main action and tools on the right.
 - [x] Task: add the read-only `goal_usage` startup request over the Goal's Phase runs and selected run; sum each task's reported usage over every attempt (Result events summed, else the last report).
 - [x] Verify: Store usage regression, browser dialog check in light/ko and dark/en, Goal row layout, design parity for the Tokens button.
@@ -4708,12 +4756,16 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1175 bottom status bar runs only for open requests
 
+Trace: R-196, UC-187, QAS-194.
+
 - [x] Plan: a hold left on the hidden Workspace `start-run` button (and the automatic quota refresh) kept `ac-waiting` on in the Room while a run waited for approval or merge.
 - [x] Task: `acSyncWaiting` follows only `AC_WAIT.pending()`; held jobs show on their own button.
 - [x] Verify: busy button runtime test; UI simulator run start → Room approved, quota hold, open request.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
 ## #1177 soft disclosure tone
+
+Trace: R-139, UC-129, QAS-135.
 
 - [x] Plan: expand/collapse buttons were solid accent squares with a shadow.
 - [x] Task: mock and app use an `--accent-soft` fill, an `--accent` chevron and no shadow; hover mixes in 16% accent.
@@ -4722,6 +4774,8 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1178 provider retry rows
 
+Trace: R-110, UC-100, QAS-106.
+
 - [x] Plan: OpenCode `retry` events fell back to the bare event type.
 - [x] Task: a retry row names the attempt, the provider error and the next try time; consecutive retries collapse to the latest.
 - [x] Verify: thinking/retry collapse runtime test; UI simulator with eleven retries.
@@ -4729,12 +4783,16 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1179 activity view scrolls
 
+Trace: R-160, UC-150, QAS-156.
+
 - [x] Plan: the activity view was `overflow:hidden`, so a failed task's notices cut off the coordinator report and the log.
 - [x] Task: the view scrolls; the log keeps at least 160px.
 - [x] Verify: UI simulator at 1280x892 with a tall notice, report and log; activity and task parity.
 - [ ] Completed: ship in hotfix 0.2.28.1.
 
 ## #1180 report first, pause note in the footer
+
+Trace: R-160, UC-150, QAS-156.
 
 - [x] Plan: the coordinator report followed the task notice (the #1124 mock pins it under the tabs); the phase-pause banner sat above the card.
 - [x] Task: `#activity-report` is the first child of the activity view; `phasePauseNote` feeds the composer note in the warn tone and `runAttention` no longer repeats it.
@@ -4750,12 +4808,16 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1182 Hotfix version part from hotfix.txt
 
+Trace: R-24, UC-17, QAS-18.
+
 - [x] Plan: `update::HOTFIX` was a code constant edited for every hotfix and reset.
 - [x] Task: `HOTFIX` is `include_str!("../hotfix.txt")`, trimmed; empty means no fourth part. Platform validation watches the file.
 - [x] Verify: release_docs checks `update::release()` against Cargo.toml and hotfix.txt.
 - [x] Completed: hotfix.txt is empty in the 0.2.29 release preparation.
 
 ## #1185 Room footer fits the window
+
+Trace: R-139, UC-129, QAS-135.
 
 - [x] Plan: Codex ad hoc testing found the Room footer 4 px below the window; every footer is 30 px (startup.css) but the workbench still subtracted 26 px.
 - [x] Task: the workbench height is `100vh - 82px` (52 px title + 30 px footer).
@@ -4764,12 +4826,16 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1186 New Goal editor text
 
+Trace: R-150, UC-140, QAS-146.
+
 - [x] Plan: poll() leaves the Goal field alone while it is focused or an IME composition is open, so a stuck composition kept the old Goal's text after New Goal.
 - [x] Task: a successful Goal change writes the new Goal's text into the editor and clears the composing flag.
 - [x] Verify: goal_controls_runtime covers a pending composition; goal lifecycle, transition and completed-Goal runtimes pass.
 - [x] Completed.
 
 ## #1188 Readable provider errors in reports
+
+Trace: R-110, UC-100, QAS-106.
 
 - [x] Plan: a task's provider error was recorded as the raw JSON event (`payload.to_string()`), so the coordinator report showed it verbatim.
 - [x] Task: the worker records `coordinator::event_error` (the event's message); the report card also reads the message out of reports stored before the fix.
@@ -4784,6 +4850,8 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 - [x] Complete: prepare the verified issue-linked change for the 0.2.30 milestone.
 
 ## #1189 Unreachable provider hint
+
+Trace: R-110, UC-100, QAS-106.
 
 - [x] Plan: an OpenCode retry on ECONNREFUSED showed only "Retrying · attempt N"; waiting does not start a stopped local model server.
 - [x] Task: a retry with a `provider.transport` error or a refused/unresolved connection adds "start its server, or switch this task's agent or model".
@@ -4821,6 +4889,8 @@ Trace: R-43 -> BG-18 -> SF-37 -> UC-61 -> FR-28 -> QAS-66 -> DD-79.
 
 ## #1215 Raise macOS Rust line coverage to 90%
 
+Trace: R-13, UC-17, QAS-14.
+
 - [x] Plan: measure the same macOS Rust production source scope as the #1212 baseline. Treat line coverage as a verification quality attribute and leave the Windows and browser measurements independent.
 - [x] Task: cover unexecuted operator workflows and failure cases using owned repositories, subprocess fixtures, and explicit output or state assertions.
 - [x] Verify: rerun the complete applicable suite and show at least 90% line coverage of instrumented Rust source using matching compiler and LLVM tools.
@@ -4844,6 +4914,8 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 
 ## #1245 Retain valid plans when snapshot cleanup fails
 
+Trace: R-80, UC-70, QAS-75.
+
 - [x] Plan: preserve the coordinator result and let operators retry interrupted plans.
 - [x] Task: retry temporary snapshot cleanup, isolate subsequent attempts, and persist settled planning failures.
 - [x] Verify: reproduce both failures before the fix and run the affected planner and startup suites locally.
@@ -4865,12 +4937,16 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 
 ## Agent profile and dialog accessibility (#1255, #1256)
 
+Trace: R-17, UC-03, QAS-21.
+
 - [x] Plan: retain access to profile actions at reduced window height and show initial focus on keyboard-opened dialogs.
 - [x] Task: separate the profile scroll region from its footer and distinguish pointer from keyboard activation.
 - [x] Verify: reproduce both regressions and pass the focused local tests. In native macOS, confirm visible profile actions through scrolling and saving, as well as the initial focus ring and Escape restoring focus.
 - [x] Complete: merge the two issue-linked PRs for 0.2.32.0.
 
 ## #1253 Clarify the advanced MCP JSON save action
+
+Trace: R-90, UC-80, QAS-86.
 
 - [x] Plan: make it clear that applying JSON saves the text already in the editor.
 - [x] Task: update the English and Korean button, hint, confirmation, design preview, and manuals.
@@ -4886,12 +4962,16 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 
 ### #1268 Repair the 0.2.32.0 design evidence
 
+Trace: R-197, UC-188, QAS-195.
+
 - [x] Plan: reproduce the release contract failure and trace the changed reference files and MCP text to #1257 and #1253.
 - [x] Task: update the MCP design interaction check and regenerate the approved reference evidence using the existing capture runner.
 - [x] Verify: pass 228 interaction checks in each of four viewport and theme combinations, regenerate 112 captures, and pass 34 contrast checks.
 - [x] Complete: merge [PR #1269](https://github.com/neodamul/AgentConductor/pull/1269) and publish the verified replacement for the unpublished 0.2.32.0 tag. The initial [platform run](https://github.com/neodamul/AgentConductor/actions/runs/48929097088) preserved the contract failure evidence.
 
 ## #1270 CLI recovery guidance
+
+Trace: R-110, UC-100, QAS-106.
 
 - [x] Plan: distinguish an explicit stop from retryable verification failures and revisions in the existing CLI reference.
 - [x] Task: describe the correct command and approval boundary in both languages and render the embedded manuals.
@@ -4933,3 +5013,12 @@ Trace: UC-01, UC-09, QAS-05, QAS-09.
 - [x] Task: Identify tests for CLI arguments, I/O, saved profiles and recovery.
 - [x] Verify: Exercise local fixtures and explicitly leave live subscriptions unverified.
 - [x] Completed: Replace identifier-only evidence for CLI registration, I/O and quota recovery.
+
+## GitHub #1277 Detect untraced issue headings in the implementation plan
+
+Trace: R-13, QAS-14, DD-09.
+
+- [x] Plan: Detect issue headings without the GitHub prefix.
+- [x] Task: Trace 40 missing units and separate identifier parsing.
+- [x] Verify: Exercise bare, grouped and parenthesized issue headings and a non-issue heading.
+- [x] Completed: Detect untraced issue headings in the implementation plan.
