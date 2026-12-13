@@ -1,3 +1,10 @@
+//! Semantic checks for links that a well-formed identifier alone cannot guarantee.
+fn row<'a>(doc: &'a str, requirement: &str) -> &'a str {
+    doc.lines()
+        .find(|line| line.starts_with(&format!("| {requirement} ")))
+        .unwrap_or_else(|| panic!("missing {requirement}"))
+}
+
 #[test]
 fn plans_separate_size_from_parallelism() {
     let scenario = include_str!("../docs/04-usecases.md")
@@ -9,4 +16,21 @@ fn plans_separate_size_from_parallelism() {
         .unwrap();
     assert!(scenario.contains("1–12 tasks"));
     assert!(scenario.contains("up to three ready tasks"));
+}
+
+#[test]
+fn messenger_and_metadata_scenarios_are_discoverable() {
+    let matrix = include_str!("../docs/README.md");
+    for (r, ids) in [(
+        "R-43",
+        &["UC-61", "UC-63", "QAS-66", "QAS-68", "DD-79", "DD-81"][..],
+    )] {
+        let record = row(matrix, r);
+        for id in ids {
+            assert!(
+                record.split([',', ' ', '|']).any(|token| token == *id),
+                "{r} lacks {id}"
+            );
+        }
+    }
 }
