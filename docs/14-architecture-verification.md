@@ -320,7 +320,7 @@ The adapter tests inspect arguments and session selection. The quota fixture che
 | R-14 Use development tools | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
 | R-15 Review internal distribution licenses | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
 | R-16 Documentation language and public README | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
-| R-35 Maintainable source layout | current | `architecture_trace.rs`, `idle_footprint.rs` | passes |
+| R-35 Maintainable source layout | current | `source_layout.rs` | 300-line gate |
 | R-65 Idle footprint within the resource budget | current | `agent_tools_guide.rs`, `app_brand.rs`, `idle_footprint.rs`, `macos_bundle.rs` (+10) | passes |
 | R-94 Bound and clear disposable caches | current | `cache_cleanup.rs` | passes |
 | R-151 Rust-only application and release toolchain | retired UI migration (#940) | `agent_tools_guide.rs`, `app_brand.rs`, `macos_bundle.rs` (+7) | retired |
@@ -517,7 +517,7 @@ The inspected baseline is main be76d974: 842 local macOS tests pass, zero fail,
 | Evidence/architecture integrity | `architecture_trace.rs` | No runtime claim: this is a document/source contract | `verification_evidence.rs` rejects missing nested references and traversal. |
 | Design matrix: both themes × 840/1280 | `parity_viewport_runtime.cjs`, `parity_coverage_runtime.cjs`, `parity_matrix.rs` | `design_parity.rs` | Four driver cells and independent capture paths are proven by subprocess capture. Three 840 exclusions are removed; matching operator-ID fixtures pass focused comparisons. Full four-cell local pixel run passes (545.46 seconds). Dedicated 560/1920 and short-height regressions retain their explicit purpose. |
 | Release readiness / #428 | `release_readiness.rs` offline refusal fixtures | Explicit ignored readiness check invokes read-only GitHub and existing screenshot verifier; v0.2.0 publication requires it | Current candidate is correctly blocked by open issues, 0.1.58 versions, Unreleased notes and stale screenshots. Screenshot recapture remains deferred. |
-| Standing 300-line goal / #472 | `source_layout.rs` currently enforces 500 | No 300-line compliance claim | 41 files exceed the requested bound; tracked independently in #472. |
+| R-35 / #1278 | `source_layout.rs` | 300 lines maximum | The baseline had 22 oversized files. The recursive check includes CommonJS and ES modules. |
 
 The intentional planning-row exception remains: five backend worker-role keys,
 with planning coordinator/model selected in Workspace and confirmed per Goal.

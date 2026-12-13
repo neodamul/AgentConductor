@@ -122,6 +122,7 @@ fn a_review_that_blocks_or_accepts_is_listed_too() {
 fn the_room_shows_every_judgment_in_the_run_and_the_task() {
     let js = concat!(
         include_str!("../src/ui/room.js"),
+        include_str!("../src/ui/room_transfer.js"),
         include_str!("../src/ui/room_render.js")
     );
     assert!(js.contains("function judgmentEntry"));
@@ -214,4 +215,12 @@ async fn a_repaired_run_lists_its_judgments_everywhere() {
     let own = task["coordinator_decisions"].as_array().unwrap();
     assert!(!own.is_empty() && own.iter().all(|d| d["task"] == "one.txt"));
     std::fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn simulator_loads_room_decisions_and_session_styles() {
+    let simulator = include_str!("ui_sim/build.cjs");
+    for asset in ["room_transfer.js", "agent_sessions.css"] {
+        assert!(simulator.contains(&format!("ui('{asset}')")), "{asset}");
+    }
 }

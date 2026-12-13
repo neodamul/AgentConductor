@@ -10,7 +10,10 @@ pub(crate) fn document() -> Result<String, String> {
     let style = format!(
         "{}\n{}\n{}\n{}\n{}\n{}",
         super::super::CSS,
-        include_str!("../startup.css"),
+        concat!(
+            include_str!("../startup.css"),
+            include_str!("../agent_sessions.css")
+        ),
         include_str!("../room_layout.css"),
         include_str!("../mcp.css"),
         include_str!("../chat.css"),

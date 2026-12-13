@@ -1,12 +1,14 @@
 use super::*;
 use agentconductor::cooperative::route;
 
+fn client(port: &str) -> Result<memory::Client, String> {
+    memory::Client::from_environment(port.parse().map_err(|_| "invalid local memory port")?)
+}
+
 pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
     match args {
         [command, port, packet] if command == "memory-publish" => Some((|| {
-            let client = memory::Client::from_environment(
-                port.parse().map_err(|_| "invalid local memory port")?,
-            )?;
+            let client = client(port)?;
             println!(
                 "{}",
                 serde_json::to_string(&client.publish(&checkpoint_packet(packet)?)?)
@@ -15,9 +17,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
             Ok(())
         })()),
         [command, port, id] if command == "memory-read" => Some((|| {
-            let client = memory::Client::from_environment(
-                port.parse().map_err(|_| "invalid local memory port")?,
-            )?;
+            let client = client(port)?;
             println!(
                 "{}",
                 serde_json::to_string(&client.read(id)?).map_err(|e| e.to_string())?
@@ -27,9 +27,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
         [command, dir, port] if command == "memory-discover" => Some((|| {
             let path = Path::new(dir).join("state.sqlite");
             let report = workflow::load(Path::new(dir))?;
-            let client = memory::Client::from_environment(
-                port.parse().map_err(|_| "invalid local memory port")?,
-            )?;
+            let client = client(port)?;
             let mut store = Store::open(&path)?;
             let mut tasks = serde_json::Map::new();
             for spec in &report.plan.tasks {
@@ -59,9 +57,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
         [command, dir, port, id] if command == "memory-import" => Some((|| {
             let path = Path::new(dir).join("state.sqlite");
             Store::read_only_snapshot(&path)?.document("workflow")?;
-            let client = memory::Client::from_environment(
-                port.parse().map_err(|_| "invalid local memory port")?,
-            )?;
+            let client = client(port)?;
             let mut store = Store::open(&path)?;
             println!(
                 "{}",

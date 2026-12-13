@@ -1,29 +1,10 @@
 //! Keep native request routing separate from window/surface lifetime.
+mod diagnostics_wrapper;
 use super::*;
 mod navigation;
 mod run;
 use navigation::Navigation;
 impl Room {
-    pub fn dispatch(&self, bytes: &[u8]) -> Result<serde_json::Value, String> {
-        let kind = diagnostics::kind(bytes);
-        if kind == "client_timeout" {
-            if let Ok(report) = serde_json::from_slice(bytes) {
-                diagnostics::client_timeout(&report);
-            }
-            return Ok(serde_json::json!({}));
-        }
-        diagnostics::start(&kind, bytes.len());
-        let started = std::time::Instant::now();
-        let result = self.route(bytes);
-        diagnostics::done(&kind, started.elapsed(), result.as_ref().err());
-        result.map_err(|error| {
-            if crate::failure_policy::lease_contention(&error) {
-                crate::ui::messages::text("native.repository_action_finishing").into()
-            } else {
-                error
-            }
-        })
-    }
     fn route(&self, bytes: &[u8]) -> Result<serde_json::Value, String> {
         if bytes.len() > 64 * 1024 {
             return Err(crate::ui::messages::text("native.native_request_exceeds_64_kib").into());

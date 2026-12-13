@@ -26,6 +26,7 @@ const JS: &str = concat!(
     include_str!("ui/room_review.js"),
     include_str!("ui/room_verify.js"),
     include_str!("ui/room_recovery.js"),
+    include_str!("ui/room_transfer.js"),
     include_str!("ui/room_render.js"),
     include_str!("ui/room.js")
 );
