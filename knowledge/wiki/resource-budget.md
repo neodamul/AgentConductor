@@ -28,3 +28,10 @@ resident process. Quota refresh messages are suppressed; values and tooltip prov
 ## 2026-10-11 re-measure after the translation layer (DD-76)
 
 Release build, idle workspace window, 60 s sampling: Korean 106.9 MiB main RSS / 0.00 % CPU; English 112.4 MiB / 0.00 % CPU. The translation layer adds no measurable cost (the observer is idle without DOM changes). Physical footprint (the Activity Monitor value): main 36 MB, GPU helper 20 MB, WebContent 34 MB, Networking 4 MB — whole window ≈ 94 MB. RSS overstates usage because shared framework pages are counted per process; NFR-05 is measured by footprint (docs/04b clarification). Lesson: measure memory with `footprint`/`vmmap --summary`, not `ps rss`.
+
+## Release measurement rule (GitHub #1272)
+
+On macOS, compare the main process physical footprint with NFR-05. On Windows use private working set.
+Show WebKit totals separately and retain RSS as diagnostic context. A layout or polling test cannot establish resource use.
+The [v0.2.32.0 measurements](../../docs/evidence/1272-resource-budget.md) reached 7.83 MiB for the coordinator under load.
+The idle window plus helpers crossed 100 MiB while the main process remained within budget.

@@ -148,7 +148,7 @@ The adapter tests inspect arguments and session selection. The quota fixture che
 
 | Requirement | Status | Test evidence | Result |
 |---|---|---|---|
-| R-04 Decompose a goal into scoped tasks (originally exactly three | current | `agent_tools_guide.rs`, `app_brand.rs`, `idle_footprint.rs`, `korean_input.rs` (+14) | passes |
+| R-04 Decompose a goal into scoped tasks | current | `plan_size.rs` | 1–12 tasks |
 | R-25 Deterministic supervision and optional AI coordination | current | `gates.rs`, `workflow.rs` | passes |
 | R-37 Plan without an LLM coordinator | amended by R-53 | `agent_tools_guide.rs`, `app_brand.rs`, `macos_bundle.rs`, `manual_plan.rs` (+9) | passes |
 | R-42 Explain and resolve an unclean repository | current | `baseline_commit.rs`, `korean_input.rs`, `live_tool_decision.rs`, `native_claude.rs` (+3) | passes |
@@ -315,13 +315,13 @@ The adapter tests inspect arguments and session selection. The quota fixture che
 
 | Requirement | Status | Test evidence | Result |
 |---|---|---|---|
-| R-12 Rust and lightweight local architecture | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
+| R-12 Lightweight local architecture | current | `idle_footprint.rs`, [measurements](evidence/1272-resource-budget.md) | macOS load sampled |
 | R-13 Development workflow and TDD | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
 | R-14 Use development tools | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
 | R-15 Review internal distribution licenses | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
 | R-16 Documentation language and public README | current | `agent_tools_guide.rs`, `app_brand.rs`, `icons.rs`, `idle_footprint.rs` (+11) | passes |
 | R-35 Maintainable source layout | current | `source_layout.rs` | 300-line gate |
-| R-65 Idle footprint within the resource budget | current | `agent_tools_guide.rs`, `app_brand.rs`, `idle_footprint.rs`, `macos_bundle.rs` (+10) | passes |
+| R-65 Idle footprint within the resource budget | current | `idle_footprint.rs`, [measurements](evidence/1272-resource-budget.md) | macOS idle sampled |
 | R-94 Bound and clear disposable caches | current | `cache_cleanup.rs` | passes |
 | R-151 Rust-only application and release toolchain | retired UI migration (#940) | `agent_tools_guide.rs`, `app_brand.rs`, `macos_bundle.rs` (+7) | retired |
 | R-171 CI tests synchronize on observable readiness | current | `support/process_run.rs`, `ui_live_bridge.rs` | passes |

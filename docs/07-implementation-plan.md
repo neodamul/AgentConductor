@@ -5031,3 +5031,12 @@ Trace: R-35, QAS-12, DD-41.
 - [x] Task: Split production and test modules and cover CommonJS and ES modules.
 - [x] Verify: Run the recursive layout gate, local regressions, formatting and Clippy.
 - [x] Completed: Restore the 300-line gate across source and test files.
+
+## GitHub #1272 Align QAS-08 and QAS-58 resource metrics and measure the release
+
+Trace: R-65, QAS-08, QAS-58, NFR-05.
+
+- [x] Plan: Resolve the conflicting RSS and physical memory criteria.
+- [x] Task: Align the platform metrics and record release measurements.
+- [x] Verify: Run three streams for ten minutes and sample an isolated idle workspace.
+- [x] Completed: Align QAS-08 and QAS-58 resource metrics and measure the release.
