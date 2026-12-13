@@ -31,6 +31,10 @@ async fn committed_package_uses_exact_revision_and_records_verified_archive_hash
         .unwrap();
     support::fixture(&root, host);
     let binary = root.join("target/release").join(binary_name(host));
+    fs::write(&binary, b"stale default binary").unwrap();
+    let external = root.join("external-build");
+    fs::create_dir(&external).unwrap();
+    let binary = external.join(binary_name(host));
     fs::copy(env!("CARGO_BIN_EXE_agentconductor"), &binary).unwrap();
     fs::write(
         root.join("Cargo.toml"),
@@ -43,7 +47,7 @@ async fn committed_package_uses_exact_revision_and_records_verified_archive_hash
     fs::write(root.join("src/lib.rs"), "").unwrap();
     fs::write(
         root.join(".gitignore"),
-        "/target/\n/dist/\n/.agentconductor/\n",
+        "/target/\n/external-build/\n/dist/\n/.agentconductor/\n",
     )
     .unwrap();
     fs::remove_file(root.join("Cargo.lock")).unwrap();
@@ -71,7 +75,7 @@ async fn committed_package_uses_exact_revision_and_records_verified_archive_hash
     let original = fs::read(root.join("README.md")).unwrap();
     fs::write(root.join("README.md"), "unreviewed change").unwrap();
     assert!(
-        build_archive_from(&root)
+        build_archive_from(&root, &binary, &commit)
             .await
             .unwrap_err()
             .contains("commit tracked source changes")
@@ -79,7 +83,15 @@ async fn committed_package_uses_exact_revision_and_records_verified_archive_hash
     assert!(!root.join("dist").exists());
     fs::write(root.join("README.md"), original).unwrap();
 
-    let report = build_archive_from(&root).await.unwrap();
+    assert!(
+        build_archive_from(&root, &binary, "older-revision")
+            .await
+            .unwrap_err()
+            .contains("rebuild")
+    );
+    assert!(!root.join("dist").exists());
+
+    let report = build_archive_from(&root, &binary, &commit).await.unwrap();
     let archive = Path::new(report["archive"].as_str().unwrap());
     // The archive path is canonical (/private/var on macOS, \\?\ on Windows).
     assert!(archive.starts_with(root.join("dist").canonicalize().unwrap()));

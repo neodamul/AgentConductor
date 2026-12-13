@@ -3,11 +3,22 @@ use sha2::{Digest, Sha256};
 use std::{fs::File, io::Read, path::Path, process::Command};
 
 pub async fn build_archive() -> Result<Value, String> {
-    build_archive_from(Path::new(env!("CARGO_MANIFEST_DIR"))).await
+    let binary =
+        std::env::current_exe().map_err(|error| format!("locate running binary: {error}"))?;
+    build_archive_from(
+        Path::new(env!("CARGO_MANIFEST_DIR")),
+        &binary,
+        env!("AC_BUILD_COMMIT"),
+    )
+    .await
 }
 
 /// Build and verify the release archive from a committed source directory.
-pub async fn build_archive_from(root: &Path) -> Result<Value, String> {
+pub async fn build_archive_from(
+    root: &Path,
+    binary: &Path,
+    built_commit: &str,
+) -> Result<Value, String> {
     let changes = checked(
         Command::new("git")
             .args(["diff", "HEAD", "--name-only"])
@@ -16,6 +27,19 @@ pub async fn build_archive_from(root: &Path) -> Result<Value, String> {
     )?;
     if !changes.is_empty() {
         return Err("commit tracked source changes before packaging".into());
+    }
+    let commit = String::from_utf8_lossy(&checked(
+        Command::new("git")
+            .args(["rev-parse", "HEAD"])
+            .current_dir(root),
+        "read source commit",
+    )?)
+    .trim()
+    .to_owned();
+    if commit != built_commit {
+        return Err(format!(
+            "running binary was built from {built_commit}, expected {commit}; rebuild from clean HEAD before packaging"
+        ));
     }
     let toolchain = checked(
         Command::new("rustc").args(["-vV"]).current_dir(root),
@@ -42,19 +66,11 @@ pub async fn build_archive_from(root: &Path) -> Result<Value, String> {
     )?;
     let metadata: Value = serde_json::from_slice(&metadata)
         .map_err(|error| format!("parse cargo metadata: {error}"))?;
-    let commit = String::from_utf8_lossy(&checked(
-        Command::new("git")
-            .args(["rev-parse", "HEAD"])
-            .current_dir(root),
-        "read source commit",
-    )?)
-    .trim()
-    .to_owned();
     let package = root.join("dist").join(format!(
         "agentconductor-{host}-{}",
         commit.get(..12).ok_or("source commit is too short")?
     ));
-    super::assemble(root, &package, &metadata, &host, &commit)?;
+    super::assemble_binary(root, &package, &metadata, &host, &commit, binary)?;
     let evidence = root.join(".agentconductor/verification/packaged-workflow");
     crate::release_smoke::run_smoke(&package, &evidence).await?;
     let archive = crate::release_archive::archive_package(&package)?;

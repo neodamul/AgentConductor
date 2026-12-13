@@ -42,6 +42,8 @@ Given used percentage 27 in a reported window, the summary displays 73% remainin
 
 A clean Windows checkout can build the supported target without macOS absolute paths. Owned process descendants stop on timeout/cancel/crash; repository leases prevent concurrent writers; secret/alias boundaries remain enforced. Platform release smoke tests operate on the exact packaged binaries. On Windows with HOME absent, a no-argument launch resolves the default workspace from USERPROFILE and opens the native startup window without a local UI server.
 
+A clean release built into an external Cargo target directory packages the running executable even if the default target directory holds an older binary. A binary built from another revision or modified source is rejected before creating the package.
+
 ### QAS-19 Policy fallback without live steering
 
 Given a restricted paid account and reviewed self-hosted fallback, no running attempt is steered or overlapped during transfer. A fresh target session receives bounded owned-path evidence; source quota remains blocked after transfer. Unknown targets/models and same-account fallbacks fail before spawn; agents may name each other, and a chain whose accounts are all restricted waits instead of looping. A stopped run never launches a fallback. Failed tests never become approval. Ordinary errors or silence do not trigger quota fallback. Trace: UC-18.
