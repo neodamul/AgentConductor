@@ -5056,5 +5056,5 @@ Trace: R-24, R-125, R-197, UC-17, QAS-18, DD-27.
 
 - [x] Plan: resolve the release blocker and verify the milestone has no open work.
 - [x] Task: synchronize version, README, release notes and both offline manuals.
-- [ ] Verify: build and smoke-test the exact tagged packages on macOS and Windows.
-- [ ] Completed: verify publication, archive checksums and bundled manuals.
+- [x] Verify: macOS and Windows native regression and exact-package smoke jobs passed in [Release workflow 49139536579](https://github.com/neodamul/AgentConductor/actions/runs/49139536579).
+- [x] Completed: confirm the [stable release](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.33.0), both archive and binary checksums, both manifests and both offline manuals against the tagged source.
