@@ -4924,3 +4924,12 @@ Trace: R-78, R-80, QAS-76.
 - [x] Task: Link both requirements to the shared scenario and resource budget.
 - [x] Verify: Check both rows independently for QAS-76 and NFR-05.
 - [x] Completed: Link QAS-76 to metadata and project-folder requirements.
+
+## GitHub #1276 Replace identifier-only evidence for CLI registration, I/O and quota recovery
+
+Trace: UC-01, UC-09, QAS-05, QAS-09.
+
+- [x] Plan: Separate structural checks from behavioral evidence.
+- [x] Task: Identify tests for CLI arguments, I/O, saved profiles and recovery.
+- [x] Verify: Exercise local fixtures and explicitly leave live subscriptions unverified.
+- [x] Completed: Replace identifier-only evidence for CLI registration, I/O and quota recovery.

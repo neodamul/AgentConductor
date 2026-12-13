@@ -38,3 +38,19 @@ fn messenger_and_metadata_scenarios_are_discoverable() {
         }
     }
 }
+
+#[test]
+fn cli_evidence_exercises_behavior() {
+    let record = include_str!("../docs/14-architecture-verification.md");
+    for (r, suite) in [
+        ("R-01", "quota.rs"),
+        ("R-02", "process.rs"),
+        ("R-03", "profile_persistence.rs"),
+        ("R-18", "recovery.rs"),
+    ] {
+        assert!(
+            row(record, r).contains(&format!("`{suite}`")),
+            "{r} lacks {suite}"
+        );
+    }
+}
