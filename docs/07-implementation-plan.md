@@ -4906,3 +4906,12 @@ Trace: UC-02, R-53, QAS-45.
 - [x] Task: Describe 1–12 tasks and up to three ready workers.
 - [x] Verify: Check UC-02 and exercise 0, 1, 2, 12 and 13 tasks with plan_size.
 - [x] Completed: Correct UC-02 plan cardinality and separate it from concurrency.
+
+## GitHub #1274 Restore the R-43 messenger links in the architecture matrix
+
+Trace: R-43, UC-61, UC-63, QAS-66, QAS-68.
+
+- [x] Plan: Trace outbound notifications and authorized replies.
+- [x] Task: Link the phase-specific scenarios, rules and decisions.
+- [x] Verify: Check the R-43 matrix fields and identifier definitions.
+- [x] Completed: Restore the R-43 messenger links in the architecture matrix.

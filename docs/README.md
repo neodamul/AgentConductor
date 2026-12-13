@@ -275,7 +275,7 @@ requirement changes it.
 
 | Requirement | BG | SF | UC | FR / NFR / C | QAS | DDR | DD | Status |
 |---|---|---|---|---|---|---|---|---|
-| R-43 Messenger integration (planned) | BG-18 | SF-37 | UC-34, UC-35 | FR-28, NFR-17 | QAS-35, QAS-36 | DDR-14 | DD-51, DD-228, DD-229, DD-230 | implemented (phases 1–2; channel interface #515 phase 1) |
+| R-43 Messenger integration | BG-18 | SF-37 | UC-34, UC-35, UC-61, UC-63 | FR-28, FR-58, NFR-17, NFR-30 | QAS-35, QAS-36, QAS-66, QAS-68 | DDR-14 | DD-51, DD-79, DD-81, DD-228, DD-229, DD-230 | implemented (phases 1–2; channel interface #515 phase 1) |
 | R-62 Jira and Confluence goal imports | BG-23 | SF-52 | UC-51, UC-52 | FR-47, FR-48, NFR-22 | QAS-53, QAS-54, QAS-55 | — | DD-68 | current |
 | R-90 Register MCP servers in Settings | BG-45 | SF-77 | UC-80 | FR-75 | QAS-86 | — | DD-98 | current |
 | R-134 Coordinator-selected MCP sources and large documents | BG-89 | SF-121 | UC-124 | FR-119 | QAS-130 | — | DD-143 | current |
