@@ -4897,3 +4897,12 @@ Checkpoint: matching-executable macOS LLVM profiles cover 29,375 of 32,638 produ
 - [x] Task: describe the correct command and approval boundary in both languages and render the embedded manuals.
 - [x] Verify: exercise both commands on isolated runs and check manual parity.
 - [x] Complete: deliver the correction for 0.2.33.0.
+
+## GitHub #1273 Correct UC-02 plan cardinality and separate it from concurrency
+
+Trace: UC-02, R-53, QAS-45.
+
+- [x] Plan: Separate plan size from the worker limit.
+- [x] Task: Describe 1–12 tasks and up to three ready workers.
+- [x] Verify: Check UC-02 and exercise 0, 1, 2, 12 and 13 tasks with plan_size.
+- [x] Completed: Correct UC-02 plan cardinality and separate it from concurrency.
