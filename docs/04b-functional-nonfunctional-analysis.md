@@ -610,7 +610,7 @@ The policy states sixteen review rules for new and changed code, the exclusions 
 The policy rewrites no existing code, adds no unstable rustfmt option, no `rust-toolchain` pin and no lint that fails on current code. A new check needs a measured gap, red-first tests and its own issue.
 
 ### C-06 Stable toolchain and unchanged line limits
-The policy works on the stable toolchain with the default rustfmt and Clippy settings. `main` keeps the 500-line limit enforced by `tests/source_layout.rs`; the Rust migration line keeps 300 lines for changed Rust files. Test bodies stay under `tests/`.
+The stable toolchain uses default rustfmt and Clippy settings. The source layout test enforces 300 lines per file on main. Test bodies stay under tests/.
 Trace: R-174 → BG-129 → SF-162 → UC-165 → FR-160/NFR-70/C-06 → QAS-171 → DDR-34 → DD-185. GitHub #169, user, 2026-10-23.
 
 ### FR-161 Safety comments and the gate

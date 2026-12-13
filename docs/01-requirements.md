@@ -98,7 +98,7 @@ Built-in agent kinds (Claude Code, Codex, OpenCode) are shown with the same icon
 
 ### R-35 Maintainable source layout
 
-Production code lives under `src/` and tests under `tests/`; no inline `#[cfg(test)]` modules remain in production files. Every individual source, test, script, style and markup file stays at or below 300 lines. The existing 500-line gate is transitional and does not establish compliance; #472 tracks the remaining splits and the 300-line gate. Splits follow module responsibilities without changing behavior.
+Production code lives under `src/` and tests under `tests/`; no inline `#[cfg(test)]` modules remain in production files. Every individual source, test, script, style and markup file stays at or below 300 lines. The source layout test enforces the same limit locally and in CI. Splits follow module responsibilities without changing behavior.
 
 ### R-36 Product README and separate user manual
 

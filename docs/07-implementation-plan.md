@@ -5022,3 +5022,12 @@ Trace: R-13, QAS-14, DD-09.
 - [x] Task: Trace 40 missing units and separate identifier parsing.
 - [x] Verify: Exercise bare, grouped and parenthesized issue headings and a non-issue heading.
 - [x] Completed: Detect untraced issue headings in the implementation plan.
+
+## GitHub #1278 Restore the 300-line gate across source and test files
+
+Trace: R-35, QAS-12, DD-41.
+
+- [x] Plan: Reproduce 22 file-size violations at the required bound.
+- [x] Task: Split production and test modules and cover CommonJS and ES modules.
+- [x] Verify: Run the recursive layout gate, local regressions, formatting and Clippy.
+- [x] Completed: Restore the 300-line gate across source and test files.
