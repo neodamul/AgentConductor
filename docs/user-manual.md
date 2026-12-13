@@ -394,7 +394,7 @@ optional `"workspace_mode": "worktree"`. Validate it to obtain the digest.
 | `agentconductor revise RUN TASK "<feedback>"` | Targeted feedback (up to 16 KiB). |
 | `agentconductor stop RUN "<reason>"` | Stop processes, keeping logs and partial files. |
 | `agentconductor resume RUN` | Explicitly resume a stopped run. |
-| `agentconductor resume-due RUN` | Resume scheduled work that is due. |
+| `agentconductor resume-due RUN` | Run scheduled tasks when due, retry eligible failed tasks or failed verification, or continue after `revise`. A stopped run requires `resume`. Review the updated diff and test results before approving the new candidate. |
 | `agentconductor watch RUN` | Keep resuming due work while running. |
 | `agentconductor recover RUN` | After a crash, confirm processes are gone and mark the run stopped. |
 

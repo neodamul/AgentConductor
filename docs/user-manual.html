@@ -172,7 +172,7 @@
 <tr><td><code>agentconductor revise RUN TASK &quot;&lt;feedback&gt;&quot;</code></td><td>Targeted feedback (up to 16 KiB).</td></tr>
 <tr><td><code>agentconductor stop RUN &quot;&lt;reason&gt;&quot;</code></td><td>Stop processes, keeping logs and partial files.</td></tr>
 <tr><td><code>agentconductor resume RUN</code></td><td>Explicitly resume a stopped run.</td></tr>
-<tr><td><code>agentconductor resume-due RUN</code></td><td>Resume scheduled work that is due.</td></tr>
+<tr><td><code>agentconductor resume-due RUN</code></td><td>Run scheduled tasks when due, retry eligible failed tasks or failed verification, or continue after <code>revise</code>. A stopped run requires <code>resume</code>. Review the updated diff and test results before approving the new candidate.</td></tr>
 <tr><td><code>agentconductor watch RUN</code></td><td>Keep resuming due work while running.</td></tr>
 <tr><td><code>agentconductor recover RUN</code></td><td>After a crash, confirm processes are gone and mark the run stopped.</td></tr>
 </tbody></table></div>
