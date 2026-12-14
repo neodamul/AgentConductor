@@ -66,12 +66,15 @@ pub async fn build_archive_from(
     )?;
     let metadata: Value = serde_json::from_slice(&metadata)
         .map_err(|error| format!("parse cargo metadata: {error}"))?;
-    let package = root.join("dist").join(format!(
+    let package_name = format!(
         "agentconductor-{host}-{}",
         commit.get(..12).ok_or("source commit is too short")?
-    ));
+    );
+    let package = root.join("dist").join(&package_name);
     super::assemble_binary(root, &package, &metadata, &host, &commit, binary)?;
-    let evidence = root.join(".agentconductor/verification/packaged-workflow");
+    let evidence = root
+        .join(".agentconductor/verification/packaged-workflow")
+        .join(package_name);
     crate::release_smoke::run_smoke(&package, &evidence).await?;
     let archive = crate::release_archive::archive_package(&package)?;
     let checksum = sha256_file(&archive)?;

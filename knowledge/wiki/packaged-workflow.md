@@ -59,3 +59,11 @@ Evidence: `.agentconductor/verification/packaged-workflow/archive.json`.
 Graphify structural extraction: 1,742 nodes / 3,475 edges (before archive follow-up).
 CocoIndex located the binary-validation definition and call without an index/LLM.
 Ponytail has no callable capability here; no execution is claimed.
+
+## Consecutive packages in one checkout
+
+GitHub #1288 scopes smoke evidence to `.agentconductor/verification/packaged-workflow/<package-name>/`. Use each directory's `smoke.json` manifest to verify the source commit and `commands/` for the corresponding subprocess logs. Keep the parent directory intact when packaging another revision. CI already collects the parent recursively.
+
+The local macOS run packaged `7deb164d` and then `a4f08ac2` in the same worktree with `cargo run --release --locked --offline -- package-release`. Each completed four smoke scenarios, produced an archive and retained 135 evidence files. The first archive and all first-run evidence files had identical SHA-256 digests before and after the second invocation.
+
+The shared `dist/ARCHIVE-SHA256SUMS` describes the latest package. Each archive retains its own internal checksum manifest.

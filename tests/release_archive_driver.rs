@@ -111,11 +111,46 @@ async fn committed_package_uses_exact_revision_and_records_verified_archive_hash
             archive.file_name().unwrap().to_string_lossy()
         )
     );
-    let evidence: Value = serde_json::from_slice(
-        &fs::read(root.join(".agentconductor/verification/packaged-workflow/smoke.json")).unwrap(),
-    )
-    .unwrap();
-    assert_eq!(evidence["manifest"]["source_commit"], commit);
-    assert_eq!(evidence["cases"].as_array().unwrap().len(), 4);
+    checked(
+        &root,
+        "git",
+        &[
+            "-c",
+            "user.name=Fixture",
+            "-c",
+            "user.email=fixture@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "--allow-empty",
+            "-m",
+            "second fixture revision",
+        ],
+    );
+    let next = checked(&root, "git", &["rev-parse", "HEAD"])
+        .trim()
+        .to_owned();
+    let second = build_archive_from(&root, &binary, &next).await.unwrap();
+
+    for (commit, report) in [(&commit, &report), (&next, &second)] {
+        let archive = Path::new(report["archive"].as_str().unwrap());
+        let evidence = root
+            .join(".agentconductor/verification/packaged-workflow")
+            .join(archive.file_stem().unwrap());
+        assert!(evidence.is_dir(), "missing revision evidence for {commit}");
+        let smoke: Value =
+            serde_json::from_slice(&fs::read(evidence.join("smoke.json")).unwrap()).unwrap();
+        assert_eq!(smoke["manifest"]["source_commit"], *commit);
+        assert_eq!(smoke["cases"].as_array().unwrap().len(), 4);
+        assert!(
+            evidence
+                .join("commands")
+                .read_dir()
+                .unwrap()
+                .next()
+                .is_some()
+        );
+        assert!(archive.is_file());
+    }
     fs::remove_dir_all(root).unwrap();
 }
