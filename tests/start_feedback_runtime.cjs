@@ -19,7 +19,7 @@ assert.equal(requested.digest,'digest','send the exact reviewed plan digest');
 assert.equal(q('run-progress').hidden,false,'show progress while the start request is pending');
 assert.equal(q('run-progress').attrs['aria-busy'],'true','mark pending start feedback busy');
 assert.match(q('run-progress').textContent,/Starting agent execution/,'show immediate start status');
-finishAction(null);pending.then(()=>{
+finishAction(null);pending.then(async()=>{
  assert.equal(q('run-progress').hidden,true,'clear progress after a rejected start');
  context.acMessage=id=>id;
  context.failureBox=(box,title,error)=>{box.hidden=false;box.textContent=error;};
@@ -27,5 +27,16 @@ finishAction(null);pending.then(()=>{
  assert.equal(q('run-progress').textContent,'Preflight refused');
  assert.equal(q('run-progress').hidden,false);
  assert.equal(q('run-progress').attrs['aria-busy'],'false');
+ const accepted=q('run').onclick();
+ finishAction({run:'run'});
+ await accepted;
+ assert.equal(context.autoOpen,true,'open the accepted run even before its job appears in a snapshot');
+ context.autoOpen=false;
+ const rejected=q('run').onclick();
+ context.state.job={id:'new-start',kind:'start',state:'failed',error:'The test command was not found'};
+ finishAction({id:'new-start',run:'run'});
+ await rejected;
+ assert.equal(context.autoOpen,false,'a failed accepted job must keep the operator on Review');
+ assert.equal(q('run-progress').textContent,'The test command was not found');
  console.log('Direct run start shows accessible progress without a confirmation dialog.');
 }).catch(error=>{console.error(error);process.exitCode=1;});
