@@ -5076,3 +5076,12 @@ Trace: UC-45, QAS-164, DD-178.
 - [x] Task: restore the reviewed proposal on pre-run failure, preserve partial evidence and show the error above approval.
 - [x] Verify: test refusal across reopen, correction and approval, preservation of partial evidence, and three retries for lease contention.
 - [x] Completed: record the recovery contract and include it in the 0.2.33.1 hotfix.
+
+## Stable release 0.2.33.1
+
+Trace: UC-45, QAS-18, QAS-164, DD-178.
+
+- [x] Plan: backport the start recovery fix to the 0.2.33 release line.
+- [x] Task: update the changelog, README and English and Korean offline manuals.
+- [x] Verify: pass native regression and exact-package smoke tests on Windows x64 and macOS 15 arm64 in [the release workflow](https://github.com/neodamul/AgentConductor/actions/runs/49386252509). The first workflow caught a missing job snapshot on an accepted start. The corrected lifecycle passed all light and dark viewport combinations locally. The final run used macOS 15 arm64 and verified Chrome profile cleanup after graceful browser shutdown. The local full suite also exposed the separate Claude auth-before-project issue tracked in #1292.
+- [x] Completed: verify the [stable release](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.33.1), both archive and binary checksums, both source manifests and the bundled manuals against the tagged contents.
