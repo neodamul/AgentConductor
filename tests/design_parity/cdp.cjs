@@ -70,7 +70,16 @@ async function launch(chrome, { width = 1280, height = 960, scale = 2 } = {}) {
       async reducedMotion(value) { await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value }] }); },
       async viewport(w, h) { await send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: scale, mobile: false }); },
       async shot(clip) { const r = await send('Page.captureScreenshot', { format: 'png', clip: clip && { ...clip, scale: 1 } }); return Buffer.from(r.data, 'base64'); },
-      async close() { try { ws.close(); } catch {} await stopChrome(proc); fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); },
+      async close() {
+        try {
+          await stopChrome(proc, ws.readyState === 1 ? () => {
+            try { ws.send(JSON.stringify({ id: ++id, method: 'Browser.close' })); } catch {}
+          } : undefined);
+        } finally {
+          try { ws.close(); } catch {}
+        }
+        fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+      },
     };
     return api;
   } catch (error) {

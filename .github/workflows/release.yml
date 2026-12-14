@@ -47,13 +47,13 @@ jobs:
           echo "verified=$verified" >> "$GITHUB_OUTPUT"
 
   verify:
-    needs: prior
+    # The hotfix uses the same macOS pool for packaging and validation. Queue them in sequence.
+    needs: [prior, package]
     if: needs.prior.outputs.verified != 'true'
     uses: ./.github/workflows/platform-validation.yml
     with:
       package: false
 
-  # GitHub #876: packaging runs beside validation instead of after it.
   package:
     uses: ./.github/workflows/native-package.yml
 
