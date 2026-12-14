@@ -5067,3 +5067,12 @@ Trace: R-24, UC-17, QAS-18, DD-27.
 - [x] Task: give each package its own smoke report and command log directory.
 - [x] Verify: package clean commits `7deb164d` and `a4f08ac2` consecutively in the same macOS worktree. Both passed all four native smoke scenarios and produced 135 evidence files each. The first archive and all 135 files retained their SHA-256 digests after the second run.
 - [x] Completed: record local verification and package-specific evidence in the packaged workflow wiki.
+
+## GitHub #1290 Recover review after a refused start
+
+Trace: UC-45, QAS-164, DD-178.
+
+- [x] Plan: reproduce a missing test command that leaves the proposal in Starting.
+- [x] Task: restore the reviewed proposal on pre-run failure, preserve partial evidence and show the error above approval.
+- [x] Verify: test refusal across reopen, correction and approval, preservation of partial evidence, and three retries for lease contention.
+- [x] Completed: record the recovery contract and include it in the 0.2.33.1 hotfix.

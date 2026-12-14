@@ -198,7 +198,13 @@ impl Startup {
             &serde_json::json!({"digest":digest,"revision":revision,"repository_base":proposal.repository_base,"plan":path}),
             if automatic {"Unchanged Phase continued under the original reviewed plan"} else {crate::ui::messages::text("native.human_approved_the_exact_reviewed_startup_plan")},
         )?;
-        let run = proposal.run.clone();
+        let run = if proposal.run.exists() {
+            self.broker
+                .dir
+                .join(format!("run-{}", crate::native_guard::session_id()?))
+        } else {
+            proposal.run.clone()
+        };
         let fallback = proposal.directory.join("coordinator-fallback.json");
         if fallback.is_file() {
             let switch: crate::coordinator::fallback::Switch = read(&fallback)?;
@@ -265,10 +271,17 @@ impl Startup {
         if !automatic {
             let _ = fs::remove_file(self.broker.dir.join("phase-chain.stop"));
         }
-        saved.proposal.as_mut().unwrap().phase = "starting".into();
-        saved.last_run = Some(run.clone());
-        self.store(saved)?;
-        let mut result = self.launch(saved, "start", args)?;
+        let mut next = saved.clone();
+        let proposal = next.proposal.as_mut().unwrap();
+        proposal.phase = "starting".into();
+        proposal.run = run.clone();
+        next.last_run = Some(run.clone());
+        let result = self.launch(&mut next, "start", args);
+        // A persistence error after spawn must still leave the in-memory job owned.
+        if result.is_ok() || next.job.as_ref().map(|j| &j.id) != saved.job.as_ref().map(|j| &j.id) {
+            *saved = next;
+        }
+        let mut result = result?;
         result["run"] = serde_json::json!(run);
         Ok(result)
     }
