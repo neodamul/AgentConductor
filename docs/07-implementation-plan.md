@@ -5058,3 +5058,11 @@ Trace: R-24, R-125, R-197, UC-17, QAS-18, DD-27.
 - [x] Task: synchronize version, README, release notes and both offline manuals.
 - [x] Verify: macOS and Windows native regression and exact-package smoke jobs passed in [Release workflow 49139536579](https://github.com/neodamul/AgentConductor/actions/runs/49139536579).
 - [x] Completed: confirm the [stable release](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.33.0), both archive and binary checksums, both manifests and both offline manuals against the tagged source.
+## GitHub #1290 Recover review after a refused start
+
+Trace: UC-45, QAS-164, DD-178.
+
+- [x] Plan: reproduce a missing test command that leaves the proposal in Starting.
+- [x] Task: restore the reviewed proposal on pre-run failure, preserve partial evidence and show the error above approval.
+- [x] Verify: test refusal across reopen, correction and approval, preservation of partial evidence, and three retries for lease contention.
+- [x] Completed: record the recovery contract and include it in the 0.2.33.1 hotfix.

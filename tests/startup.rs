@@ -251,3 +251,6 @@ async fn execution_rechecks_the_reviewed_repository_base_under_its_lease() {
     assert!(!run.exists());
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[path = "startup/start_recovery.rs"]
+mod start_recovery;

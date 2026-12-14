@@ -5,13 +5,14 @@ const q=id=>{if(!nodes.has(id))nodes.set(id,new Node());return nodes.get(id);};
 let finishAction,requested;
 const context={q,state:{proposal:{plan:{tasks:[]},digest:'digest'},job:null,run_available:false},home:true,autoOpen:false,PLAN_START_LIMIT:300000,busy:()=>false,notice(){},poll:async()=>{},startText:()=>'Starting agent execution…',staleTail:()=>'',action:(packet)=>{requested=packet;return new Promise(resolve=>finishAction=resolve);},planActivity(text,stale,target){const box=q(target);box.hidden=false;box.className='plan-progress running';box.textContent=text();}};
 vm.createContext(context);
-vm.runInContext('let startPending=false,planStarting=0,clearedPlanJob=null,startClicked=0,clearedStartJob=null;',context);
+vm.runInContext('let startPending=false,planStarting=0,clearedPlanJob=null,startClicked=0,clearedStartJob=null,startRequestError=null;',context);
 const start=source.indexOf('function progressBoxes(){'),progress=source.slice(start,source.indexOf('\n  // Planning and starting',start));
 vm.runInContext(progress,context);
 context.planProgress=()=>vm.runInContext('progressBoxes()',context);
 const handler=source.split('\n').find(line=>line.includes("q('run').onclick="));
 assert(handler,'run button handler exists');vm.runInContext(handler,context);
 assert.match(html,/<div id="start-run-progress"[^>]*role="status" aria-live="polite" hidden>/,'render accessible run-start status below the run button');
+assert.ok(html.indexOf('id="start-run-progress"') < html.indexOf('class="startup-review-footer"'), 'start feedback appears above the approval footer');
 const pending=q('run').onclick();
 assert.equal(requested.kind,'start','run button starts the approved plan directly');
 assert.equal(requested.digest,'digest','send the exact reviewed plan digest');
@@ -20,5 +21,11 @@ assert.equal(q('run-progress').attrs['aria-busy'],'true','mark pending start fee
 assert.match(q('run-progress').textContent,/Starting agent execution/,'show immediate start status');
 finishAction(null);pending.then(()=>{
  assert.equal(q('run-progress').hidden,true,'clear progress after a rejected start');
+ context.acMessage=id=>id;
+ context.failureBox=(box,title,error)=>{box.hidden=false;box.textContent=error;};
+ vm.runInContext("startRequestError='Preflight refused';progressBoxes()",context);
+ assert.equal(q('run-progress').textContent,'Preflight refused');
+ assert.equal(q('run-progress').hidden,false);
+ assert.equal(q('run-progress').attrs['aria-busy'],'false');
  console.log('Direct run start shows accessible progress without a confirmation dialog.');
 }).catch(error=>{console.error(error);process.exitCode=1;});

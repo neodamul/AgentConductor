@@ -1528,6 +1528,8 @@ Trace: R-167 → BG-122 → SF-154 → UC-157 → FR-152/NFR-61 → QAS-163 → 
 `launch_gate` runs in `run_inner` after the repository baseline is known and before `create_dir`, so a refusal leaves nothing behind. It only resolves executables; running commands to prove them (and the planned test dry run) is left out because test commands legitimately fail before the work exists and a dry run would mutate the project.
 Trace: R-168 → BG-121 → SF-155 → UC-158 → FR-153/NFR-62 → QAS-164 → DDR-27 → DD-178. GitHub #149, user, 2026-10-22.
 
+The startup broker settles a failed or interrupted launch back to review only when it has no run report. A later approval uses a fresh run directory if the previous attempt left files. The execution entry point retries only recognized repository lease contention before a run directory exists. The review screen places the error above the approval footer.
+
 ### DD-179 Amendments ride on the existing review step
 `Revision` gains `add_paths` and `add_dependencies`; `apply_typed_review` hands them to `workflow::amendments::apply`, which validates with `guardrail::amend`, applies low-risk ones to `report.plan`, and records an `amendment` audit record (status applied, escalated or undone, previous values, reason). `repairable` no longer excludes out-of-scope failures, so the coordinator decides them first and the guided recovery stays as the human path. `Request::UndoAmendment` restores the previous values under the run lock.
 Trace: R-169 → BG-121 → SF-156 → UC-159 → FR-154/NFR-63 → QAS-165 → DDR-29 → DD-179. GitHub #149, user, 2026-10-22.

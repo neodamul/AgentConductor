@@ -112,6 +112,7 @@ impl Startup {
         }
         let started = Instant::now();
         self.settle_failed_plan(&mut saved, &job)?;
+        self.settle_failed_start(&mut saved, &job)?;
         if stale_merge {
             let mut next = saved.clone();
             next.job = None;
