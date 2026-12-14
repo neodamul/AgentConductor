@@ -30,7 +30,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # The macos-latest pool cancelled both jobs before assigning a runner for this hotfix.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-15' || matrix.os }}
     # Tests alone take ~15 min on macOS; 20 cancelled green runs during the lint step (#470).
     # macOS native tests now take ~25 min and whole runs ~40 min; 40 cancelled a green run in lint (#979).
     timeout-minutes: 60
