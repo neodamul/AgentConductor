@@ -5066,3 +5066,12 @@ Trace: UC-45, QAS-164, DD-178.
 - [x] Task: restore the reviewed proposal on pre-run failure, preserve partial evidence and show the error above approval.
 - [x] Verify: test refusal across reopen, correction and approval, preservation of partial evidence, and three retries for lease contention.
 - [x] Completed: record the recovery contract and include it in the 0.2.33.1 hotfix.
+
+## Stable release 0.2.33.1
+
+Trace: UC-45, QAS-18, QAS-164, DD-178.
+
+- [x] Plan: apply the startup recovery fix to the 0.2.33 release line.
+- [x] Task: update the changelog, README and English and Korean offline manuals.
+- [ ] Verify: validate and smoke-test the tagged packages on both platforms.
+- [ ] Completed: verify stable publication, the archive checksums and the bundled manuals.

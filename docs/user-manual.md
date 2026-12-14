@@ -1,6 +1,6 @@
 # AgentConductor User Manual
 
-Version **0.2.33.0** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
+Version **0.2.33.1** · [한국어](user-manual.ko.md) · [Short introduction](../README.md)
 
 ## Part 1 — Desktop application
 
@@ -14,7 +14,7 @@ There is no model API key registration or local UI web server.
 Download your platform archive and `SHA256SUMS` from GitHub Releases. Verify the archive,
 extract it and open `AgentConductor.app` or `agentconductor.exe`.
 Packages include the standalone executable, both manuals, screenshots, dependency licenses and SBOM.
-The app version is beside the title. Version 0.2.33.0 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
+The app version is beside the title. Version 0.2.33.1 uses one six-step stepper for Workspace settings and the Agent Room, a two-tab left panel (Agents, Phase·Task), quota rings, slide-overs for the Goal list, the team briefing, the coordinator chat and Settings, a centered result popup when a goal completes, and status borders on agent icons. The approved design previews below show the intended workflow with sample data; they are not screenshots of a running session.
 
 ### 1.1a Application updates
 
@@ -173,6 +173,8 @@ If the planning process failed or was interrupted, reopening the workspace shows
 Review every proposed phase up front. Phase headings identify its order and stage;
 expand folded task details to edit instructions, agent/model, owned files, dependencies and tests.
 Use **Save plan edits**, then **Approve plan & run** for the current phase. Before anything starts, a launch gate checks that every agent and every task's test command can be found (on PATH, as an absolute path, or inside the project); if not, the run is refused with each problem listed by code (`tool_missing`, `test_unrunnable`), the task and the missing name, so you can install the tool or fix the plan. A script that a task is asked to write inside its own paths is not counted as missing. A passed gate appears among the coordinator's judgments.
+
+If the run cannot start, its error appears above the approval controls. Install the missing tool or edit and save the plan, then choose **Approve plan & run** again. A temporary repository lock during launch gets up to three automatic retries.
 Each task shows the kind of work the coordinator chose (classify or extract, summarize, analyze, code, long agent work, creative) and the effort it will run with: your choice first, then the agent's default for that kind, lowered with a warning when the selected model does not honor it. Hover a role's model to see the efforts it honors. Unfilled/overlapping tasks, a changed baseline or stale digest prevent approval. If the coordinator returns overlapping file scopes inside a generated phase, planning retries once with the exact validation feedback; overlap is still rejected if the corrected plan is invalid.
 
 **Goals & progress** shows each goal's phase tags and description.
