@@ -6,7 +6,7 @@ const context={q,Date,AC_STALE:()=>'',clearTimeout(){},setInterval(){return 1;},
 vm.createContext(context);
 // #1203: planProgress also paints the phase block (update_ui.js); this test covers only the progress text.
 context.acRenderPhaseBlock=()=>{};context.request=async()=>({});
-vm.runInContext('let planStarting=0,startPending=false,clearedPlanJob=null,startClicked=0,clearedStartJob=null,lastSnapshotAt=0,lastJob=null,state={config:{coordinator:"claude",profiles:[{id:"claude",parser:"claude"}]},job:{id:"old",kind:"plan",state:"failed",error:"OLD_FAILURE",log:"old/logs"}},draft=state.config,mutating=false; function busy(){return mutating||state.job?.state==="running";}',context);
+vm.runInContext('let planStarting=0,startPending=false,clearedPlanJob=null,startClicked=0,clearedStartJob=null,startRequestError=null,lastSnapshotAt=0,lastJob=null,state={config:{coordinator:"claude",profiles:[{id:"claude",parser:"claude"}]},job:{id:"old",kind:"plan",state:"failed",error:"OLD_FAILURE",log:"old/logs"}},draft=state.config,mutating=false; function busy(){return mutating||state.job?.state==="running";}',context);
 const start=source.includes('function resetPlanProgress')?source.indexOf('function resetPlanProgress'):source.indexOf('function planProgress');
 vm.runInContext(source.slice(start,source.indexOf('// DD-46:',start)),context);
 vm.runInContext("planProgress()",context);assert.match(q('plan-progress').textContent,/OLD_FAILURE/);
