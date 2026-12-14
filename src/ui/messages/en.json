@@ -1532,6 +1532,7 @@
   "common.no_new_state": "The app is not responding. Restart it if this continues",
   "common.waiting_reply": "Waiting for the app: {value1} {value2}",
   "startup.start_text": "Starting agent execution… {value1}:{value2} elapsed, waiting for the run report",
+  "startup.start_refused": "The run did not start. Fix the issue, then approve the plan again.",
   "startup.start_failed": "The run did not start: {value1}{value2}. Logs: {value3}",
   "startup.models_querying": "Querying models…",
   "startup.models_queued": "Model query queued",

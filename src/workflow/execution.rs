@@ -44,7 +44,36 @@ pub async fn run_reviewed(
     timeout: u64,
     expected_base: &str,
 ) -> Result<Report, String> {
-    run_inner(plan, repo_path, run_dir, timeout, Some(expected_base)).await
+    const RETRIES: u8 = 3;
+    for attempt in 0..=RETRIES {
+        if run_dir
+            .parent()
+            .is_some_and(|p| p.join("phase-chain.stop").exists())
+        {
+            return Err("Phase chain is paused; explicit resume or approval is required".into());
+        }
+        let result = run_inner(
+            plan.clone(),
+            repo_path,
+            run_dir,
+            timeout,
+            Some(expected_base),
+        )
+        .await;
+        match result {
+            Err(error)
+                if attempt < RETRIES
+                    && crate::failure_policy::lease_contention(&error)
+                    && matches!(fs::symlink_metadata(run_dir),
+                        Err(error) if error.kind() == std::io::ErrorKind::NotFound) =>
+            {
+                eprintln!("Launch retry {}/{RETRIES}: {error}", attempt + 1);
+                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+            }
+            result => return result,
+        }
+    }
+    unreachable!("the final launch attempt always returns")
 }
 
 pub(super) async fn run_inner(

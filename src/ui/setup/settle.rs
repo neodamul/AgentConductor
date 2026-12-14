@@ -39,6 +39,41 @@ impl Startup {
         Ok(())
     }
 
+    pub(super) fn settle_failed_start(
+        &self,
+        saved: &mut Saved,
+        job: &serde_json::Value,
+    ) -> Result<(), String> {
+        let Some(proposal) = saved.proposal.as_ref().filter(|p| p.phase == "starting") else {
+            return Ok(());
+        };
+        let failed = matches!(job["state"].as_str(), Some("failed" | "interrupted"))
+            && saved.job.as_ref().is_some_and(|stored| {
+                stored.operation == "start" && job["id"] == stored.id.as_str()
+            });
+        // Older versions could persist Starting before handing the job to the broker.
+        let abandoned = job["state"] != "running"
+            && saved
+                .job
+                .as_ref()
+                .is_none_or(|stored| stored.operation != "start")
+            && saved.last_run.as_ref() == Some(&proposal.run);
+        if !(failed || abandoned)
+            || !matches!(fs::symlink_metadata(proposal.run.join("report.json")),
+                Err(error) if error.kind() == std::io::ErrorKind::NotFound)
+        {
+            return Ok(());
+        }
+        let mut next = saved.clone();
+        next.proposal.as_mut().unwrap().phase = "ready".into();
+        if next.last_run.as_ref() == Some(&proposal.run) {
+            next.last_run = None;
+        }
+        self.store(&next)?;
+        *saved = next;
+        Ok(())
+    }
+
     fn needs_settlement(s: &Saved, job: &serde_json::Value) -> bool {
         job["state"] == "completed"
             && s.job.as_ref().is_some_and(|j| {

@@ -181,6 +181,8 @@ The operator enters "Adjust the health check interval" and presses Generate plan
 
 The coordinator returns an analysis and three phases. The operator reviews phase 1, approves it, watches its tasks move to verification when tests run and to completed after merge, then approves phase 2. Phase 3 cannot start before phase 2 is completed. Trace: SF-46.
 
+If a launch fails before creating a run report, the operator sees the failure beside the approval controls, corrects the plan or environment, and approves the reviewed plan again.
+
 ### UC-46 See where every goal stands
 
 The slug list shows `healthcheck_feature — completed`, `healthcheck_interval_adjust — phase 2 of 3, 1 task in verification`. Opening a slug lists phases with their tasks per stage. A file moved by hand into the wrong folder is reported as a tree mismatch. Trace: SF-47.
