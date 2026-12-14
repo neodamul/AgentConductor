@@ -403,6 +403,8 @@ Keep Rust core/state/protocol portable, isolate OS process/lease/filesystem/desk
 
 The package command passes the running executable to the assembler and compares its embedded Git revision with clean HEAD before staging any files. This uses the same path for default and external Cargo target directories.
 
+Store release smoke evidence under the same platform and revision name as the package. The CI artifact includes the entire packaged-workflow directory, including the package-specific reports and command logs.
+
 ### DD-28 Subscription-independent supervision and fallback
 
 Trace: R-25/R-26 -> BG-11 -> SF-21 -> UC-18 -> QAS-19.

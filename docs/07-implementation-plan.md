@@ -5058,3 +5058,12 @@ Trace: R-24, R-125, R-197, UC-17, QAS-18, DD-27.
 - [x] Task: synchronize version, README, release notes and both offline manuals.
 - [x] Verify: macOS and Windows native regression and exact-package smoke jobs passed in [Release workflow 49139536579](https://github.com/neodamul/AgentConductor/actions/runs/49139536579).
 - [x] Completed: confirm the [stable release](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.33.0), both archive and binary checksums, both manifests and both offline manuals against the tagged source.
+
+## GitHub #1288 Keep release smoke evidence per package
+
+Trace: R-24, UC-17, QAS-18, DD-27.
+
+- [x] Plan: reproduce lost or conflicting evidence when packaging successive revisions in one checkout.
+- [x] Task: give each package its own smoke report and command log directory.
+- [ ] Verify: package two clean commits in one worktree and compare the first run's evidence before and after the second.
+- [ ] Completed: record local evidence and merge the fix.
