@@ -5065,5 +5065,5 @@ Trace: R-24, UC-17, QAS-18, DD-27.
 
 - [x] Plan: reproduce lost or conflicting evidence when packaging successive revisions in one checkout.
 - [x] Task: give each package its own smoke report and command log directory.
-- [ ] Verify: package two clean commits in one worktree and compare the first run's evidence before and after the second.
-- [ ] Completed: record local evidence and merge the fix.
+- [x] Verify: package clean commits `7deb164d` and `a4f08ac2` consecutively in the same macOS worktree. Both passed all four native smoke scenarios and produced 135 evidence files each. The first archive and all 135 files retained their SHA-256 digests after the second run.
+- [x] Completed: record local verification and package-specific evidence in the packaged workflow wiki.
