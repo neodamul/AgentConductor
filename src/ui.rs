@@ -58,6 +58,8 @@ mod cache;
 mod diff;
 mod document;
 pub mod failure_output;
+#[cfg(feature = "e2e")]
+pub mod harness;
 pub mod language;
 pub mod messages;
 pub mod native;

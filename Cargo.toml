@@ -6,6 +6,10 @@ edition = "2024"
 license = "MIT"
 description = "Local CLI subprocess orchestration with review-gated Git integration"
 
+[features]
+# GitHub #1312: the release UI walkthrough harness; release builds never enable it.
+e2e = []
+
 [profile.release]
 lto = "thin"
 codegen-units = 1
