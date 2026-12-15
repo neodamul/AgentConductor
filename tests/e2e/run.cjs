@@ -2,7 +2,7 @@
 // GitHub #1312: the release UI walkthrough. Drives the real UI against the real backend through the
 // e2e harness, step by step, saving a checkpoint after each passing step.
 //   cargo build --features e2e
-//   node tests/e2e/run.cjs [--from STEP] [--to STEP] [--list] [--fresh] [--keep] [--name NAME]
+//   node tests/e2e/run.cjs [--from STEP] [--to STEP] [--list] [--fresh] [--keep] [--live [MODEL]] [--name NAME]
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -12,6 +12,9 @@ const checkpoints = require('./lib/checkpoint.cjs');
 const reports = require('./lib/report.cjs');
 const {page} = require('./lib/page.cjs');
 const {steps} = require('./steps.cjs');
+
+// D2: the live lane uses OpenCode with a free model unless another model is named.
+const LIVE_MODEL = 'opencode/deepseek-v4.1-flash-free';
 
 function options(argv) {
   const o = {name: 'default', live: null};
@@ -23,7 +26,7 @@ function options(argv) {
     else if (a === '--fresh') o.fresh = true;
     else if (a === '--keep') o.keep = true;
     else if (a === '--name') o.name = next();
-    else if (a === '--live') throw Error('the live lane (opencode free models) is phase P3 and not implemented yet');
+    else if (a === '--live') o.live = argv[i + 1] && !argv[i + 1].startsWith('--') ? next() : LIVE_MODEL;
     else throw Error(`unknown option ${a}`);
   }
   return o;
@@ -44,6 +47,8 @@ const sentKinds = work => {
 
 async function main() {
   const o = options(process.argv.slice(2));
+  // The live lane walks Goal 1 only: the later steps rely on the fixture agents' exact output.
+  if (o.live) { steps.splice(steps.findIndex(s => s.name === 'goal1-review') + 1); if (o.name === 'default') o.name = 'live'; }
   const names = steps.map(s => s.name);
   const index = name => { const i = names.indexOf(name); if (i < 0) throw Error(`unknown step ${name}; steps: ${names.join(', ')}`); return i; };
   const base = path.join(repoRoot, 'target/e2e-run', o.name);
@@ -106,7 +111,7 @@ async function main() {
     await browser.close();
   }
   const coverage = require('./lib/coverage.cjs').check(kinds, path.join(__dirname, 'coverage.json'));
-  if (!failed && coverage.problems.length) failed = Error(coverage.problems.join('; '));
+  if (!failed && !o.live && coverage.problems.length) failed = Error(coverage.problems.join('; '));
   const result = report.finish(failed ? 'failed' : 'passed', {coverage: coverage.summary, kinds});
   console.log(`coverage: ${coverage.summary}`);
   console.log(`${result.result}: ${result.steps.filter(s => s.status === 'passed').length}/${result.steps.length} steps · report ${path.join(report.dir, 'report.html')}`);

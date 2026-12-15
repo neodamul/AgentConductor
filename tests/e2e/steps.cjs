@@ -14,19 +14,25 @@ async function dismissAbout(p) {
   await p.until(`!q('start-new-workspace').open && !q('about-dialog').open`, 'start dialogs closed');
 }
 
-async function addAgent(p, context, {id, args}) {
+async function addAgent(p, context, {id, args, provider = 'custom'}) {
   await p.click('start-add', 'Add agent');
   await p.until(`q('start-agent-dialog').open`, 'agent dialog open');
-  await p.choose('start-provider', 'custom');
+  await p.choose('start-provider', provider);
   await p.fill('start-agent-id', id);
-  await p.fill('start-executable', fixtures.agent(context));
-  await p.fill('start-args', JSON.stringify(args));
+  if (provider === 'custom') {
+    await p.fill('start-executable', fixtures.agent(context));
+    await p.fill('start-args', JSON.stringify(args));
+  } else {
+    // A known CLI: the dialog finds the executable and fills its arguments; add the model to them.
+    await p.until(`q('start-executable').value.trim() !== '' && q('start-args').value.trim().startsWith('[')`, `${provider} executable found`, 30000);
+    await p.run(`q('start-args').value = JSON.stringify([...JSON.parse(q('start-args').value), ...arg]); return true;`, args);
+  }
   // A new profile defaults its fallback to an existing agent; the fixtures share one quota group.
   await p.choose('start-fallback-agent', '');
   await p.click('start-agent-apply', `save agent ${id}`);
   try { await p.until(`!q('start-agent-dialog').open`, `agent ${id} saved`); }
   catch (error) { throw Error(`${error.message}; dialog says: ${await p.text('start-agent-error')}`); }
-  await p.until(`[...document.querySelectorAll('#start-profiles .startup-profile')].some(c => c.textContent.includes(${JSON.stringify(id)}))`, `agent card ${id}`);
+  await p.until(`document.querySelector('#start-profiles .startup-profile[data-agent=${JSON.stringify(id)}]')`, `agent card ${id}`);
 }
 
 async function plan(p, files = ['one.txt', 'two.txt', 'three.txt']) {
@@ -66,8 +72,11 @@ async function review(p, context, expect) {
   if (state.run_state !== 'completed') throw Error(`backend run state is ${state.run_state}`);
   const show = file => execFileSync('git', ['-C', path.join(context.work, 'repo'), 'show', `main:${file}`], {encoding: 'utf8'});
   const wanted = typeof expect === 'string' ? {'one.txt': expect, 'two.txt': expect, 'three.txt': expect} : expect;
-  for (const [file, content] of Object.entries(wanted)) if (show(file) !== content) throw Error(`main:${file} is ${JSON.stringify(show(file))}, expected ${JSON.stringify(content)}`);
+  for (const [file, content] of Object.entries(wanted)) if (content instanceof RegExp ? !content.test(show(file)) : show(file) !== content) throw Error(`main:${file} is ${JSON.stringify(show(file))}, expected ${JSON.stringify(content)}`);
 }
+
+// Small on purpose: the live lane spends as little of the model as a real Goal can.
+const LIVE_GOAL = 'Create a file named one.txt in the repository root whose only line is: hello. Use one task. Do not change any other file.';
 
 // S3 of the plan: change an agent's arguments through its card's Edit button.
 async function editAgent(p, id, args) {
@@ -97,6 +106,11 @@ const steps = [
     async run(context) {
       const p = context.page;
       await dismissAbout(p);
+      // P3 live lane (D2): one OpenCode agent on a free model is both coordinator and worker.
+      if (context.live) {
+        await addAgent(p, context, {id: 'oc', provider: 'opencode', args: ['--model', context.live]});
+        return `OpenCode on ${context.live}`;
+      }
       await addAgent(p, context, {id: 'planner', args: ['plan']});
       await addAgent(p, context, {id: 'mock', args: ['task']});
       return '2 fixture agents';
@@ -111,8 +125,8 @@ const steps = [
       await p.fill('start-name', 'E2E walkthrough');
       await p.click('start-browse', 'Browse repository');
       await p.until(`q('start-repository').value.endsWith('repo')`, 'repository filled from the picker');
-      await p.choose('start-coordinator', 'planner');
-      await p.fill('start-goal', 'Create one.txt, two.txt and three.txt');
+      await p.choose('start-coordinator', context.live ? 'oc' : 'planner');
+      await p.fill('start-goal', context.live ? LIVE_GOAL : 'Create one.txt, two.txt and three.txt');
       await p.click('start-save', 'Save and go to step 2');
       await p.until(`q('start-tab-team').getAttribute('aria-selected') === 'true' || q('start-panel-team').classList.contains('active') || visible(q('start-panel-team'))`, 'step 2 (agent roles) shown');
       return 'workspace saved';
@@ -121,7 +135,7 @@ const steps = [
   {
     name: 'goal1-plan',
     title: 'S1: keep the role defaults and let the coordinator draft the plan',
-    async run(context) { await dismissAbout(context.page); await plan(context.page); return 'plan with 3 tasks'; },
+    async run(context) { await dismissAbout(context.page); await plan(context.page, context.live ? ['one.txt'] : undefined); return 'plan ready'; },
   },
   {
     name: 'goal1-run',
@@ -133,7 +147,7 @@ const steps = [
     title: 'S1/S5: approve the verified change, merge it, and see the finished result',
     async run(context) {
       await dismissAbout(context.page);
-      await review(context.page, context, 'implemented\n');
+      await review(context.page, context, context.live ? {'one.txt': /hello/} : 'implemented\n');
       return 'merged into main';
     },
   },

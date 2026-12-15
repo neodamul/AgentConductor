@@ -207,7 +207,8 @@ node tests/e2e/run.cjs --from goal1-run --to goal1-review
 node tests/e2e/run.cjs --list                # steps and saved checkpoints
 node tests/e2e/run.cjs --fresh               # forget saved checkpoints first
 node tests/e2e/run.cjs --keep                # keep the temporary workspace for inspection
-node tests/e2e/run.cjs --live                # P3: the live lane with opencode and a free model
+node tests/e2e/run.cjs --live                # live lane: OpenCode on a free model, Goal 1 only
+node tests/e2e/run.cjs --live opencode/MODEL  # the same with another OpenCode model
 ```
 
 A plain `cargo build` or `cargo test` replaces `target/debug/agentconductor` with a binary without
@@ -248,7 +249,11 @@ to the release PR, with the live-lane result marked `live`.
 Status: P1 is implemented and passes on macOS. P2 has started: the coverage inventory and its checks,
 the S5 `goal4-revise`, S6 `goal3-phases` and S7 `settings` and `update` steps, a per-run temporary
 folder (session leases live there), and an offline `curl` (`tests/support/e2e_curl.rs`) that serves the
-release feed and refuses every other request. The Windows run, the rest of P2 and P3 are open.
+release feed and refuses every other request. P3's live lane works: `--live` registers one OpenCode
+agent on `opencode/deepseek-v4.1-flash-free` through the agent dialog as coordinator and worker and walks
+Goal 1 (a one-file Goal, about 40 s on macOS); its checkpoints are kept apart under `target/e2e-run/live`.
+Open: the Windows run, the rest of P2 (S1b, S2, S4 tool requests, S8–S10; see `coverage.json`
+`planned`) and the native-shell check.
 
 ## 10. Decisions
 
