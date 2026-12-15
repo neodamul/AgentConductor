@@ -72,7 +72,14 @@ fn the_recovery_panel_script_previews_then_requires_the_reviewed_digest() {
 
 #[test]
 fn the_recovery_dialog_scrolls_on_short_windows() {
+    let result = std::process::Command::new("node")
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .args(["tests/standard_popups_runtime.cjs", "scope-dialog"])
+        .output()
+        .expect("Node checks recovery dialog geometry");
     assert!(
-        include_str!("../src/ui/room.css").contains("#scope-dialog{max-height:90vh;overflow:auto}")
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
     );
 }

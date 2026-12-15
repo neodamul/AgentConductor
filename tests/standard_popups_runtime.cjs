@@ -5,6 +5,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { pathToFileURL } = require('node:url');
 const { findChrome, launch } = require('./design_parity/cdp.cjs');
+const dialogId = process.argv[2] || null;
 
 (async () => {
   const chrome = findChrome();
@@ -19,7 +20,8 @@ const { findChrome, launch } = require('./design_parity/cdp.cjs');
     for (const [width, height] of [[960, 640], [840, 540], [640, 360]]) {
       await browser.viewport(width, height);
       const results = await browser.eval(`(() => {
-        const dialogs = [...document.querySelectorAll('dialog:not(.slide-panel)')];
+        const dialogs = [...document.querySelectorAll('dialog:not(.slide-panel)')]
+          .filter(dialog => ${JSON.stringify(dialogId)} === null || dialog.id === ${JSON.stringify(dialogId)});
         return dialogs.map(original => {
           const dialog = original.cloneNode(true);
           const id = dialog.id;
@@ -70,7 +72,7 @@ const { findChrome, launch } = require('./design_parity/cdp.cjs');
           }
         });
       })()`);
-      assert.equal(results.length, 27);
+      assert.equal(results.length, dialogId ? 1 : 27);
       for (const row of results) {
         const label = `${row.id} at ${width}×${height}`;
         assert.ok(!row.missing, `${label} uses the standard layout`);
@@ -83,6 +85,10 @@ const { findChrome, launch } = require('./design_parity/cdp.cjs');
         assert.ok(row.actionsFit, `${label} keeps visible actions in the footer`);
         assert.ok(row.respectedCancel && row.closed, `${label} honors cancellation`);
       }
+    }
+    if (dialogId) {
+      console.log(`${dialogId} preserves header, footer and cancellation in three viewports.`);
+      return;
     }
     const slides = await browser.eval("document.querySelectorAll('dialog.slide-panel:not(.standard-modal)').length");
     assert.equal(slides, 3);

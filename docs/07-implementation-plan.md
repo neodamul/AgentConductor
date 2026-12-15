@@ -5117,6 +5117,7 @@ Trace: R-145 / UC-135 / QAS-56 / DD-154.
 
 - [x] Plan: confirm the milestone has no open issues and retain the published 0.2.33.1 tag.
 - [x] Task: prepare the version, changelog, README, bilingual offline manuals and nine current UI images.
+- [x] Repair the validation fixtures: connect the popup trace, verify recovery dialog geometry in Chrome, and compare the applied file text with Git CRLF checkout enabled.
 - [ ] Verify: validate the exact tagged source and macOS and Windows packages.
 - [ ] Completed: confirm stable publication, verify downloaded checksums and bundled manuals, and clean temporary files.
 

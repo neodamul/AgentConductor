@@ -59,10 +59,9 @@ async fn folder_run_keeps_nested_target_sources(mode: &str) {
     );
     workflow::approve(&run, &candidate.commit).unwrap();
     workflow::merge(&run).unwrap();
-    assert_eq!(
-        std::fs::read(project.join(&added)).unwrap(),
-        b"implemented\n"
-    );
+    // A worktree checkout follows the operator's Git line ending configuration.
+    let applied = std::fs::read_to_string(project.join(&added)).unwrap();
+    assert_eq!(applied.replace("\r\n", "\n"), "implemented\n");
     assert_eq!(
         std::fs::read(project.join("target/build.bin")).unwrap(),
         b"output"
