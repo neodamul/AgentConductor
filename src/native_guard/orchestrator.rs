@@ -46,6 +46,23 @@ fn clip(text: &str, limit: usize) -> String {
     format!("{}…", &text[..end])
 }
 
+/// GitHub #1310: the recorded input stays parseable JSON; only long string values are shortened.
+fn clip_fields(value: &serde_json::Value, limit: usize) -> serde_json::Value {
+    match value {
+        serde_json::Value::String(text) => serde_json::Value::String(clip(text, limit)),
+        serde_json::Value::Array(items) => items.iter().map(|v| clip_fields(v, limit)).collect(),
+        serde_json::Value::Object(map) => map
+            .iter()
+            .map(|(k, v)| (k.clone(), clip_fields(v, limit)))
+            .collect(),
+        other => other.clone(),
+    }
+}
+
+#[cfg(test)]
+#[path = "../../tests/unit/native_guard_orchestrator.rs"]
+mod tests;
+
 /// Asks the run's orchestrator (the workspace coordinator) to decide a request the
 /// workspace policy cannot permit by itself. User decisions (2026-10-13): the orchestrator
 /// decides routine requests itself and every decision is recorded with its request and
@@ -109,7 +126,7 @@ pub(super) async fn orchestrate(
                 "task": binding.task,
                 "orchestrator": profile.id,
                 "tool": request.tool,
-                "input": clip(&input, 2048),
+                "input": clip_fields(&request.input, 4096).to_string(),
                 "allow": decision.as_ref().map(|d| d.allow),
                 "reason": decision.as_ref().map(|d| d.reason.clone()),
                 "error": reply.as_ref().err(),
