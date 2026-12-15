@@ -53,19 +53,46 @@ fn per_model_week_never_overwrites_the_all_models_week() {
 #[cfg(any(target_os = "macos", windows))]
 #[tokio::test]
 async fn empty_project_folder_is_reported_before_any_process_starts() {
-    let profile = serde_json::from_value(
-        serde_json::json!({"id":"claude","parser":"claude","executable":"claude","args":[]}),
-    )
-    .unwrap();
-    let dir = std::env::temp_dir().join(format!(
-        "ac-empty-cwd-{}",
+    use std::{fs, path::Path, process::Command};
+    let root = std::env::temp_dir().join(format!(
+        "ac-quota-preflight-{}",
         agentconductor::native_guard::session_id().unwrap()
     ));
-    let error = quota::query_claude(&profile, &dir, std::path::Path::new(""))
+    fs::create_dir(&root).unwrap();
+    let executable = root
+        .join("claude-fixture")
+        .with_extension(std::env::consts::EXE_EXTENSION);
+    assert!(
+        Command::new("rustc")
+            .args(["tests/support/claude_quota_preflight.rs", "-o"])
+            .arg(&executable)
+            .status()
+            .unwrap()
+            .success()
+    );
+    let marker = root.join("launch");
+    let logs = root.join("logs");
+    let non_dir = root.join("file");
+    fs::write(&non_dir, "").unwrap();
+    let profile = serde_json::from_value(serde_json::json!({
+        "id":"claude","parser":"claude","executable":executable,"args":[],
+        "environment":{"AC_QUOTA_LAUNCH_MARKER":marker}
+    }))
+    .unwrap();
+    for project in [Path::new(""), &root.join("missing"), &non_dir] {
+        let error = quota::query_claude(&profile, &logs, project)
+            .await
+            .unwrap_err();
+        assert!(!marker.exists(), "auth started for {project:?}: {error}");
+        assert_eq!(error, text("failure.claude.no_project_folder"));
+    }
+    let error = quota::query_claude(&profile, &logs, &root)
         .await
         .unwrap_err();
-    assert!(error == text("failure.claude.no_project_folder"), "{error}");
-    assert!(!dir.exists());
+    assert_eq!(error, text("failure.claude.signed_out"));
+    assert_eq!(fs::read_to_string(marker).unwrap(), "auth status --json");
+    assert!(!logs.exists());
+    fs::remove_dir_all(root).unwrap();
 }
 
 #[cfg(target_os = "macos")]

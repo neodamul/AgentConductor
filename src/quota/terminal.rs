@@ -56,6 +56,7 @@ pub async fn query_claude(
     dir: &std::path::Path,
     cwd: &std::path::Path,
 ) -> Result<Snapshot, String> {
+    require_project(cwd)?;
     if let Some(message) = auth_blocker(profile).await {
         return Err(crate::ui::messages::text(message).into());
     }
@@ -79,9 +80,8 @@ fn screen_decision(
 /// GitHub #679: the usage popup recognises this text and shows a hint instead of a failure.
 pub(crate) const NO_PROJECT_FOLDER: &str = "failure.claude.no_project_folder";
 /// Claude only answers /usage inside a project folder it already trusts.
-#[cfg_attr(not(any(target_os = "macos", windows)), allow(dead_code))]
 fn require_project(cwd: &std::path::Path) -> Result<(), String> {
-    if cwd.as_os_str().is_empty() {
+    if !cwd.is_dir() {
         return Err(crate::ui::messages::text(NO_PROJECT_FOLDER).into());
     }
     Ok(())

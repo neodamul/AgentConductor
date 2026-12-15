@@ -56,3 +56,10 @@ approval evidence. Codex retains its independent authenticated metadata query.
 - `src/workflow/execution.rs` SHA-256 `e6723dd74f4825c4bb59271a7cb55ae8be888114b400740660c1ad026f4b9bdf`
 - `src/ui/room.js` SHA-256 `6f45a070079f6cc06f982661be7145ede102327f21a95139553b773ce2439604`
 - `tests/claude_quota.rs` SHA-256 `7f3a9e8ba0b08ca71ed8033bdcadf5cc9ae9c763e67579d3d3a6a39aeb5bb9a2`
+
+## Foreground preflight order
+
+[#1292](https://github.com/neodamul/AgentConductor/issues/1292) requires a usable project
+directory before the foreground query launches Claude. A signed-out CLI yields sign-in
+guidance after project validation. The subprocess fixture records whether authentication
+started, so verification uses no operator subscription.
