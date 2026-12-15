@@ -1,0 +1,81 @@
+/* Centered dialogs share header, body and action regions. Slide-overs have their own layout. */
+dialog.standard-modal {
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  overflow: hidden;
+}
+.standard-modal > .modal-layout {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 34px);
+  min-width: 0;
+  margin: 0;
+}
+.modal-header {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.modal-heading { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.modal-heading h2 { margin: 0; }
+.modal-heading .eyebrow { display: block; margin-bottom: 4px; }
+.modal-header .modal-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  font-size: 0;
+  line-height: 1;
+  color: var(--soft);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+/* Draw the mark with the same geometry regardless of the webview's button font. */
+.modal-close::before, .modal-close::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 14px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+.modal-close::after { transform: rotate(-45deg); }
+.modal-header .modal-close:hover { color: var(--ink); background: var(--fill); }
+.modal-body {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  padding: 14px 24px;
+  scroll-padding-block: 8px;
+}
+.modal-body:focus-visible { outline-offset: -3px; }
+.modal-footer {
+  flex: none;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--line);
+}
+.modal-footer > .dialog-actions,
+.modal-footer > .about-foot {
+  position: static;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+@media (max-width: 480px) {
+  .modal-header, .modal-body, .modal-footer { padding-inline: 14px; }
+}

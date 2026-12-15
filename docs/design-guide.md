@@ -111,3 +111,11 @@ On legacy surfaces, the only animation allowed is the blinking warning dot on th
 The approved unified UI additionally permits the running-avatar pulse described in its visual
 specification, with reduced-motion support. Choice fields use one anchored popup-list treatment in
 Workspace, role/Fallback assignment, task details and Settings; they do not open assignment modals.
+
+## Centered popups
+
+Every centered popup has a fixed header with its title and a top-right Close button, a scrollable
+body, and a fixed footer with the decision or dismissal buttons. Use the existing Close label
+and focus treatment. Close and Escape take the cancellation path, including any guard that keeps
+a pending operation open. At smaller sizes, action buttons may wrap in the footer. Apply the same
+layout to light and dark themes. Slide-overs and anchored choice lists retain their own layouts.

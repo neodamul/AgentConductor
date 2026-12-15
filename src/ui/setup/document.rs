@@ -25,9 +25,11 @@ pub(crate) fn document() -> Result<String, String> {
         + include_str!("../run_screen.css")
         + include_str!("../run_cards.css")
         + include_str!("../plan_review.css")
-        + include_str!("../forms.css");
+        + include_str!("../forms.css")
+        + include_str!("../modal.css");
     let helper_scripts = concat!(
         include_str!("../dialog_focus.js"),
+        include_str!("../modal.js"),
         include_str!("../app_menu.js"),
         include_str!("../overflow_tooltip.js"),
         include_str!("../brand_avatar.js"),

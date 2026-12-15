@@ -864,3 +864,8 @@ SF-132 / #933 / #934: icon-only usage retry; automatic Claude usage query after 
 ## #1102 Reference-aware Goal history
 
 Extend SF-137: reference-aware Goal folder names and a searchable, sortable, paginated Goal list within the current workspace.
+
+### SF-205 Standard centered popup shell
+
+Fixed title and actions surround a scrollable body. Close follows the same cancellation guard
+as Escape. Trace: R-217 / BG-172.

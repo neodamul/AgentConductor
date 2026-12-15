@@ -965,3 +965,8 @@ R-145 / #933 / #934 (0.2.8): the usage popup's retry after a failed query is the
 Trace: R-150 → BG-105 → SF-137 → UC-140 → FR-135 → QAS-146 → DD-159, with DD-61, DD-92 and DD-222.
 
 New Goal folders include the explicit Jira and Confluence references in the saved Goal. Goal history supports searching and sorting by reference and browsing one page at a time.
+
+### R-217 Keep centered popup controls in view
+
+Keep the title, top-right Close button and bottom actions visible while an operator scrolls
+through a centered popup. Preserve existing decisions and cancellation guards.

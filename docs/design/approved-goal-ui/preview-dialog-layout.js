@@ -7,4 +7,16 @@ function placeReferenceDialogs(){
 }
 const referenceDialogResize=new ResizeObserver(placeReferenceDialogs);referenceDialogResize.observe(document.querySelector('.win'));
 const referenceDialogOpen=new MutationObserver(placeReferenceDialogs);
-document.querySelectorAll('dialog').forEach(dialog=>{referenceDialogResize.observe(dialog);referenceDialogOpen.observe(dialog,{attributes:true,attributeFilter:['open']});});placeReferenceDialogs();
+function observeReferenceDialog(dialog){
+ referenceDialogResize.observe(dialog);
+ referenceDialogOpen.observe(dialog,{attributes:true,attributeFilter:['open']});
+}
+document.querySelectorAll('dialog').forEach(observeReferenceDialog);
+placeReferenceDialogs();
+
+document.addEventListener('click',event=>{
+ const button=event.target.closest('.standard-modal .modal-close');
+ if(!button)return;
+ const dialog=button.closest('dialog');
+ if(dialog.open&&dialog.dispatchEvent(new Event('cancel',{cancelable:true}))&&dialog.open)dialog.close('cancel');
+});

@@ -195,3 +195,9 @@ when folded and rotated down when open, so every toggle reads as a control at a 
 stay as the accessible name and tooltip; buttons keep `aria-expanded`. This covers the Goal title, task instruction,
 Goal list rows, plan rows, result sections, replan rows and integration verification rows. Result sections drop the
 separate leading triangle, so each toggle shows one chevron. The rotation is instant under reduced motion.
+
+### Standard centered popup regions
+
+The title and Close button stay in the header. Put decision and dismissal buttons in the fixed
+footer. Only the body scrolls when available height shrinks. Close follows the popup cancellation
+path. See [Centered popups](../../design-guide.md#centered-popups).

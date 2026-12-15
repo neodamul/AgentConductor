@@ -8,7 +8,7 @@ window.acAboutSetup=request=>{
   }
   async function open(updated=false){const info=await request({kind:'about_status'});show(info,updated);}
   function close(){if(dialog.open)dialog.close();}
-  q('about-close').onclick=q('about-start').onclick=close;
+  q('about-start').onclick=close;
   // Closing by any route (button, Escape) records the version, so the next start stays quiet.
   dialog.addEventListener('close',()=>{request({kind:'about_seen'}).catch(()=>{});});
   dialog.querySelectorAll('.about-copy').forEach(button=>{button.onclick=async()=>{

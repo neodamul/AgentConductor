@@ -1866,3 +1866,10 @@ Trace: extends DD-07, DD-17, DD-94, DD-145, DD-154, DD-164, DD-198 and DD-202. G
 - Structured evidence (`api_error`, status codes, `provider.transport`, `resets_at`, `retry_after`) wins over text. Existing behavior is preserved; only the missing Codex and OpenCode rules are new, and they come from captured output.
 - `docs/agent-cli-errors.md` lists, per agent, kind, detection, action and what the user sees. A test fails when a kind or preset rule has no row there.
 - Rejected: one function with `match provider` branches (an agent change touches shared code); patterns hard-coded in each implementation (cannot be configured for in-house CLIs or kept with the catalogs).
+
+### DD-233 Standardize the native centered popup shell
+
+Wrap existing dialog markup with a flex header, body and footer. Restrict scrolling to the
+body and leave the native dialog in charge of modal focus and form submission. Route the
+shared Close button through the existing cancel event before closing. Apply the contract in
+the approved design preview. Trace: R-217 / SF-205 / UC-209 / QAS-216.

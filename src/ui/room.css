@@ -74,9 +74,6 @@ button.is-busy{position:relative;overflow:hidden;cursor:progress}button.is-busy,
 
 .session.is-running .session-choice>:first-child{animation:attn-blink 1.1s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.session.is-running .session-choice>:first-child{animation:none}}
-#scope-dialog{max-height:90vh;overflow:auto}
-/* GitHub #784: the actions stay in view while the scope dialog scrolls. */
-#scope-dialog .dialog-actions{position:sticky;bottom:-26px;background:var(--surface);margin:12px -26px -26px;padding:12px 26px 20px;border-top:1px solid var(--line)}
 .inspector-heading h2{margin-right:auto}.inspector-heading{gap:8px}.inspector-switch{position:relative;display:inline-flex;align-items:center}.inspector-switch.on{background:var(--accent-soft)}
 .inspector-alert{width:9px;height:9px;border-radius:50%;background:var(--warn);animation:inspector-blink 1.1s ease-in-out infinite}
 @keyframes inspector-blink{0%,100%{opacity:1}50%{opacity:.15}}
@@ -91,7 +88,7 @@ button.is-busy{position:relative;overflow:hidden;cursor:progress}button.is-busy,
 /* GitHub #273: a stop in progress or a lost run process, the wait of a pending task and the silence of a running one, the age of the last snapshot. */
 #run-attention{margin:3px 0 0;color:var(--warn);font-size:13px;font-weight:600;overflow-wrap:anywhere}.session-note{display:block;font-size:11px;color:var(--soft);overflow-wrap:anywhere}#connection.stale{color:var(--warn)}
 /* GitHub #398: the centered result popup. */
-.result-dialog{width:min(620px,92vw);max-height:86vh;overflow:auto}.result-metrics{display:flex;gap:24px;margin:12px 0;padding:10px 0;border-block:1px solid var(--line)}.result-metric{display:flex;flex-direction:column;gap:2px;font-size:12px}.result-metric strong{font-size:18px}.result-list{margin:0 0 14px;padding:0;list-style:none;font-size:13px}.result-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.result-dialog{width:min(620px,92vw)}.result-metrics{display:flex;gap:24px;margin:12px 0;padding:10px 0;border-block:1px solid var(--line)}.result-metric{display:flex;flex-direction:column;gap:2px;font-size:12px}.result-metric strong{font-size:18px}.result-list{margin:0 0 14px;padding:0;list-style:none;font-size:13px}.result-list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .session-choice .session-meta .session-symbol.st-green{border-color:var(--ok)}.session-choice .session-meta .session-symbol.st-yellow{border-color:var(--warn)}.session-choice .session-meta .session-symbol.st-red{border-color:var(--err)}
 .session-choice .session-meta .session-symbol.running{animation:agent-pulse 1.6s ease-in-out infinite}@media(prefers-reduced-motion:reduce){.session-choice .session-meta .session-symbol.running{animation:none}}
 .session{border:0;border-bottom:1px solid var(--line);border-radius:4px;margin:2px 0}.session:hover{background:var(--fill)}.session.active:not([class*="attn-"]){box-shadow:inset 2px 0 var(--accent)}.session::after{content:"";flex:none;align-self:center;width:12px;height:12px;margin-right:6px;background:var(--soft);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/12px no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center/12px no-repeat}.session-choice .session-meta .session-status{border-radius:4px;line-height:17px}

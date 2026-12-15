@@ -986,3 +986,9 @@ UC-135 / #933 / #934: the operator sets a project folder while Claude usage show
 ## #1102 Reference-aware Goal history
 
 Extend UC-140: add explicit Jira or Confluence references to a Goal, save it, and open Goal List. Search by Goal, slug, Jira key, or Confluence ID. Choose reference order, browse pages, then open the desired Goal or one of its existing row actions.
+
+### UC-209 Review and act in a centered popup
+
+The operator opens a popup and scrolls its body as needed. The title and Close control remain at
+the top and the available actions remain at the bottom. The Close control cancels unless the
+active operation prevents cancellation. Trace: SF-205.

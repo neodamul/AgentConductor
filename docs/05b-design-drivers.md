@@ -222,3 +222,8 @@ DD-136 / #925 driver: provider capacity and reviewed alternatives determine elig
 ## #1102 Reference-aware Goal history
 
 Extend the Goal history design driver: preserve existing directory ownership and use the local saved Goal text to index references even when a legacy folder name lacks them.
+
+## #1293 Fixed popup controls
+
+Use a common three-region layout while preserving native dialog focus, form submission and
+per-popup cancellation guards. Trace: UC-209 / QAS-216.
