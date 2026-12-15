@@ -786,6 +786,7 @@
   "room.tool": "도구",
   "room.tool_approval": "도구 승인",
   "room.tool_error": "도구 오류",
+  "room.tool_input_full": "전체 입력",
   "room.tool_request": "도구 요청",
   "room.tool_request_suffix": " 도구 요청",
   "room.tool_requests": "도구 요청",
