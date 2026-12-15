@@ -25,7 +25,9 @@ The following application UI images use local sample data; no live agents or pro
 ![Completed Goal open in read-only mode](docs/assets/ui-completed-goal-current.png)
 [Completed Goal in Korean](docs/assets/ui-completed-goal-korean-current.png)
 
-> **Version:** 0.2.33.0 · macOS (Apple silicon) and Windows (x86_64). Korean and light/dark themes are in **⚙ Settings**; **☰ → Help → User manual** opens the offline manual.
+> **Version:** 0.2.34.0 · macOS (Apple silicon) and Windows (x86_64). Korean and light/dark themes are in **⚙ Settings**; **☰ → Help → User manual** opens the offline manual.
+
+Centered dialogs keep the title, Close button and action buttons visible while their content scrolls.
 
 ## What it does
 
