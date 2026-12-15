@@ -110,7 +110,7 @@
    "planned": "S2"
   },
   "home": {
-   "planned": "S1b"
+   "step": "goal3-phases"
   },
   "ignore_os_files": {
    "planned": "S2"
@@ -200,7 +200,7 @@
    "planned": "S7"
   },
   "render_markdown": {
-   "planned": "S3"
+   "step": "goal3-phases"
   },
   "report_bug": {
    "planned": "S7"
@@ -209,16 +209,16 @@
    "step": "agents"
   },
   "resume": {
-   "planned": "S4"
+   "step": "goal4-revise"
   },
   "revise": {
-   "planned": "S5"
+   "step": "goal4-revise"
   },
   "save": {
    "step": "workspace"
   },
   "save_auto_merge": {
-   "planned": "S3"
+   "step": "goal3-phases"
   },
   "save_messenger": {
    "planned": "S2"

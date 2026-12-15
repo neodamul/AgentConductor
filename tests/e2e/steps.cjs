@@ -29,12 +29,12 @@ async function addAgent(p, context, {id, args}) {
   await p.until(`[...document.querySelectorAll('#start-profiles .startup-profile')].some(c => c.textContent.includes(${JSON.stringify(id)}))`, `agent card ${id}`);
 }
 
-async function plan(p) {
+async function plan(p, files = ['one.txt', 'two.txt', 'three.txt']) {
   if (!await p.run(`return visible(q('start-roles-next'));`)) await p.click('start-tab-team', 'step 2 tab');
   await p.click('start-roles-next', 'Save and go to step 3');
   await p.until(`visible(q('start-run')) && !q('start-run').disabled`, 'plan ready to run', 120000);
   const tasks = await p.text('start-tasks');
-  for (const file of ['one.txt', 'two.txt', 'three.txt']) if (!tasks.includes(file)) throw Error(`plan lacks ${file}: ${tasks}`);
+  for (const file of files) if (!tasks.includes(file)) throw Error(`plan lacks ${file}: ${tasks}`);
 }
 
 async function run(p) {
@@ -43,23 +43,51 @@ async function run(p) {
   await p.until(`q('start-tab-merge') && !q('start-tab-merge').disabled`, 'run reached review and merge', 180000);
   // S4: the task rail ends with every task done.
   await p.click('rail-tab-tasks', 'Phase·Task rail tab');
-  await p.until(`document.body.innerText.includes('3/3')`, 'rail shows 3/3 tasks done');
+  await p.until(`/\\b(\\d+)\\/\\1\\b/.test(text(q('rail-done')))`, 'rail shows every task done');
 }
 
 // The footer walks approve -> merge -> result; each decision asks for confirmation first.
 async function review(p, context, expect) {
   if (!await p.run(`return visible(q('review-primary'));`)) await p.click('start-tab-merge', 'step 6 tab');
   for (const mode of ['approve', 'merge']) {
+    // "Open the full change" first when the footer asks for it, as a reviewer does.
+    if (mode === 'approve') {
+      await p.until(`['open', 'approve'].includes(q('review-primary').dataset.mode) && !q('review-primary').disabled`, 'review offered', 60000);
+      if (await p.run(`return q('review-primary').dataset.mode === 'open';`)) await p.click('review-primary', 'Open the full change');
+    }
     await p.until(`q('review-primary').dataset.mode === ${JSON.stringify(mode)} && !q('review-primary').disabled`, `${mode} offered`, 60000);
     await p.click('review-primary', mode);
-    await p.until(`q('decision-dialog').open`, `${mode} confirmation`);
+    try { await p.until(`q('decision-dialog').open`, `${mode} confirmation`, 10000); }
+    catch (error) { throw Error(`${error.message}; Review latest shown: ${await p.run(`return visible(q('review-latest'));`)}`); }
     await p.click('dialog-confirm', `confirm ${mode}`);
   }
   await p.until(`q('review-primary').dataset.mode === 'result'`, 'run finished', 60000);
   const state = await context.state();
   if (state.run_state !== 'completed') throw Error(`backend run state is ${state.run_state}`);
   const show = file => execFileSync('git', ['-C', path.join(context.work, 'repo'), 'show', `main:${file}`], {encoding: 'utf8'});
-  for (const file of ['one.txt', 'two.txt', 'three.txt']) if (show(file) !== expect) throw Error(`main:${file} is ${JSON.stringify(show(file))}, expected ${JSON.stringify(expect)}`);
+  const wanted = typeof expect === 'string' ? {'one.txt': expect, 'two.txt': expect, 'three.txt': expect} : expect;
+  for (const [file, content] of Object.entries(wanted)) if (show(file) !== content) throw Error(`main:${file} is ${JSON.stringify(show(file))}, expected ${JSON.stringify(content)}`);
+}
+
+// S3 of the plan: change an agent's arguments through its card's Edit button.
+async function editAgent(p, id, args) {
+  await p.click('rail-tab-agents', 'Agents rail tab');
+  const card = `[...document.querySelectorAll('.startup-profile[data-agent=${JSON.stringify(id)}]')].find(visible)`;
+  await p.until(card, `${id} card visible`);
+  await p.run(`[...${card}.querySelectorAll('button')].find(b => b.textContent.includes(acMessage('startup.edit'))).click(); return true;`);
+  await p.until(`q('start-agent-dialog').open && q('start-agent-id').value === ${JSON.stringify(id)}`, `edit dialog for ${id}`);
+  await p.fill('start-args', JSON.stringify(args));
+  await p.click('start-agent-apply', `save ${id}`);
+  await p.until(`!q('start-agent-dialog').open`, `${id} saved`);
+}
+
+async function newGoal(p, goal) {
+  if (!await p.run(`return visible(q('start-new-goal'));`)) await p.click('start-tab-workspace', 'step 1 tab');
+  const before = await p.text('start-current-goal');
+  await p.click('start-new-goal', 'New Goal');
+  await p.until(`text(q('start-current-goal')) !== ${JSON.stringify(before)} && !q('start-goal').disabled && !q('start-goal').value`, 'empty Goal field for the new Goal');
+  await p.fill('start-goal', goal);
+  await p.click('start-save', 'Save and go to step 2');
 }
 
 const steps = [
@@ -116,19 +144,8 @@ const steps = [
       const p = context.page;
       await dismissAbout(p);
       // S3: change the worker through its card's Edit button; it now extends the files instead of replacing them.
-      await p.click('rail-tab-agents', 'Agents rail tab');
-      await p.until(`[...document.querySelectorAll('.startup-profile[data-agent="mock"]')].some(visible)`, 'mock card visible');
-      await p.run(`const card = [...document.querySelectorAll('.startup-profile[data-agent="mock"]')].find(visible);
-        [...card.querySelectorAll('button')].find(b => b.textContent.includes(acMessage('startup.edit'))).click(); return true;`);
-      await p.until(`q('start-agent-dialog').open && q('start-agent-id').value === 'mock'`, 'edit dialog for mock');
-      await p.fill('start-args', JSON.stringify(['task-preserve']));
-      await p.click('start-agent-apply', 'save mock');
-      await p.until(`!q('start-agent-dialog').open`, 'mock saved');
-      if (!await p.run(`return visible(q('start-new-goal'));`)) await p.click('start-tab-workspace', 'step 1 tab');
-      await p.click('start-new-goal', 'New Goal');
-      await p.until(`text(q('start-page-title')) !== ${JSON.stringify('Create one.txt, two.txt and three.txt')} && !q('start-goal').disabled && !q('start-goal').value`, 'empty Goal field for the new Goal');
-      await p.fill('start-goal', 'Extend one.txt, two.txt and three.txt');
-      await p.click('start-save', 'Save and go to step 2');
+      await editAgent(p, 'mock', ['task-preserve']);
+      await newGoal(p, 'Extend one.txt, two.txt and three.txt');
       await plan(p);
       await run(p);
       await review(p, context, 'implemented\nimplemented\n');
@@ -139,6 +156,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_extras.cjs').steps);
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps);
+Object.assign(module.exports, {dismissAbout, editAgent, newGoal, plan, run, review});
 
-module.exports = {steps};
+module.exports.steps = steps;

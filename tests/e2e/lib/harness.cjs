@@ -5,11 +5,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 // Every per-user location points into the run folder, so the user's workspaces and settings are untouched.
+// The temporary folder too: session and workspace leases live there (src/leases/file.rs), and they
+// must be saved and restored with the checkpoints and never meet the user's running app.
 function environment(work, extra = {}) {
-  const home = path.join(work, 'home');
+  const home = path.join(work, 'home'), tmp = path.join(work, 'tmp');
   for (const dir of ['', 'AppData/Roaming', 'AppData/Local']) fs.mkdirSync(path.join(home, dir), {recursive: true});
+  fs.mkdirSync(tmp, {recursive: true});
   return {...process.env, HOME: home, USERPROFILE: home, APPDATA: path.join(home, 'AppData/Roaming'),
-    LOCALAPPDATA: path.join(home, 'AppData/Local'), XDG_CONFIG_HOME: path.join(home, '.config'), ...extra};
+    LOCALAPPDATA: path.join(home, 'AppData/Local'), XDG_CONFIG_HOME: path.join(home, '.config'),
+    TMPDIR: tmp, TMP: tmp, TEMP: tmp, ...extra};
 }
 
 async function start(binary, work, extra) {

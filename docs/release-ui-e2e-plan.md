@@ -126,6 +126,8 @@ The normal flow is the reference (D4). It is split into named steps that run in 
 | `goal1-run` | S4: approve and run; every task done |
 | `goal1-review` | S5: approve, merge, finished result; `main` holds the change |
 | `goal2` | S3/S6: edit the worker on its card, add a second Goal, run it to merge |
+| `goal3-phases` | S6/S3: a two-Phase plan; automatic merge carries Phase 1 into a re-planned Phase 2 |
+| `goal4-revise` | S5: feedback to one task from its view, the task runs again, then approve and merge |
 | `settings` | S7: Korean and dark theme from Settings, and back |
 | `update` | S7: the update dialog against a local release feed: up to date, then a newer release |
 | later steps | S1b, S2, S7 rest, S8–S10 (P2) |
@@ -244,7 +246,8 @@ to the release PR, with the live-lane result marked `live`.
 | P3 | Live lane with opencode free models; native-shell check | Used for one real release |
 
 Status: P1 is implemented and passes on macOS. P2 has started: the coverage inventory and its checks,
-the S7 `settings` and `update` steps, and an offline `curl` (`tests/support/e2e_curl.rs`) that serves the
+the S5 `goal4-revise`, S6 `goal3-phases` and S7 `settings` and `update` steps, a per-run temporary
+folder (session leases live there), and an offline `curl` (`tests/support/e2e_curl.rs`) that serves the
 release feed and refuses every other request. The Windows run, the rest of P2 and P3 are open.
 
 ## 10. Decisions
