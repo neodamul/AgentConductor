@@ -1399,6 +1399,7 @@
   "startup.update_latest_version": "최신 릴리스: v{value1}",
   "startup.update_checking": "GitHub 릴리스 확인 중…",
   "startup.update_up_to_date": "최신 버전입니다.",
+  "startup.update_rebuilt": "같은 버전의 새 빌드가 있습니다.",
   "startup.update_newer": "새 버전이 있습니다.",
   "startup.update_and_restart": "업데이트 후 재시작",
   "startup.update_installing": "내려받아 설치하는 중… 끝나면 앱이 다시 시작됩니다.",

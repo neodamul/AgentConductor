@@ -1399,6 +1399,7 @@
   "startup.update_latest_version": "Latest release: v{value1}",
   "startup.update_checking": "Checking GitHub releases…",
   "startup.update_up_to_date": "You have the latest version.",
+  "startup.update_rebuilt": "A new build of this version is available.",
   "startup.update_newer": "A newer version is available.",
   "startup.update_and_restart": "Update and restart",
   "startup.update_installing": "Downloading and installing… The app restarts when it is done.",
