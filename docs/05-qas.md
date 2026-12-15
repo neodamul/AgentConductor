@@ -990,3 +990,10 @@ QAS-141 / #933 / #934: tests/quota_folder_934.cjs (no folder: no query; folder s
 ## #1102 Reference-aware Goal history
 
 Extend QAS-146: with more than ten saved Goals including legacy records, a query matches Jira and Confluence IDs without case sensitivity, numeric identifiers sort naturally, and paging works without another backend request or MCP call.
+
+### QAS-216 Fixed popup controls at compact sizes
+
+When the operator opens a populated centered popup at the desktop minimum size of 960×640,
+scrolling the body does not move the title, Close control or any footer action. Closing invokes
+the popup's existing cancellation guard. Exercise all centered popup templates at 960×640,
+840×540 and 640×360 CSS pixels. Trace: UC-209.

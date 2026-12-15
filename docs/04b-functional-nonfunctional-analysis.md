@@ -889,3 +889,9 @@ FR-130 / #933 / #934: autoDiscover also queries a Claude profile whose indicator
 ## #1102 Reference-aware Goal history
 
 Extend FR-135: identify saved references with the existing MCP parser. The list works offline using the local snapshot, retains existing Goal actions, and includes older Goals without a data migration.
+
+## #1293 Centered popup layout
+
+The popup exposes existing actions in a fixed footer and a localized Close button in the header.
+Its content scrolls independently at compact window heights. Showing, focusing or scrolling the
+popup does not add requests or background work. Trace: R-217 / SF-205 / UC-209.

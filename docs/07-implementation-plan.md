@@ -5085,3 +5085,12 @@ Trace: UC-45, QAS-18, QAS-164, DD-178.
 - [x] Task: update the changelog, README and English and Korean offline manuals.
 - [x] Verify: pass native regression and exact-package smoke tests on Windows x64 and macOS 15 arm64 in [the release workflow](https://github.com/neodamul/AgentConductor/actions/runs/49386252509). The first workflow caught a missing job snapshot on an accepted start. The corrected lifecycle passed all light and dark viewport combinations locally. The final run used macOS 15 arm64 and verified Chrome profile cleanup after graceful browser shutdown. The local full suite also exposed the separate Claude auth-before-project issue tracked in #1292.
 - [x] Completed: verify the [stable release](https://github.com/neodamul/AgentConductor/releases/tag/v0.2.33.1), both archive and binary checksums, both source manifests and the bundled manuals against the tagged contents.
+
+## GitHub #1293 Standardize centered popups
+
+Trace: R-217 / BG-172 / SF-205 / UC-209 / QAS-216 / DD-233.
+
+- [x] Plan: inventory the 27 centered popups and identify slide-overs separately.
+- [x] Task: add a failing scroll and cancel regression, then apply the shared shell to the app and approved preview.
+- [ ] Verify: test compact window geometry, cancellation, design parity and existing dialog behavior.
+- [ ] Completed: merge the verified change and record the design decision in the wiki.

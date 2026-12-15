@@ -54,3 +54,11 @@ any reference HTML or CSS. Land the updated interaction assertions, capture
 report, changed PNGs and byte manifest in the same PR. Keep Git line-ending
 conversion disabled for this directory because the manifest hashes raw bytes.
 [#1268](https://github.com/neodamul/AgentConductor/issues/1268)
+
+## Centered popups
+
+Use the [shared popup regions](../../docs/design-guide.md#centered-popups) for decisions and
+read-only centered windows. Scroll only the body so the operator can always identify and close
+the popup or use its action buttons. A Close button must respect the same cancellation guard as
+Escape. [DD-233](../../docs/06-design-decisions.md#dd-233-standardize-the-native-centered-popup-shell)
+records the implementation.

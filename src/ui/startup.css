@@ -52,10 +52,6 @@
 .executable-row{display:flex;align-items:center;gap:10px;margin-top:7px}
 #start-agent-dialog .executable-row input{flex:1;min-width:0;margin:0}
 .executable-row button{height:40px;flex:none;white-space:nowrap}
-#start-agent-dialog{max-height:calc(100vh - 48px);overflow:hidden}
-#start-agent-dialog form{display:flex;flex-direction:column;max-height:calc(100vh - 102px)}
-#start-agent-dialog .agent-profile-fields{min-height:0;overflow:auto;margin-inline:-6px;padding:0 6px 4px;scroll-padding-block:6px}
-#start-agent-dialog .dialog-actions,#start-agent-error{flex:none}
 #start-agent-error:empty{display:none}
 @media(max-width:700px){#start-agent-dialog .agent-form-grid{grid-template-columns:1fr}}
 .goal-list{display:grid;gap:8px}.goal-item{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface);font-size:12px}.goal-item.active{border-color:var(--accent)}.goal-item strong{font-size:13px}.goal-stage{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:var(--accent-soft);color:var(--accent-text);font-size:11px}.goal-phases{margin:6px 0 0;padding-left:16px;color:var(--ink)}.goal-warn{color:var(--warn);margin-top:6px}.goal-item .small-button{margin-top:8px}
@@ -112,11 +108,11 @@ details.startup-task>summary.task-summary{list-style:none;cursor:pointer;display
 /* Checkbox controls must not inherit the full-width text-input geometry. */
 #start-agent-dialog label.check-row{display:flex;align-items:flex-start;gap:8px}#start-agent-dialog input[type=checkbox]{width:16px;height:16px;flex:0 0 16px;margin:2px 0 0;padding:0}
 
-#start-update{max-height:calc(100vh - 48px);overflow:auto}#start-update-blocked,.phase-block p{white-space:pre-wrap;overflow-wrap:anywhere}.phase-block{padding:6px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px}.phase-block p{margin:0}.phase-block ul{padding-inline-start:18px;margin:4px 0 0}.phase-block ul:empty{display:none}.phase-block li{overflow-wrap:anywhere}#start-update-retained{padding-inline-start:20px}#start-update-retained li{margin-block:6px;overflow-wrap:anywhere}#start-update-body{max-height:35vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 system-ui,sans-serif;color:var(--ink)}
+#start-update-blocked,.phase-block p{white-space:pre-wrap;overflow-wrap:anywhere}.phase-block{padding:6px 9px;border:1px solid var(--line);border-radius:6px;font-size:12px}.phase-block p{margin:0}.phase-block ul{padding-inline-start:18px;margin:4px 0 0}.phase-block ul:empty{display:none}.phase-block li{overflow-wrap:anywhere}#start-update-retained{padding-inline-start:20px}#start-update-retained li{margin-block:6px;overflow-wrap:anywhere}#start-update-body{max-height:35vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 system-ui,sans-serif;color:var(--ink)}
 
 .planning-agent-icon{flex:none;animation:agent-pulse 1.6s ease-in-out infinite}.plan-progress .planning-agent-icon{width:24px;height:24px;font-size:12px}.planning-agent-status{min-width:0;overflow-wrap:anywhere}@media(prefers-reduced-motion:reduce){.planning-agent-icon{animation:none}}
 
-#start-manual-dialog{width:min(860px,calc(100vw - 48px));max-height:calc(100vh - 48px)}#start-manual-body{max-height:65vh;overflow:auto;min-width:0;overflow-wrap:anywhere;line-height:1.65}#start-manual-body pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:8px}#start-manual-body h2,#start-manual-body h3{margin-top:24px}
+#start-manual-dialog{width:min(860px,calc(100vw - 48px))}#start-manual-body{min-width:0;overflow-wrap:anywhere;line-height:1.65}#start-manual-body pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);padding:12px;border-radius:8px}#start-manual-body h2,#start-manual-body h3{margin-top:24px}
 /* Step 1: workspace name and planning coordinator share a row; the project folder sits above the goal. */
 .name-coordinator-row{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;border-top:0;margin-top:0;padding-top:0}.name-coordinator-row>div{min-width:0}.name-coordinator-row .field-name{flex:1 1 260px;max-width:380px}.name-coordinator-row .field-coordinator{flex:0 1 auto}.name-coordinator-row label{display:block;font-size:12px;font-weight:600;margin:0 0 7px}.name-coordinator-row #start-name{display:block;width:100%;max-width:none}.workspace-settings+label[for=start-goal]{display:block;font-size:12px;font-weight:600;margin:16px 0 8px}
 /* Goal references are tags drawn behind the editable text; the text itself stays plain. */

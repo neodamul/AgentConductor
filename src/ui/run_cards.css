@@ -21,7 +21,6 @@
 #run-screen #verify-judgments{display:block;margin:14px 0 8px}
 #run-screen #verify-judgments[hidden]{display:none}
 #result-dialog{position:relative}
-#result-dialog .result-x{position:absolute;top:18px;right:18px;background:none;border:0;font-size:20px;line-height:1;padding:4px 8px;color:var(--ink)}
 #result-dialog .result-metrics .result-metric{display:flex;align-items:baseline;gap:8px}
 #result-dialog .result-metrics .result-metric+.result-metric{border-left:1px solid var(--line);padding-left:16px}
 #result-dialog .result-metrics .result-metric span{color:var(--ink)}

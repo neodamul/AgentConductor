@@ -69,7 +69,7 @@
 .goal-list-row .goal-row-toggle:disabled{opacity:.45;cursor:default}
 
 /* GitHub #1169: Goal token usage dialog; numbers right-aligned. */
-#start-token-usage{width:620px;max-width:calc(100vw - 32px);max-height:calc(100vh - 32px);overflow:hidden}#start-token-usage form{display:flex;flex-direction:column;max-height:calc(100vh - 64px);min-height:0;overflow:auto}
+#start-token-usage{width:620px}
 #start-token-usage h3{font-size:13px;margin:16px 0 6px}
 .token-usage-total{display:flex;margin:4px 0 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.token-usage-total .st{display:inline-flex;align-items:baseline;gap:6px;padding:0 14px}.token-usage-total .st:first-child{padding-inline-start:0}.token-usage-total .st+.st{border-inline-start:1px solid var(--line)}.token-usage-total .l{color:var(--soft);font-size:13px}.token-usage-total .v{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
 .token-table{width:100%;border-collapse:collapse;font-size:12.5px}.token-table th{text-align:start;font-weight:600;color:var(--soft);padding:4px 8px 6px 0;border-bottom:1px solid var(--line)}.token-table td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.token-table .tn{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}

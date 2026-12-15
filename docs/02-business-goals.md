@@ -731,3 +731,8 @@ BG-132 amendment (#935, #936): resolve ambiguous goals inside the existing revie
 ## #1102 Reference-aware Goal history
 
 Extend BG-105: let operators identify and find saved Goals from the Jira issue keys and Confluence page IDs they already have.
+
+### BG-172 Keep popup decisions accessible
+
+An operator can review long content and act without losing track of the current popup or its
+available actions. Trace: R-217.

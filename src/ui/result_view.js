@@ -64,7 +64,6 @@ window.acResultView = (() => {
     AC_I18N.replace($('result-tests'), ...outputs.map(t => row(t.task, () => acMessage((t.passed??(t.exit_code===0&&!t.timed_out)) ? 'room.result_test_passed' : 'room.result_test_failed'))));
     AC_I18N.replace($('result-lessons'), ...(notes.length ? notes.map(l => window.acMarkdown.set(node('li'), l)) : [node('li', () => acMessage('room.result_no_lessons'), 'muted')]));
     // GitHub #821: the popup owns its buttons, so they work from the Goal list before the Room script has run.
-    $('result-x').onclick = () => $('result-dialog').close();
     $('result-close').onclick = () => {
       const next = $('result-dialog').dataset.nextPhase; $('result-dialog').close();
       if (next) window.acNextPhase?.plan();
