@@ -19,7 +19,8 @@ fn script(dir: &std::path::Path, body: &str) -> PathBuf {
 }
 fn quick() -> Options {
     Options {
-        describe_timeout: Duration::from_millis(600),
+        // A loaded CI runner can take over 600 ms to start a shell script, which skipped the later checks.
+        describe_timeout: Duration::from_secs(3),
         run_timeout: Duration::from_secs(10),
     }
 }
