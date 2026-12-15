@@ -5119,3 +5119,12 @@ Trace: R-145 / UC-135 / QAS-56 / DD-154.
 - [x] Task: prepare the version, changelog, README, bilingual offline manuals and nine current UI images.
 - [ ] Verify: validate the exact tagged source and macOS and Windows packages.
 - [ ] Completed: confirm stable publication, verify downloaded checksums and bundled manuals, and clean temporary files.
+
+## #1299 Display phase-pause reasons above the feedback composer
+
+Trace: R-160 / UC-150 / QAS-156 / DD-170.
+
+- [x] Plan: reproduce the long pause reason in the task and coordinator composer footer.
+- [x] Task: render one readable, bounded notice above the composer or approval footer.
+- [x] Verify: pass six UI runtime checks, 14 Rust tests and 57 Python checks. At 960×640, the long reason wraps and scrolls, the task and coordinator hints remain, and the approval-only view keeps the notice.
+- [x] Completed: publish the verified correction for 0.2.34.0.

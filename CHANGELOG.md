@@ -7,6 +7,7 @@ the GitHub Release notes for its tag.
 ## v0.2.34.0
 
 - Centered popups keep the title, Close button and bottom actions visible while the content scrolls. This applies to agent settings, document review, results and confirmations (#1293).
+- A paused phase shows its reason above the feedback composer, with wrapping and scrolling for long details. The feedback footer keeps its normal hint (#1299).
 - Folder workflows can apply changes to source packages named `target`. The conventional Cargo and Maven output directories remain excluded (#1295).
 - Claude quota refresh checks for a project directory before contacting the CLI. A valid project with an expired login still shows sign-in guidance (#1292).
 - If execution cannot start, the plan returns to review with an actionable error. Temporary repository-lock conflicts are retried (#1290).
