@@ -156,13 +156,32 @@ pub fn amend(
         if path.is_empty() {
             return Err("an added path must not be empty".into());
         }
-        if sensitive(&path) {
-            risks.push(format!("{path} is a sensitive path"));
-        } else if broad(&path) {
+        let scope = path.to_lowercase();
+        let paths = &mut amended.tasks[task].paths;
+        let mut replaced_paths = Vec::new();
+        paths.retain(|owned| {
+            let is_descendant = owned
+                .to_lowercase()
+                .strip_prefix(&scope)
+                .is_some_and(|tail| tail.starts_with('/'));
+            if is_descendant {
+                replaced_paths.push(owned.clone());
+            }
+            !is_descendant
+        });
+        if sensitive(&path) || replaced_paths.iter().any(|owned| sensitive(owned)) {
+            risks.push(format!(
+                "{path} is a sensitive path or contains an owned sensitive path"
+            ));
+        } else if broad(&path) || (!path.contains('/') && !replaced_paths.is_empty()) {
             risks.push(format!("{path} would own a whole top-level directory"));
         }
-        amended.tasks[task].paths.push(path.clone());
-        changes.push(json!({"kind":"add_path","path":path}));
+        paths.push(path.clone());
+        changes.push(if replaced_paths.is_empty() {
+            json!({"kind":"add_path","path":path})
+        } else {
+            json!({"kind":"replace_paths","path":path,"replaced_paths":replaced_paths})
+        });
     }
     for id in add_dependencies {
         if !amended.tasks[task].depends_on.contains(id) {

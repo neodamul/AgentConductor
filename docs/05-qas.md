@@ -746,6 +746,8 @@ Trace: R-168 → BG-121 → SF-155 → UC-158 → FR-153/NFR-62 → QAS-164 → 
 A refused startup launch returns the persisted proposal to Ready with the same reviewed plan and the last launch error. Reopening the workspace retains review and the error. A temporary repository lease conflict after acceptance gets at most three retries while no run directory exists. Missing tools require correction and a new approval.
 
 ### QAS-165 A low-risk amendment continues the run and can be undone; others wait for a person
+
+**GitHub #1301.** A parent can consolidate only its task’s own paths. No part of a refused proposal reaches the run. A valid second proposal resumes execution and retains final approval. A repeated refusal, a risky request, or an exhausted budget escalates.
 Given an out-of-scope failure and a coordinator that adds the offending file, the run reaches waiting_approval with the path added and one applied amendment listed; undoing it restores the paths and stops the run; a whole top-level directory, a secrets path, an overlapping path, an unknown dependency and the sixth amendment are not applied and stop the run with a reason.
 Trace: R-169 → BG-121 → SF-156 → UC-159 → FR-154/NFR-63 → QAS-165 → DDR-29 → DD-179. GitHub #149, user, 2026-10-22.
 

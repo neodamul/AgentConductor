@@ -5128,3 +5128,12 @@ Trace: R-160 / UC-150 / QAS-156 / DD-170.
 - [x] Task: render one readable, bounded notice above the composer or approval footer.
 - [x] Verify: pass six UI runtime checks, 14 Rust tests and 57 Python checks. At 960×640, the long reason wraps and scrolls, the task and coordinator hints remain, and the approval-only view keeps the notice.
 - [x] Completed: publish the verified correction for 0.2.34.0.
+
+## #1301 Recover a refused coordinator amendment
+
+Trace: R-169 / UC-159 / QAS-165 / DD-179 / DD-180.
+
+- [x] Plan: trace scope overlap, review application, charter drift and phase pause.
+- [x] Task: coalesce same-task descendants and re-propose one refused amendment without partial application.
+- [x] Verify: pass 54 Rust tests, 57 Python tests and the Room activity and pause checks. Cover parent scopes, cross-task refusal, one re-proposal, no partial application, undo and automatic repair limits.
+- [x] Completed: publish the verified correction for 0.2.34.0.

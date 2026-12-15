@@ -6,12 +6,15 @@ use serde_json::{Value, json};
 /// Applied amendments allowed per run before a person decides.
 pub const BUDGET: usize = 5;
 
-pub(super) enum Outcome {
-    /// The revision carries no amendment.
-    None,
-    Applied,
-    /// A person must decide; the reason is shown and the plan is unchanged.
-    Escalated(String),
+pub(super) struct Prepared {
+    amended: super::guardrail::Amended,
+    drift: usize,
+}
+
+pub(super) struct Refusal {
+    pub revision: usize,
+    pub reason: String,
+    pub retryable: bool,
 }
 
 fn applied_count(store: &Store) -> Result<usize, String> {
@@ -30,69 +33,114 @@ fn identity(task: &str, changes: &[Value], store: &Store) -> Result<String, Stri
     ))
 }
 
-/// Applies the amendment of one revision to `report.plan` when it is low risk and within
-/// budget; otherwise records why a person must decide.
+/// Validate the complete proposal against a draft so a refusal leaves every task unchanged.
+pub(super) fn prepare(
+    report: &Report,
+    store: &Store,
+    proposal: &crate::coordinator::ReviewProposal,
+) -> Result<Result<Vec<Option<Prepared>>, Refusal>, String> {
+    let mut count = applied_count(store)?;
+    let charter = store.optional_document("charter")?;
+    let mut draft = report.plan.clone();
+    let mut prepared = Vec::with_capacity(proposal.revisions.len());
+    for (revision, change) in proposal.revisions.iter().enumerate() {
+        if change.add_paths.is_empty() && change.add_dependencies.is_empty() {
+            prepared.push(None);
+            continue;
+        }
+        let refuse = |reason, retryable| {
+            Ok(Err(Refusal {
+                revision,
+                reason,
+                retryable,
+            }))
+        };
+        if count >= BUDGET {
+            return refuse(
+                format!("the amendment budget of {BUDGET} per run is used up"),
+                false,
+            );
+        }
+        let index = task_index(report, &change.task)?;
+        let amended = match super::guardrail::amend(
+            &draft,
+            index,
+            &change.add_paths,
+            &change.add_dependencies,
+        ) {
+            Ok(amended) => amended,
+            Err(reason) => return refuse(format!("refused by the plan rules: {reason}"), true),
+        };
+        if let Some(risk) = amended.risk {
+            return refuse(risk, false);
+        }
+        let drift = charter
+            .as_ref()
+            .map_or(0, |charter| super::guardrail::drift(charter, &amended.plan));
+        if drift > super::guardrail::DRIFT_LIMIT {
+            return refuse(
+                format!(
+                    "goal_drift: the task scopes would grow by {drift} paths beyond the charter (limit {})",
+                    super::guardrail::DRIFT_LIMIT
+                ),
+                false,
+            );
+        }
+        draft.clone_from(&amended.plan);
+        count += 1;
+        prepared.push(Some(Prepared { amended, drift }));
+    }
+    Ok(Ok(prepared))
+}
+
+pub(super) fn record_refusal(
+    store: &mut Store,
+    change: &crate::coordinator::Revision,
+    reason: &str,
+    retry: bool,
+) -> Result<(), String> {
+    let task = &change.task;
+    let proposed = json!({"add_paths":change.add_paths,"add_dependencies":change.add_dependencies});
+    let id = identity(task, std::slice::from_ref(&proposed), store)?;
+    let (status, detail) = if retry {
+        (
+            "refused",
+            format!("Amendment for task {task} was refused; request one correction"),
+        )
+    } else {
+        (
+            "escalated",
+            format!("Amendment for task {task} needs a person: {reason}"),
+        )
+    };
+    store.record(
+        "amendment",
+        &json!({"id":id,"status":status,"task":task,"proposed":proposed,"reason":reason}),
+        &detail,
+    )?;
+    Ok(())
+}
+
 pub(super) fn apply(
     report: &mut Report,
     store: &mut Store,
     index: usize,
     revision: &crate::coordinator::Revision,
-) -> Result<Outcome, String> {
-    if revision.add_paths.is_empty() && revision.add_dependencies.is_empty() {
-        return Ok(Outcome::None);
-    }
-    let task = report.plan.tasks[index].id.clone();
-    let proposed =
-        json!({"add_paths":revision.add_paths,"add_dependencies":revision.add_dependencies});
-    let escalate = |store: &mut Store, reason: String| -> Result<Outcome, String> {
-        let id = identity(&task, std::slice::from_ref(&proposed), store)?;
-        store.record(
-            "amendment",
-            &json!({"id":id,"status":"escalated","task":task,"proposed":proposed,"reason":reason}),
-            &format!("Amendment for task {task} needs a person: {reason}"),
-        )?;
-        Ok(Outcome::Escalated(reason))
-    };
-    if applied_count(store)? >= BUDGET {
-        return escalate(
-            store,
-            format!("the amendment budget of {BUDGET} per run is used up"),
-        );
-    }
-    let amended = match super::guardrail::amend(
-        &report.plan,
-        index,
-        &revision.add_paths,
-        &revision.add_dependencies,
-    ) {
-        Ok(amended) => amended,
-        Err(reason) => return escalate(store, format!("refused by the plan rules: {reason}")),
-    };
-    if let Some(risk) = amended.risk {
-        return escalate(store, risk);
-    }
-    // DD-180: measured against the charter recorded at the start of the run.
-    let drift = store.optional_document("charter")?.map_or(0, |charter| {
-        super::guardrail::drift(&charter, &amended.plan)
-    });
-    if drift > super::guardrail::DRIFT_LIMIT {
-        return escalate(
-            store,
-            format!(
-                "goal_drift: the task scopes would grow by {drift} paths beyond the charter (limit {})",
-                super::guardrail::DRIFT_LIMIT
-            ),
-        );
-    }
+    prepared: Prepared,
+) -> Result<(), String> {
+    let Prepared { amended, drift } = prepared;
+    let task = &revision.task;
     let previous = json!({"paths":report.plan.tasks[index].paths,"depends_on":report.plan.tasks[index].depends_on});
-    let id = identity(&task, &amended.changes, store)?;
-    report.plan = amended.plan;
+    let id = identity(task, &amended.changes, store)?;
+    // Each prepared plan contains earlier scope changes, not earlier test-command revisions.
+    report.plan.tasks[index].paths = amended.plan.tasks[index].paths.clone();
+    report.plan.tasks[index].depends_on = amended.plan.tasks[index].depends_on.clone();
     store.record(
         "amendment",
         &json!({"id":id,"status":"applied","task":task,"changes":amended.changes,"previous":previous,"reason":revision.feedback,"drift":{"paths_added":drift,"limit":super::guardrail::DRIFT_LIMIT}}),
         &format!("Coordinator amended task {task}: {} (undo restores the earlier plan)", revision.feedback),
     )?;
-    Ok(Outcome::Applied)
+    Ok(())
 }
 
 /// Restores what an applied amendment replaced. The run is left stopped so the operator

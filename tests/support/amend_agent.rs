@@ -22,6 +22,20 @@ fn main() {
         Some("fail") => std::process::exit(3),
         _ => {}
     }
+    if let Some(mode @ ("1301-retry" | "1301-refuse")) = std::env::args().nth(1).as_deref() {
+        let retried = prompt.contains("# Previous reply");
+        if retried {
+            assert!(prompt.contains("two.txt") && prompt.contains("unsafe or overlapping scope"));
+            assert!(!prompt.split("# Previous reply").next().unwrap().contains("should-not-apply.txt"));
+        }
+        let revisions = if retried && mode == "1301-retry" {
+            r#"[{"task":"one.txt","feedback":"Own the repaired package as a unit","add_paths":["src/control"]}]"#
+        } else {
+            r#"[{"task":"one.txt","feedback":"First edit","add_paths":["should-not-apply.txt"]},{"task":"two.txt","feedback":"Second edit","add_paths":["src/control/model.txt"]}]"#
+        };
+        println!(r#"{{"type":"result","payload":{{"verdict":"revise","summary":"Repair task scope","evidence":["agent:one.txt"],"revisions":{revisions}}}}}"#);
+        return;
+    }
     // "drift": the first review adds eight paths, later ones two more (a marker counts rounds).
     if std::env::args().nth(1).as_deref() == Some("drift") {
         let marker = std::path::PathBuf::from(std::env::var_os("AC_DRIFT_MARKER").unwrap());

@@ -40,7 +40,7 @@ function transferDetail(transfer) {
 
 function judgmentEntry(j) {
   const transfer = transferDetail(j.transfer);
-  const el = event(judgmentLabel(j), (j.task ? j.task + ' · ' : '') + (transfer || j.detail), ['deny', 'blocked', 'undecided', 'revise', 'escalated'].includes(j.judgment) ? 'warning' : 'status', j.seq, !transfer);
+  const el = event(judgmentLabel(j), (j.task ? j.task + ' · ' : '') + (transfer || j.detail), ['deny', 'blocked', 'undecided', 'revise', 'refused', 'escalated'].includes(j.judgment) ? 'warning' : 'status', j.seq, !transfer);
   // An applied amendment can be undone once; the run stops for an explicit Resume.
   if (j.kind === 'amendment' && j.judgment === 'applied' && !j.undone) {
     const undo = node('button', () => acMessage("room.amendment_undo"), 'small-button');

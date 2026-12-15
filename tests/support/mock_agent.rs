@@ -169,8 +169,9 @@ fn main() {
             use std::hash::{Hash, Hasher};
             let mut identity = std::collections::hash_map::DefaultHasher::new();
             std::env::current_dir().unwrap().hash(&mut identity);
+            let session_path = path.replace(['/', '\\'], "-");
             println!(
-                "{{\"type\":\"session\",\"session_id\":\"mock-{:x}-{path}\"}}",
+                "{{\"type\":\"session\",\"session_id\":\"mock-{:x}-{session_path}\"}}",
                 identity.finish()
             );
             std::io::stdout().flush().unwrap();
