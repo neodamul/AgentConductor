@@ -1,7 +1,8 @@
 # Release UI end-to-end test plan
 
-Status: **draft for approval** (GitHub #1312). Nothing below is implemented yet. Implementation
-starts only after this plan is approved.
+Status: **draft for approval** (GitHub #1312). Decisions D1–D4 were answered by the user on
+2026-12-16 and are reflected below (section 10). Nothing is implemented yet; implementation starts
+only after the plan is approved.
 
 ## 1. Goal
 
@@ -14,8 +15,8 @@ Every release is currently checked by hand with this walkthrough:
 5. Exercise every feature from the UI.
 
 This plan replaces the manual walkthrough with an automated scenario suite. The suite drives the
-**real UI** against the **real backend** on macOS and Windows. Every release PR runs it, and its
-report blocks the tag when a scenario fails.
+**real UI** against the **real backend** on macOS and Windows. It runs **on request** only, not in
+the release PR CI (D3). When it runs before a release, a failed scenario blocks that tag.
 
 Out of scope:
 
@@ -48,8 +49,9 @@ The plan reuses that seam:
   - It serves `Room::route` on `127.0.0.1` with a random per-run token.
   - It serves the same documents that the native window loads (`ui::document`, with
     `{{APP_VERSION}}` filled in).
-  - It is compiled only with a Cargo feature `e2e`, so the shipped binary does not contain it.
-    This is decision **D1** in section 9.
+  - It lives in the repository but is compiled only with a Cargo feature `e2e` (D1). Release builds
+    never enable the feature, so the shipped binary does not contain it. A source test checks that
+    the release workflow builds without `e2e`.
 - **Runner** (`tests/e2e/run.cjs`, Node). It reuses `tests/design_parity/cdp.cjs`.
   - It launches headless Chrome and opens the harness URL.
   - It injects `window.__acRequest = packet => fetch(...)` before the page scripts run.
@@ -60,12 +62,12 @@ The plan reuses that seam:
 - **Why not drive the native window?**
   - macOS WKWebView has no automation protocol.
   - WebView2 automation would cover Windows only.
-  - The bridge seam covers both platforms with the same scenarios, and CI runs it headless.
+  - The bridge seam covers both platforms with the same scenarios, and it runs headless.
   - Section 3.3 adds a small native-shell check.
 
 ### 3.2 Agents: deterministic fixture CLIs by default, a live lane on request
 
-**Default (CI and local): fixture agents.**
+**Default: fixture agents.**
 
 - Existing fixture CLIs such as `mock_agent`, `planning_schema_agent`, `fail_once_agent`,
   `claude_policy_agent` and `amend_agent` are built as test binaries.
@@ -81,16 +83,17 @@ The plan reuses that seam:
 - Planning, workers, verification, review and merge run as real processes on a real temporary git
   repository. The runs are offline, free and repeatable.
 
-**Optional live lane (`--live claude,codex`).**
+**Optional live lane (`--live`).** It keeps usage as low as possible (D2).
 
-- It uses the real CLIs with the logins already present on the machine.
-- It runs one small goal (two tasks, one docs change and one test) on a throwaway repository,
-  with a time limit and a task limit.
-- Claude runs it locally before tagging. It never runs in CI, because CI has no credentials and
-  must have none.
-- It skips with a clear reason when a CLI is missing or not logged in.
-- Its results are marked `live` in the report.
-- Quota use is decision **D2** in section 9.
+- By default it uses **opencode with a free model** as both coordinator and worker. It needs no paid
+  quota.
+- `--live claude` or `--live codex` runs a paid CLI. Use it only when asked, and then only for the
+  step that needs it.
+- It runs one small goal (two tasks, one docs change and one test) on a throwaway repository, with
+  a time limit, a task limit and a single attempt per task.
+- It runs locally on request and never in CI, because CI has no credentials and must have none.
+- It skips with a clear reason when opencode or the free model is not available.
+- Its results are marked `live` in the report, together with the CLI and model used.
 
 **Isolation.**
 
@@ -108,10 +111,38 @@ The packaged app opens in an isolated home. The check confirms:
 - the window position is restored on the next launch
 - quitting leaves no process behind
 
-On Windows this runs in CI against the packaged zip. On macOS, Claude runs it locally after the
-release build. Nothing else needs the native window, because the main lane covers behavior.
+It runs locally on request against the packaged zip of each platform. Nothing else needs the native
+window, because the main lane covers behavior.
 
-## 4. Scenario list
+## 4. Steps and shortcuts
+
+The normal flow is the reference (D4). It is split into named steps that run in order:
+
+| Step | Covers |
+| --- | --- |
+| `workspace` | S1 or S1b |
+| `agents` | S2 |
+| `goal1-plan` | S3 |
+| `goal1-run` | S4 |
+| `goal1-review` | S5 |
+| `goal2` | S6 |
+| `extras` | S7–S10 |
+
+- **Checkpoint after each step.** When a step passes, the runner saves a checkpoint under
+  `target/e2e-run/<name>/checkpoints/<step>/`: the temporary home, workspace and repository, plus the
+  backend state.
+- **Start from a step.** `node tests/e2e/run.cjs --from goal1-run` restores the checkpoint of the
+  previous step and continues from there. After a stop to fix something, the run resumes at that
+  point instead of starting over.
+- **Run a range.** `--from goal1-run --to goal1-review` runs only those steps.
+- **Missing checkpoint.** If no checkpoint exists, the runner builds the earlier steps quickly with
+  fixture agents, then starts the requested step.
+- **List the steps.** `--list` prints the steps and the checkpoints already saved.
+- **Stale checkpoint.** A checkpoint records the commit it was made on. After a code change it is
+  still used, and the report notes that the run resumed from an older commit. `--fresh` ignores
+  saved checkpoints.
+
+## 5. Scenario list
 
 Each scenario starts from a known fixture state. Every scenario can run alone; `ALL` runs them in
 order and reuses state where the flow does (S3 → S4 → S5 → S6).
@@ -142,7 +173,7 @@ or an exemption with a reason, for example "platform picker, covered by native c
 The runner fails when the dispatcher accepts a kind that the inventory does not list. A new feature
 therefore cannot ship without a scenario, or without an explicit decision to exempt it.
 
-## 5. Implementation outline
+## 6. Implementation outline
 
 | Piece | Location | Notes |
 | --- | --- | --- |
@@ -152,11 +183,12 @@ therefore cannot ship without a scenario, or without an explicit decision to exe
 | Fixture agents | `tests/support/*` (existing) plus a `scripted_agent` mode list | No real network |
 | Stub release feed | Served by the harness | Used by S7 update checks |
 | Coverage inventory | `tests/e2e/coverage.json` plus a Rust test that compares it with the dispatcher | Fails on an uncovered kind |
-| CI job | `platform-validation.yml`, release PRs only | macOS and Windows; follows the batched-CI rule |
+| Step checkpoints | `tests/e2e/lib/checkpoint.cjs` | Save, restore and list per-step state; `--from`, `--to`, `--fresh` |
+| Release-build guard | Rust source test | The release workflow builds without the `e2e` feature |
 
 The 300-line limit for source and test files and the existing layout tests apply to every new file.
 
-## 6. How to run it
+## 7. How to run it
 
 Local (macOS or Windows):
 
@@ -164,20 +196,22 @@ Local (macOS or Windows):
 cargo build --features e2e --tests
 node tests/e2e/run.cjs                  # all scenarios, fixture agents
 node tests/e2e/run.cjs --scenario S4    # one scenario
-node tests/e2e/run.cjs --live claude    # adds the live lane with the installed Claude CLI
+node tests/e2e/run.cjs --from goal1-run # resume from a step's checkpoint
+node tests/e2e/run.cjs --list           # steps and saved checkpoints
+node tests/e2e/run.cjs --live           # adds the live lane with opencode and a free model
 node tests/e2e/run.cjs --keep           # keep the temporary workspace for inspection
 ```
 
-Release flow:
+When it runs:
 
-1. The release PR CI runs the fixture suite on macOS and Windows, next to the existing validation.
-2. Before tagging, Claude runs the live lane locally and runs the macOS native-shell check.
-3. Claude tags the release only when the suite is green. The existing screenshot check still runs
-   right before the tag.
+- Only on request (D3). The release PR CI keeps its current checks and does not run this suite.
+- When asked before a release, Claude runs the fixture suite locally, and the live lane and the
+  native-shell check if requested. A failure blocks that tag until it is fixed and the run resumes
+  from the failed step.
 
 Target time: about 15 minutes per OS for the fixture suite.
 
-## 7. Reporting
+## 8. Reporting
 
 Each run writes `target/e2e-report/<version>-<os>/`:
 
@@ -187,24 +221,25 @@ Each run writes `target/e2e-report/<version>-<os>/`:
 - On failure: the DOM snapshot, the backend `/state` and the temporary workspace path. With
   `--keep`, the workspace is kept.
 
-In CI the report folder is uploaded as a workflow artifact. Claude then posts a short summary to the
-release PR: each scenario's pass or fail, the duration, and links to the artifacts. The live-lane
-result is posted as a separate comment marked `live`. A failed scenario blocks the tag, as a failed
-test does today.
+The report stays local. After a run, Claude reports the result in chat: each step's pass or fail,
+its duration, and the report path. When the run belongs to a release, Claude also posts the summary
+to the release PR, with the live-lane result marked `live`.
 
-## 8. Phases
+## 9. Phases
 
 | Phase | Content | Done when |
 | --- | --- | --- |
-| P1 | Harness, runner, fixture agent scripts; S1, S3, S4, S5 happy path; report | Goal 1 runs end to end through the UI on both operating systems in CI |
+| P1 | Harness, runner, fixture agent scripts; S1, S3, S4, S5 normal flow; step checkpoints and `--from`; report | Goal 1 runs end to end through the UI on both operating systems, and a run resumes from any step |
 | P2 | S1b, S2, S6–S10; coverage inventory and its check | Every dispatcher kind is covered or exempted |
-| P3 | Live lane; native-shell check; PR summary | Used for one real release |
+| P3 | Live lane with opencode free models; native-shell check | Used for one real release |
 
-## 9. Decisions to approve
+## 10. Decisions
 
-| # | Decision | Proposal |
+Answered by the user on 2026-12-16.
+
+| # | Decision | Answer |
 | --- | --- | --- |
-| D1 | Where the harness lives | Behind the Cargo feature `e2e`, so the shipped binary does not include it. The main lane then tests a test build of the same source. The native-shell check covers the packaged binary. |
-| D2 | Live lane quota | Before each release, one small goal per installed CLI, run locally by Claude with a time and task limit. It never runs in CI. |
-| D3 | CI cost | Run the suite on release PRs only, which follows the batched-CI rule. Feature PRs keep the current checks. |
-| D4 | Scope of P1 | Start with the Goal 1 happy path (S1, S3, S4, S5), then widen. |
+| D1 | Where the harness lives | In the repository, behind the Cargo feature `e2e`; release builds do not include it. |
+| D2 | Live lane usage | Use as little quota as possible; run mainly with opencode free models. Paid CLIs only when asked. |
+| D3 | When it runs | Not in the release PR CI. It runs only when someone asks for it. |
+| D4 | Reference flow and restarts | The normal flow is the reference. Script shortcuts start from a chosen step (section 4), so a run stopped for a fix resumes at that point. |
