@@ -19,7 +19,7 @@ const steps = [
       const {dismissAbout, addAgent, editAgent, plan, review} = helpers();
       const p = context.page;
       await dismissAbout(p);
-      await editAgent(p, 'mock', ['task-slow']);
+      await editAgent(p, 'mock', ['task-hold']);
       await addAgent(p, context, {id: 'helper', args: ['task']});
       // The open Goal is the new one from the import step; give it its objective and plan it.
       if (!await p.run(`return visible(q('start-goal'));`)) await p.click('start-tab-workspace', 'step 1 tab');
@@ -30,7 +30,8 @@ const steps = [
       await runState(context, ['running']);
       await p.until(`visible(q('stop')) && !q('stop').disabled`, 'Stop offered while running', 30000);
       await p.click('stop', 'Stop the run');
-      await p.until(`q('decision-dialog').open && visible(q('dialog-reason'))`, 'stop asks for a reason');
+      try { await p.until(`q('decision-dialog').open && visible(q('dialog-reason'))`, 'stop asks for a reason'); }
+      catch (error) { throw Error(`${error.message}; errors: ${JSON.stringify(await p.errors())}; stops: ${await p.run(`return document.querySelectorAll('#stop').length + ' ' + typeof q('stop').onclick + ' dialogs ' + [...document.querySelectorAll('dialog[open]')].map(d => d.id) + ' notice ' + text(q('notice')) + '|' + text(q('start-notice'));`)}`); }
       await p.fill('dialog-reason', 'Checking the plan before it goes on.');
       await p.click('dialog-confirm', 'confirm stop');
       await runState(context, ['stopped']);

@@ -208,10 +208,11 @@ fn main() {
                 );
                 std::process::exit(1);
             }
-            std::thread::sleep(std::time::Duration::from_millis(if mode == "task-slow" {
-                3000
-            } else {
-                500
+            // task-hold: long enough for the e2e walkthrough to stop a running Goal (#1317).
+            std::thread::sleep(std::time::Duration::from_millis(match mode.as_str() {
+                "task-slow" => 3000,
+                "task-hold" => 12000,
+                _ => 500,
             }));
             if path == "fail" {
                 std::process::exit(7);
