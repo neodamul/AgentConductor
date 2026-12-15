@@ -206,9 +206,9 @@ node tests/e2e/run.cjs --keep                # keep the temporary workspace for 
 node tests/e2e/run.cjs --live                # P3: the live lane with opencode and a free model
 ```
 
-A later plain `cargo build` or `cargo test` replaces `target/debug/agentconductor` with a binary
-without the harness; build with `--features e2e` again before a run (the runner says so), or point
-`AC_E2E_BIN` at a harness binary.
+A plain `cargo build` or `cargo test` replaces `target/debug/agentconductor` with a binary without
+the harness, so the runner runs `cargo build --features e2e` first (a no-op when current). Set
+`AC_E2E_BIN` to use another harness binary instead.
 
 When it runs:
 

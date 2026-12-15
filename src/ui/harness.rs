@@ -75,6 +75,13 @@ fn answer(stream: TcpStream, room: &super::Room, token: &str) -> std::io::Result
     } else if !authorized {
         ("403 Forbidden", "text/plain", "token required".to_owned())
     } else if target == "/request" {
+        // The runner reads these lines to see which request kinds the walkthrough really sent.
+        if let Ok(packet) = serde_json::from_slice::<serde_json::Value>(&body) {
+            eprintln!("e2e-kind {}", packet["kind"].as_str().unwrap_or("?"));
+            if let Some(inner) = packet["action"]["kind"].as_str() {
+                eprintln!("e2e-kind {inner}");
+            }
+        }
         let value = room.dispatch(&body).map(|v| v.to_string());
         let reply = match value {
             Ok(value) => serde_json::json!({"ok": true, "value": value}),

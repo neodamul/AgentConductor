@@ -36,6 +36,12 @@ const version = () => {
   return `${cargo}.${hotfix || 0}`;
 };
 
+// Request kinds the harness logged, in order (`e2e-kind <kind>` lines of harness.log).
+const sentKinds = work => {
+  const log = path.join(work, 'harness.log');
+  return fs.existsSync(log) ? [...fs.readFileSync(log, 'utf8').matchAll(/^e2e-kind (\S+)$/gm)].map(m => m[1]) : [];
+};
+
 async function main() {
   const o = options(process.argv.slice(2));
   const names = steps.map(s => s.name);
@@ -57,6 +63,9 @@ async function main() {
     first = 0;
   }
   const binary = process.env.AC_E2E_BIN || path.join(repoRoot, 'target/debug', process.platform === 'win32' ? 'agentconductor.exe' : 'agentconductor');
+  // A plain cargo build or test replaces the binary with one without the harness, so build it each time
+  // (cargo does nothing when it is current).
+  if (!process.env.AC_E2E_BIN) require('node:child_process').execFileSync('cargo', ['build', '-q', '--features', 'e2e'], {cwd: repoRoot, stdio: 'inherit'});
   if (!fs.existsSync(binary)) throw Error(`missing ${binary}; run: cargo build --features e2e`);
   const report = reports.create(path.join(repoRoot, 'target/e2e-report', `${version()}-${process.platform}`),
     {version: version(), os: `${process.platform} ${os.release()}`, commit: store.commit(), agents: o.live ? `live ${o.live}` : 'fixture', resumed});
@@ -64,6 +73,7 @@ async function main() {
   const browser = await launch(findChrome(), {width: 1440, height: 960, scale: 1});
   const context = {work: store.work, repoRoot, live: o.live, binary, data: {}};
   let server = null, failed = null;
+  const kinds = {};
   const open = async () => {
     server = await harness.start(binary, store.work, require('./fixtures.cjs').environment(context));
     await browser.goto(server.url);
@@ -75,6 +85,7 @@ async function main() {
   try {
     for (let i = first; i <= to; i++) {
       const step = steps[i], prerequisite = i < from;
+      const seen = sentKinds(store.work).length;
       await open();
       await report.step(prerequisite ? `${step.name} (prerequisite)` : step.name, async () => {
         const note = await step.run(context);
@@ -83,6 +94,7 @@ async function main() {
         return note;
       }, () => browser.shot());
       await close();
+      kinds[step.name] = sentKinds(store.work).slice(seen);
       store.save(step.name);
       console.log(`passed ${step.name}`);
     }
@@ -93,7 +105,10 @@ async function main() {
     await close();
     await browser.close();
   }
-  const result = report.finish(failed ? 'failed' : 'passed');
+  const coverage = require('./lib/coverage.cjs').check(kinds, path.join(__dirname, 'coverage.json'));
+  if (!failed && coverage.problems.length) failed = Error(coverage.problems.join('; '));
+  const result = report.finish(failed ? 'failed' : 'passed', {coverage: coverage.summary, kinds});
+  console.log(`coverage: ${coverage.summary}`);
   console.log(`${result.result}: ${result.steps.filter(s => s.status === 'passed').length}/${result.steps.length} steps · report ${path.join(report.dir, 'report.html')}`);
   if (failed) {
     if (result.steps.length) console.log(`resume after a fix: node tests/e2e/run.cjs --from ${result.steps.at(-1).step.replace(' (prerequisite)', '')}`);
