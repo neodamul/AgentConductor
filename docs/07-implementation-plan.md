@@ -5112,3 +5112,10 @@ Trace: R-145 / UC-135 / QAS-56 / DD-154.
 - [x] Task: reproduce the login-first behavior with a deterministic signed-out CLI, then validate the project first.
 - [x] Verify: pass 22 local tests covering quota and layout, including empty, missing, non-directory and valid project paths. The authenticated-provider test was not run.
 - [x] Completed: publish the verified correction for the 0.2.34.0 milestone.
+
+## Stable release 0.2.34.0
+
+- [x] Plan: confirm the milestone has no open issues and retain the published 0.2.33.1 tag.
+- [x] Task: prepare the version, changelog, README, bilingual offline manuals and nine current UI images.
+- [ ] Verify: validate the exact tagged source and macOS and Windows packages.
+- [ ] Completed: confirm stable publication, verify downloaded checksums and bundled manuals, and clean temporary files.

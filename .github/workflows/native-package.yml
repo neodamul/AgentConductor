@@ -13,7 +13,8 @@ jobs:
       fail-fast: false
       matrix:
         os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    # Use the macOS 15 arm64 runner verified for the last stable release.
+    runs-on: ${{ matrix.os == 'macos-latest' && 'macos-15' || matrix.os }}
     timeout-minutes: 25
     env:
       CARGO_TERM_COLOR: never
