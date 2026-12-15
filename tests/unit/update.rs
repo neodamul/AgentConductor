@@ -1,4 +1,5 @@
-use super::{current_with_suffix, rebuilt, release_from, version, version_for};
+use super::rebuild::rebuilt;
+use super::{current_with_suffix, release_from, version, version_for};
 
 #[test]
 fn company_suffix_is_added_only_for_a_valid_local_label() {
