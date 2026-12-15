@@ -5166,9 +5166,18 @@ Trace: DD-32 / DD-177.
 - [x] Verify: the activity regression fails before the fix; a long input stays parseable; Room activity and decision checks pass.
 - [x] Completed: ship in 0.2.35.0.
 
+## #1314 Keep a new agent's default fallback out of its own quota group
+
+Trace: R-26.
+
+- [x] Plan: a new agent's default fallback (#1052) must pass the quota-group rule it is saved under.
+- [x] Task: an untouched default in the new agent's own quota group moves to another group, or to none.
+- [x] Verify: the new agent-dialog regression fails before the fix; the #1052 fallback and agent card checks pass.
+- [x] Completed: ship in 0.2.35.0.
+
 ## 0.2.35.0 release preparation
 
-- [x] Plan: release #1305 (PR #1307), #1306 (PR #1308), #1310 (PR #1311) and the unpublished 0.2.34.0 changes, milestone 0.2.35.0.
+- [x] Plan: release #1305 (PR #1307), #1306 (PR #1308), #1310 (PR #1311), #1314 (PR #1315) and the unpublished 0.2.34.0 changes, milestone 0.2.35.0.
 - [x] Task: Cargo.toml is 0.2.35 with an empty hotfix.txt; CHANGELOG, README and manuals name 0.2.35.0; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
 - [ ] Complete: merge, tag v0.2.35.0 and publish.

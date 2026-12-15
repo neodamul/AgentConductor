@@ -1,4 +1,4 @@
-Recaptured the nine public UI views for 0.2.35.0 (release preparation, #1305, #1306, #1310) from the current product interface with deterministic sample data. Browser renders use local fixtures and no live agent or project.
+Recaptured the nine public UI views for 0.2.35.0 (release preparation, #1305, #1306, #1310, #1314) from the current product interface with deterministic sample data. Browser renders use local fixtures and no live agent or project.
 Confirmed after #1299: the release gallery shows active or completed work, so it never displays the pause notice. The dedicated Room regression covers the paused and resumed views.
 Recaptured the nine public UI views for 0.2.34.0 from the current product interface with deterministic sample data. Verified the fixed title and actions in the agent profile and MCP dialogs. Browser renders use local fixtures and no live agent or project.
 
