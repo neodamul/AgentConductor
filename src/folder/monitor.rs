@@ -38,13 +38,18 @@ fn owned_names(
             Err(e) => return Err(e.to_string()),
         };
         if metadata.is_dir() {
+            let target_output = has_target_build_manifest(&path);
             for entry in fs::read_dir(&path).map_err(|e| e.to_string())? {
                 let entry = entry.map_err(|e| e.to_string())?;
                 let name = entry
                     .file_name()
                     .into_string()
                     .map_err(|_| "project paths must be UTF-8")?;
-                if excluded(&name)
+                let build_output = target_output
+                    && name.eq_ignore_ascii_case("target")
+                    && entry.file_type().is_ok_and(|kind| kind.is_dir());
+                if excluded_name(&name)
+                    || build_output
                     || entry.path().is_dir() && entry.path().join(crate::slugs::MARKER).is_file()
                 {
                     continue;

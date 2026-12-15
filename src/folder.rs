@@ -27,13 +27,38 @@ pub struct Source {
 }
 
 pub fn excluded(name: &str) -> bool {
+    name.eq_ignore_ascii_case("target") || excluded_name(name)
+}
+
+pub(crate) fn excluded_path(root: &Path, path: &str) -> bool {
+    let mut parent = root.to_path_buf();
+    let mut components = path.split('/').peekable();
+    while let Some(name) = components.next() {
+        if excluded_name(name) {
+            return true;
+        }
+        let output_name = name.eq_ignore_ascii_case("target") && has_target_build_manifest(&parent);
+        parent.push(name);
+        if output_name && (components.peek().is_some() || parent.is_dir()) {
+            return true;
+        }
+    }
+    false
+}
+
+fn has_target_build_manifest(dir: &Path) -> bool {
+    ["Cargo.toml", "pom.xml"].iter().any(|name| {
+        fs::symlink_metadata(dir.join(name)).is_ok_and(|meta| ordinary(&meta) && meta.is_file())
+    })
+}
+
+fn excluded_name(name: &str) -> bool {
     let name = name.to_ascii_lowercase();
     matches!(
         name.as_str(),
         ".git"
             | ".agentconductor"
             | "node_modules"
-            | "target"
             | ".venv"
             | "venv"
             | "__pycache__"
@@ -198,7 +223,7 @@ impl Source {
             || relative
                 .components()
                 .any(|c| !matches!(c, Component::Normal(_)))
-            || path.split('/').any(excluded)
+            || excluded_path(&self.original, path)
         {
             return Err("unsafe or excluded folder change path".into());
         }

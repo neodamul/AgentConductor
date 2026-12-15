@@ -24,3 +24,11 @@ candidate snapshot excludes root CLI runtime configuration. A Git baseline
 checks the operator's working tree and index and excludes only untracked files under the root CLI configuration directories. Tracked or staged CLI changes still block planning. Baseline commits preserve that distinction (#1207). It uses the same Git status
 as the baseline dialog and names the first 20 changed paths and the remaining
 count, without reporting file contents.
+
+## Build outputs named target
+
+[#1295](https://github.com/neodamul/AgentConductor/issues/1295) showed why folder exclusions
+need project context. Reserve the default `target/` output directory beside a regular
+`Cargo.toml` or `pom.xml`, including nested modules. A Java package or ordinary source
+directory named `target` remains eligible. Derive the Git exclusions from the same inventory
+that feeds planning, and apply the policy when checking task-owned and candidate paths.

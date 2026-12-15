@@ -5094,3 +5094,12 @@ Trace: R-217 / BG-172 / SF-205 / UC-209 / QAS-216 / DD-233.
 - [x] Task: add a failing scroll and cancel regression, then apply the shared shell to the app and approved preview.
 - [x] Verify: pass 81 compact geometry and cancellation cases, 12 preview structure checks, 220 popup parity comparisons across two themes and widths, and 24 focused Rust tests.
 - [x] Completed: publish the verified change in PR #1294 and record the design decision in the wiki.
+
+## #1295 Preserve nested target source paths in folder mode
+
+Trace: R-124 / UC-114 / QAS-120 / DD-133.
+
+- [x] Plan: trace exclusions across the snapshot, external Git history and apply paths.
+- [x] Task: reproduce the failure and scope target exclusions to Cargo and Maven project directories.
+- [x] Verify: pass 31 local tests, including shared and worktree approval, Cargo and Maven outputs, Python and Gradle sources, and a regular target file.
+- [x] Completed: publish the verified fix and record the path policy in the ordinary-folders wiki.
