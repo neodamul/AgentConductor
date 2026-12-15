@@ -27,8 +27,6 @@ async function addAgent(p, context, {id, args, provider = 'custom'}) {
     await p.until(`q('start-executable').value.trim() !== '' && q('start-args').value.trim().startsWith('[')`, `${provider} executable found`, 30000);
     await p.run(`q('start-args').value = JSON.stringify([...JSON.parse(q('start-args').value), ...arg]); return true;`, args);
   }
-  // A new profile defaults its fallback to an existing agent; the fixtures share one quota group.
-  await p.choose('start-fallback-agent', '');
   await p.click('start-agent-apply', `save agent ${id}`);
   try { await p.until(`!q('start-agent-dialog').open`, `agent ${id} saved`); }
   catch (error) { throw Error(`${error.message}; dialog says: ${await p.text('start-agent-error')}`); }

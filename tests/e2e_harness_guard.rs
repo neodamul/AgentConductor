@@ -44,6 +44,6 @@ fn the_release_binary_has_no_harness_command() {
         !before[gate..].contains("=> Some("),
         "the e2e gate must sit directly on the ui-harness arm"
     );
-    let ui = fs::read_to_string("src/ui.rs").unwrap();
+    let ui = fs::read_to_string("src/ui.rs").unwrap().replace("\r\n", "\n");
     assert!(ui.contains("#[cfg(feature = \"e2e\")]\npub mod harness;"));
 }
