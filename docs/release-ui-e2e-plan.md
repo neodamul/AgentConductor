@@ -197,7 +197,8 @@ The 300-line limit for source and test files and the existing layout tests apply
 
 ## 7. How to run it
 
-Local (macOS or Windows):
+Local (macOS or Windows). Needs Rust (`cargo`, `rustc`), Node.js, git and Chrome or Edge; on another
+machine `git pull` on `main` is enough, then:
 
 ```bash
 cargo build --features e2e
