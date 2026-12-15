@@ -36,7 +36,7 @@ const{findChrome,launch}=require('./design_parity/cdp.cjs');
     SIM.reply.chat=()=>({id:'completed-question',kind:'chat'});
     q('start-chat-input').value='Explain this completed Goal';q('start-chat-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
     await until(()=>SIM.log.some(e=>e.kind==='chat'));check('chat does not mutate Goal',SIM.home.run_state==='completed');q('start-chat-close').click();
-    q('start-tab-tasks').click();await until(()=>document.body.classList.contains('on-run')&&q('send-feedback').disabled);
+    q('start-tab-tasks').click();/* #1322: Room controls start disabled, so wait for the read-only lock itself. */await until(()=>document.body.classList.contains('on-run')&&q('send-feedback').dataset.goalReadonly==='true');
     for(const id of ['send-feedback','reassign','set-model','schedule','resume','recover','stop','approve','reject','merge','review-revise','tool-decision-allow','tool-decision-deny']){
      const n=q(id);check('Room mutation locked '+id,n.disabled);check('Room reason '+id,!!n.title);
     }
