@@ -151,6 +151,10 @@ fn slugs_travel_as_verified_archives() {
         .map(|s| s["slug"].as_str().unwrap().to_string())
         .collect();
     assert_eq!(names, ["healthcheck_feature", "interval_adjust"]);
+    // GitHub #1318: B's own open Goal stays open; the exporter's active Goal is only listed.
+    let config = &snapshot(&b)["config"];
+    assert!(config["active_slug"].is_null(), "{config}");
+    assert_eq!(config["goal"], "local goal");
     drop((a, b));
     std::fs::remove_dir_all(root).unwrap();
 }

@@ -208,9 +208,7 @@ impl Startup {
             .map(|(_, _, s)| s)
             .chain(local)
             .collect();
-        if let Some(active) = value["active_slug"].as_str() {
-            next.config.active_slug = Some(active.into());
-        }
+        // GitHub #1318: the open Goal stays local like its text; imported Goals are only listed.
         // DD-58: keep a plan only if what it was reviewed against is unchanged.
         let keep = next.config.repository == saved.config.repository
             && serde_json::to_value(next.config.workspace_mode).ok()

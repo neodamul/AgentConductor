@@ -70,7 +70,9 @@ fn a_bad_second_goal_archive_cannot_replace_the_first_goal_and_clean_export_impo
     assert!(destination.join("first.bak/local-notes.md").is_file());
     assert!(destination.join("second").is_dir());
     let after = snapshot(&b)["config"].clone();
-    assert_eq!(after["active_slug"], "second");
+    // GitHub #1318: B's open Goal and its text stay local; "second" is listed, not opened.
+    assert_eq!(after["active_slug"], "first");
+    assert_eq!(after["goal"], "Keep the previous goal");
     assert_eq!(after["repository"], json!(destination));
     drop((a, b));
     fs::remove_dir_all(root).unwrap();
