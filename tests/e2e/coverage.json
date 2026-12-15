@@ -1,0 +1,314 @@
+{
+ "note": "GitHub #1312 plan 4.1: every request kind the backend accepts. step = sent and checked by that walkthrough step; exempt = reason it is not driven; planned = scenario that will cover it.",
+ "kinds": {
+  "about_seen": {
+   "step": "agents"
+  },
+  "about_status": {
+   "step": "agents"
+  },
+  "action": {
+   "step": "goal1-review"
+  },
+  "agent_sessions": {
+   "step": "agents"
+  },
+  "apply_update": {
+   "planned": "S7"
+  },
+  "approve": {
+   "step": "goal1-review"
+  },
+  "baseline_status": {
+   "step": "goal1-plan"
+  },
+  "briefing": {
+   "planned": "S7"
+  },
+  "bug_report_files": {
+   "planned": "S7"
+  },
+  "cache_clear": {
+   "planned": "S7"
+  },
+  "cache_preview": {
+   "planned": "S7"
+  },
+  "catalog": {
+   "planned": "S2"
+  },
+  "chat": {
+   "planned": "S7"
+  },
+  "chat_history": {
+   "step": "agents"
+  },
+  "chat_reset": {
+   "planned": "S7"
+  },
+  "check_update": {
+   "step": "agents"
+  },
+  "clean_sessions": {
+   "planned": "S4"
+  },
+  "close_window": {
+   "exempt": "closes the native window; checked by the native-shell check (plan 3.3)"
+  },
+  "commit_baseline": {
+   "planned": "S2"
+  },
+  "coordinator": {
+   "step": "goal1-run"
+  },
+  "coordinator_request": {
+   "planned": "S4"
+  },
+  "create_slug": {
+   "planned": "S3"
+  },
+  "create_workspace": {
+   "planned": "S1b"
+  },
+  "delete_goal": {
+   "planned": "S2"
+  },
+  "delete_workspace": {
+   "planned": "S1b"
+  },
+  "discard_update_job": {
+   "planned": "S7"
+  },
+  "discover": {
+   "planned": "S2"
+  },
+  "draft": {
+   "planned": "S3"
+  },
+  "edit": {
+   "planned": "S3"
+  },
+  "effort": {
+   "planned": "S4"
+  },
+  "evidence": {
+   "step": "goal1-run"
+  },
+  "export_settings": {
+   "planned": "S2"
+  },
+  "forget_workspace": {
+   "planned": "S1b"
+  },
+  "goal_folder": {
+   "planned": "S2"
+  },
+  "goal_result": {
+   "step": "goal1-review"
+  },
+  "goal_usage": {
+   "planned": "S2"
+  },
+  "home": {
+   "step": "goal3-phases"
+  },
+  "ignore_os_files": {
+   "planned": "S2"
+  },
+  "import_settings": {
+   "planned": "S2"
+  },
+  "manual_document": {
+   "planned": "S7"
+  },
+  "mcp_apply": {
+   "planned": "S2"
+  },
+  "mcp_discover": {
+   "planned": "S2"
+  },
+  "mcp_preview": {
+   "planned": "S2"
+  },
+  "mcp_save": {
+   "planned": "S2"
+  },
+  "mcp_source_suggestions": {
+   "step": "workspace"
+  },
+  "merge": {
+   "step": "goal1-review"
+  },
+  "messenger": {
+   "planned": "S2"
+  },
+  "model": {
+   "planned": "S4"
+  },
+  "native_callback": {
+   "planned": "S4"
+  },
+  "new_goal": {
+   "step": "goal2"
+  },
+  "next_phase": {
+   "planned": "S6"
+  },
+  "open_chat_link": {
+   "planned": "S7"
+  },
+  "open_run": {
+   "step": "goal1-run"
+  },
+  "open_workspace": {
+   "planned": "S1b"
+  },
+  "optimize_goal": {
+   "planned": "S3"
+  },
+  "pick_executable": {
+   "exempt": "native file dialog; the agent dialog takes a typed path in the walkthrough"
+  },
+  "pick_file": {
+   "exempt": "native file dialog; the picker answers from AGENTCONDUCTOR_PICK_FILE (src/ui/picker.rs), covered with S3 plan import"
+  },
+  "pick_folder": {
+   "step": "workspace"
+  },
+  "prepare": {
+   "step": "goal1-plan"
+  },
+  "preview_settings": {
+   "planned": "S2"
+  },
+  "quota": {
+   "planned": "S4"
+  },
+  "read_plan": {
+   "planned": "S3"
+  },
+  "reassign": {
+   "planned": "S4"
+  },
+  "recover": {
+   "planned": "S5"
+  },
+  "reject": {
+   "planned": "S5"
+  },
+  "release_notes": {
+   "planned": "S7"
+  },
+  "render_markdown": {
+   "step": "goal3-phases"
+  },
+  "report_bug": {
+   "planned": "S7"
+  },
+  "resolve_executable": {
+   "step": "agents"
+  },
+  "resume": {
+   "step": "goal4-revise"
+  },
+  "revise": {
+   "step": "goal4-revise"
+  },
+  "save": {
+   "step": "workspace"
+  },
+  "save_auto_merge": {
+   "step": "goal3-phases"
+  },
+  "save_messenger": {
+   "planned": "S2"
+  },
+  "save_plan_rules": {
+   "planned": "S2"
+  },
+  "save_profiles": {
+   "step": "agents"
+  },
+  "saved_workspaces": {
+   "planned": "S1b"
+  },
+  "schedule": {
+   "planned": "S4"
+  },
+  "scope_failure": {
+   "planned": "S5"
+  },
+  "scope_preview": {
+   "planned": "S5"
+  },
+  "scope_recovery": {
+   "planned": "S5"
+  },
+  "select_goal": {
+   "planned": "S2"
+  },
+  "set_language": {
+   "step": "settings"
+  },
+  "set_signal_transport": {
+   "step": "settings"
+  },
+  "set_theme": {
+   "step": "settings"
+  },
+  "set_update_settings": {
+   "step": "settings"
+  },
+  "signal_transport": {
+   "step": "settings"
+  },
+  "snapshot": {
+   "step": "agents"
+  },
+  "start": {
+   "step": "goal1-run"
+  },
+  "stop": {
+   "planned": "S4"
+  },
+  "stop_planning": {
+   "planned": "S3"
+  },
+  "stop_session": {
+   "planned": "S4"
+  },
+  "switch_workspace": {
+   "planned": "S1b"
+  },
+  "task": {
+   "step": "goal1-review"
+  },
+  "test_messenger": {
+   "planned": "S2"
+  },
+  "tool_approve": {
+   "planned": "S4"
+  },
+  "tool_refresh": {
+   "planned": "S4"
+  },
+  "tool_reject": {
+   "planned": "S4"
+  },
+  "undo_amendment": {
+   "planned": "S4"
+  },
+  "update_settings": {
+   "step": "agents"
+  },
+  "update_status": {
+   "step": "goal1-plan"
+  },
+  "workspace_briefing": {
+   "planned": "S7"
+  },
+  "workspaces": {
+   "step": "agents"
+  }
+ }
+}

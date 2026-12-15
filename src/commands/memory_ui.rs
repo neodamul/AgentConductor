@@ -123,6 +123,8 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
                 Ok(())
             })())
         }
+        #[cfg(feature = "e2e")]
+        [c, rest @ ..] if c == "ui-harness" => Some(agentconductor::ui::harness::command(rest)),
         [command, root] if command == "ui-new" => Some((|| {
             let exe = std::env::current_exe().map_err(|e| e.to_string())?;
             let room = agentconductor::ui::Room::startup(Path::new(root), &exe)?;
