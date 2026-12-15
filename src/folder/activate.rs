@@ -54,7 +54,7 @@ pub(crate) fn external_metadata(project: &Path) -> Result<Option<PathBuf>, Strin
 
 fn exclusions(project: &Path, reviewed: Option<&Source>) -> Result<String, String> {
     let mut text = String::from(
-        "# AgentConductor local runtime exclusions\n.agentconductor/\nnode_modules/\ntarget/\n.venv/\nvenv/\n__pycache__/\n.ssh/\n.aws/\n.env\n.env.*\n.DS_Store\nThumbs.db\ndesktop.ini\n._*\n",
+        "# AgentConductor local runtime exclusions\n.agentconductor/\nnode_modules/\n.venv/\nvenv/\n__pycache__/\n.ssh/\n.aws/\n.env\n.env.*\n.DS_Store\nThumbs.db\ndesktop.ini\n._*\n",
     );
     let files = scan_with_ignored(project, |path| {
         // A line-based Git exclude cannot represent a name containing a newline.

@@ -15,7 +15,7 @@ pub(super) fn stray_files(git: &Repository, plan: &Plan) -> Result<Vec<String>, 
         .split('\0')
         .filter(|path| !path.is_empty())
         // Secrets, build outputs and app folders are never project deliverables to move.
-        .filter(|path| !path.split('/').any(crate::folder::excluded))
+        .filter(|path| !crate::folder::excluded_path(&git.root, path))
         .filter(|path| {
             !scopes
                 .iter()

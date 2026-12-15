@@ -281,3 +281,6 @@ async fn a_new_agent_cli_config_does_not_block_approval_or_merge() {
 
 #[path = "folder_workflow/coverage_contract.rs"]
 mod coverage_contract;
+
+#[path = "folder_workflow/target_sources.rs"]
+mod target_sources;
