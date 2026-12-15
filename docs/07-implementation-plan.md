@@ -5092,5 +5092,5 @@ Trace: R-217 / BG-172 / SF-205 / UC-209 / QAS-216 / DD-233.
 
 - [x] Plan: inventory the 27 centered popups and identify slide-overs separately.
 - [x] Task: add a failing scroll and cancel regression, then apply the shared shell to the app and approved preview.
-- [ ] Verify: test compact window geometry, cancellation, design parity and existing dialog behavior.
-- [ ] Completed: merge the verified change and record the design decision in the wiki.
+- [x] Verify: pass 81 compact geometry and cancellation cases, 12 preview structure checks, 220 popup parity comparisons across two themes and widths, and 24 focused Rust tests.
+- [x] Completed: publish the verified change in PR #1294 and record the design decision in the wiki.
