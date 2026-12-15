@@ -126,7 +126,9 @@ The normal flow is the reference (D4). It is split into named steps that run in 
 | `goal1-run` | S4: approve and run; every task done |
 | `goal1-review` | S5: approve, merge, finished result; `main` holds the change |
 | `goal2` | S3/S6: edit the worker on its card, add a second Goal, run it to merge |
-| `extras` | S7–S10 (P2) |
+| `settings` | S7: Korean and dark theme from Settings, and back |
+| `update` | S7: the update dialog against a local release feed: up to date, then a newer release |
+| later steps | S1b, S2, S7 rest, S8–S10 (P2) |
 
 The agents come before the workspace form because the form's coordinator choice lists registered
 agents. The steps live in `tests/e2e/steps.cjs`.
@@ -241,7 +243,9 @@ to the release PR, with the live-lane result marked `live`.
 | P2 | S1b, S2, S6–S10; coverage inventory and its check | Every dispatcher kind is covered or exempted |
 | P3 | Live lane with opencode free models; native-shell check | Used for one real release |
 
-Status: P1 is implemented and passes on macOS. The Windows run and P2/P3 are open.
+Status: P1 is implemented and passes on macOS. P2 has started: the coverage inventory and its checks,
+the S7 `settings` and `update` steps, and an offline `curl` (`tests/support/e2e_curl.rs`) that serves the
+release feed and refuses every other request. The Windows run, the rest of P2 and P3 are open.
 
 ## 10. Decisions
 

@@ -139,4 +139,6 @@ const steps = [
   },
 ];
 
+steps.push(...require('./steps_extras.cjs').steps);
+
 module.exports = {steps};

@@ -248,19 +248,19 @@
    "planned": "S2"
   },
   "set_language": {
-   "planned": "S7"
+   "step": "settings"
   },
   "set_signal_transport": {
-   "planned": "S7"
+   "step": "settings"
   },
   "set_theme": {
-   "planned": "S7"
+   "step": "settings"
   },
   "set_update_settings": {
-   "planned": "S7"
+   "step": "settings"
   },
   "signal_transport": {
-   "planned": "S7"
+   "step": "settings"
   },
   "snapshot": {
    "step": "agents"

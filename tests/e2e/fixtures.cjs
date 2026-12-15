@@ -22,19 +22,31 @@ function repository(work) {
 }
 
 // The deterministic agent of the backend tests: `plan` answers as coordinator, `task` writes its owned file.
-function agent(context) {
-  const out = path.join(context.work, 'bin', exe('mock_agent'));
+function agent(context) { return compiled(context, 'tests/support/mock_agent.rs', 'mock_agent'); }
+
+function compiled(context, source, name) {
+  const out = path.join(context.work, 'bin', exe(name));
   if (!fs.existsSync(out)) {
     fs.mkdirSync(path.dirname(out), {recursive: true});
-    execFileSync('rustc', [path.join(context.repoRoot, 'tests/support/mock_agent.rs'), '-o', out], {stdio: 'inherit'});
+    execFileSync('rustc', [path.join(context.repoRoot, source), '-o', out], {stdio: 'inherit'});
   }
   return out;
 }
 
-// The native pickers answer from these variables (src/ui/picker.rs), so no OS dialog opens.
-function environment(context) {
-  const repo = repository(context.work);
-  return {AGENTCONDUCTOR_PICK_FOLDER: repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context)};
+// The release feed the update check reads: by default the running version, so the app is up to date.
+function feed(context, release) {
+  const file = path.join(context.work, 'feed.json');
+  if (release || !fs.existsSync(file)) fs.writeFileSync(file, JSON.stringify(release || {tag_name: `v${context.version}`, assets: [], body: ''}));
+  return file;
 }
 
-module.exports = {repository, agent, environment, git};
+// The native pickers answer from these variables (src/ui/picker.rs), so no OS dialog opens; `curl`
+// on PATH is the fixture that serves the release feed and refuses every other request.
+function environment(context) {
+  const repo = repository(context.work);
+  compiled(context, 'tests/support/e2e_curl.rs', 'curl');
+  return {AGENTCONDUCTOR_PICK_FOLDER: repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context), AC_E2E_FEED: feed(context),
+    PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
+}
+
+module.exports = {repository, agent, environment, feed, git};
