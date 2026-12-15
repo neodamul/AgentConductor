@@ -11,6 +11,7 @@ This release also delivers the 0.2.34.0 changes below; 0.2.34.0 was not publishe
 - A coordinator failure the run has already moved past is shown as an earlier report and starts folded, so it no longer appears as the current error beside the running phase status (#1305).
 - The phase status card above the activity can be folded to its title line (#1305).
 - The update check offers a re-released version when its package was built from a different commit, and installs it like any other update (#1306).
+- Tool request rows and the coordinator's allow or deny rows show the command or path, with the full input in a folded detail. Long commands are no longer shown as an empty `Bash()` (#1310).
 
 ## v0.2.34.0
 
