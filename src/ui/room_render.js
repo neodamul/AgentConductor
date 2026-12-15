@@ -73,6 +73,8 @@ function renderSnapshot() {
   renderReviewFooter(r);renderVerifyFooter(r);renderVerificationHandoff(snapshot);renderGoalInfo(r);renderRunRecovery(r);renderQuota(a);renderTools();{const g=document.querySelector('.gates-nav');$('open-review').hidden=!['waiting_approval','approved','completed','rejected'].includes(r.state);$('open-tools').hidden=Number($('tool-count').textContent)===0;g.hidden=[...g.querySelectorAll('button')].every(b=>b.hidden);}acStatusRepository.render($('connection').parentElement,window.acRepositoryIdentity);AC_I18N.bind($('connection'),()=>((typeof AC_WAIT!=='undefined'&&AC_WAIT.text())||acMessage("room.connected_local_run")));
   globalThis.acGoalReadOnly?.room(snapshot);
 }
+// GitHub #1310: the whole command or path behind a tool line, for the folded detail; null when the line already shows it.
+function toolInput(input){const i=input&&typeof input==='object'?input:{};const full=i.command??i.file_path??i.filePath??i.path??i.pattern??i.url??i.query;const text=typeof full==='string'?full:Object.keys(i).length?JSON.stringify(i,null,2):'';return text.includes('\n')||text.length>200?text:null;}
 function toolLine(name,input){const i=input&&typeof input==='object'?input:{};const arg=i.command??i.file_path??i.filePath??i.path??i.pattern??i.url??i.query??'';return `● ${name}(${String(arg).split('\n')[0].slice(0,200)})`+(i.description&&i.command?`\n  ${i.description}`:'');}
 function transcript(e) {
   const raw=e.payload&&typeof e.payload==='object'?e.payload:{},out=[],add=(label,text,cls='',markdown=false)=>out.push({label,text:String(text??''),cls,markdown});
@@ -97,6 +99,8 @@ function transcript(e) {
       else if(it.type==='error')add(acMessage(e.kind==='warning'?"room.cli_warning":"room.error"),it.message,e.kind==='warning'?'warning':'error');
       break;
     case 'text':if(raw.part?.text)add(acMessage("room.agent"),raw.part.text,'',true);break;
+    // GitHub #1310: a permission request names the tool and what it would run.
+    case 'control_request':{const q=raw.request||{},hook=q.subtype==='hook_callback',name=hook?q.input?.tool_name:q.tool_name,input=hook?q.input?.tool_input:q.input;if(name){add(acMessage("room.tool_request"),toolLine(name,input),'tool');out.at(-1).detail=toolInput(input);}break;}
     case 'tool_use':{const st=raw.part?.state||{};add(acMessage("room.tool"),toolLine(raw.part?.tool||'tool',st.input),'tool');if(st.output)add(acMessage("room.result"),clipLines(st.output),'result');break;}
     case 'retry':add(acMessage('room.provider_retry',{value1:raw.attempt??'?'}),acMessage('room.provider_retry_detail',{value1:raw.error?.message||acMessage('room.error'),value2:raw.nextRetryAt?new Date(raw.nextRetryAt).toLocaleTimeString():'—'})+(providerUnreachable(raw.error)?'\n'+acMessage('room.provider_unreachable'):''),'warning');break;
     case 'step_start':case 'step_finish':case 'turn.started':case 'rate_limit_event':break;
@@ -190,7 +194,7 @@ function renderTask(data) {
         timeline.push(activityRow(provider+last+':thinking',at,event(acMessage("room.thinking_updates",{value1:count}),acMessage("room.thinking_quiet"),'muted')));
       } else {
         const e = x.event;
-        transcript(e).forEach((entry,i) => timeline.push(activityRow(provider+e.seq+':'+i,e.at,event(entry.label,entry.text,entry.cls,undefined,entry.markdown))));
+        transcript(e).forEach((entry,i) => timeline.push(activityRow(provider+e.seq+':'+i,e.at,event(entry.label,entry.text,entry.cls,undefined,entry.markdown,entry.detail))));
       }
     }
     for (const d of data.decisions||[])timeline.push(activityRow('tool:'+(d.seq??d.decided_ms),d.at||d.decided_ms,decisionEntry(d),true));
@@ -249,12 +253,18 @@ function syncInstructionFold(text){const box=$('task-instruction'),toggle=$('tas
 
 
 function decisionEntry(d) {
-  let input={};try{input=JSON.parse(d.input);}catch{}
+  let input={};try{input=JSON.parse(d.input);}catch{
+    // Records before #1310 clipped the serialized input; recover the leading command or path.
+    const m=typeof d.input==='string'&&/"(command|file_path|filePath|path)":"((?:[^"\\]|\\.)*)/.exec(d.input);
+    if(m)try{input={[m[1]]:JSON.parse('"'+m[2]+'"')};}catch{}
+  }
   const label=d.allow===true?acMessage("room.coordinator_allowed"):d.allow===false?acMessage("room.coordinator_denied"):acMessage("room.coordinator_could_not_decide");
-  return event(label,`${toolLine(d.tool,input)}\n${d.reason||d.error||''}`,d.allow===true?'status':'warning');
+  return event(label,`${toolLine(d.tool,input)}\n${d.reason||d.error||''}`,d.allow===true?'status':'warning',undefined,false,toolInput(input));
 }
 function narrative(text, cls='') { return window.acMarkdown.set(node('div', undefined, cls), text); }
-function event(label,text,cls='',seq,markdown=false) {
+function event(label,text,cls='',seq,markdown=false,detail=null) {
   // GitHub #607: like the mock's `.ev` row: the number (or range) column first, then the title and its detail.
-  const el=node('article',undefined,'event '+cls);el.append(node('code',seq===undefined?'':/^\d\d:\d\d$/.test(seq)?seq:'#'+seq,'event-seq'));const body=node('div',undefined,'event-body');const head=node('div',undefined,'event-head');head.append(node('span',label));body.append(head,markdown?narrative(text,'event-text'):node('p',text,'event-text'));el.append(body);return el;
+  const el=node('article',undefined,'event '+cls);el.append(node('code',seq===undefined?'':/^\d\d:\d\d$/.test(seq)?seq:'#'+seq,'event-seq'));const body=node('div',undefined,'event-body');const head=node('div',undefined,'event-head');head.append(node('span',label));body.append(head,markdown?narrative(text,'event-text'):node('p',text,'event-text'));
+  if(detail){const box=node('details',undefined,'event-detail'),summary=node('summary',()=>acMessage('room.tool_input_full'));box.append(summary,node('pre',detail));body.append(box);}
+  el.append(body);return el;
 }

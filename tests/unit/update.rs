@@ -1,3 +1,4 @@
+use super::rebuild::rebuilt;
 use super::{current_with_suffix, release_from, version, version_for};
 
 #[test]
@@ -102,4 +103,23 @@ fn versions_compare_only_within_their_kind() {
     assert!(version_for("0.2.18.1.acme", "").is_none());
     assert!(version_for("0.2.18.1.acme", "other").is_none());
     assert!(version_for("0.2.17.1.2", "").is_none(), "five numbers");
+}
+
+/// GitHub #1306: the same version from another commit is offered; the same commit or an older version is not.
+#[test]
+fn a_re_release_from_another_commit_is_offered() {
+    let commit = "6c2cbac64ecd218cf5a1288ba9d0dbe2e6f6233b";
+    let other = Some("agentconductor-aarch64-apple-darwin-84e985c94eb9.zip");
+    let same = Some("agentconductor-aarch64-apple-darwin-6c2cbac64ecd.zip");
+    assert!(rebuilt("v0.2.35.0", other, "0.2.35.0", commit));
+    assert!(rebuilt("v0.2.35", other, "0.2.35.0", commit));
+    assert!(!rebuilt("v0.2.35.0", same, "0.2.35.0", commit));
+    assert!(!rebuilt("v0.2.34.0", other, "0.2.35.0", commit));
+    assert!(!rebuilt("v0.2.35.0", None, "0.2.35.0", commit));
+    assert!(!rebuilt(
+        "v0.2.35.0",
+        other,
+        "0.2.35.0",
+        "unverified-source"
+    ));
 }

@@ -4,6 +4,16 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.2.35.0
+
+This release also delivers the 0.2.34.0 changes below; 0.2.34.0 was not published separately.
+
+- A coordinator failure the run has already moved past is shown as an earlier report and starts folded, so it no longer appears as the current error beside the running phase status (#1305).
+- The phase status card above the activity can be folded to its title line (#1305).
+- The update check offers a re-released version when its package was built from a different commit, and installs it like any other update (#1306).
+- Tool request rows and the coordinator's allow or deny rows show the command or path, with the full input in a folded detail. Long commands are no longer shown as an empty `Bash()` (#1310).
+- A new agent no longer defaults its fallback to an agent on the same CLI account, so saving the agent dialog without touching the fallback no longer fails with "fallback must use a different account quota group" (#1314).
+
 ## v0.2.34.0
 
 - The coordinator can consolidate a task’s own subpaths under an eligible parent and gets one chance to correct a refused amendment before asking for help (#1301).

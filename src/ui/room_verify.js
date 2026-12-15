@@ -16,10 +16,15 @@ function verificationHandoff(s) {
   return null;
 }
 
+// GitHub #1305: the handoff card folds to its title line; the choice holds for the open Room.
+let handoffFolded=false;
 function renderVerificationHandoff(s) {
-  const kind=verificationHandoff(s), card=$('phase-handoff'), action=$('phase-handoff-action');
+  const kind=verificationHandoff(s), card=$('phase-handoff'), action=$('phase-handoff-action'), toggle=$('phase-handoff-toggle');
   card.hidden=!kind;
   if(!kind)return;
+  const fold=()=>{acDisclosure(toggle,!handoffFolded,'room.phase_handoff');$('phase-handoff-detail').hidden=handoffFolded;};
+  toggle.onclick=()=>{handoffFolded=!handoffFolded;fold();};
+  fold();
   card.dataset.state=kind;
   const r=s.report, v=s.verification, time=v?.started_ms||
     Math.max(0,...r.tasks.map(t=>Number(t.finished_ms)||0));

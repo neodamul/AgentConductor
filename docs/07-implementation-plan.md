@@ -5138,3 +5138,46 @@ Trace: R-169 / UC-159 / QAS-165 / DD-179 / DD-180.
 - [x] Task: coalesce same-task descendants and re-propose one refused amendment without partial application.
 - [x] Verify: pass 54 Rust tests, 57 Python tests and the Room activity and pause checks. Cover parent scopes, cross-task refusal, one re-proposal, no partial application, undo and automatic repair limits.
 - [x] Completed: publish the verified correction for 0.2.34.0.
+
+## #1305 Show an outdated coordinator failure as history
+
+Trace: DD-117.
+
+- [x] Plan: compare the newest coordinator report with the run's current attempt; fold the phase status card.
+- [x] Task: label a passed failure as an earlier report, start it folded, and add the shared disclosure to #phase-handoff.
+- [x] Verify: the new Room regression fails before the fix; Room, handoff and design parity checks pass.
+- [x] Completed: ship in 0.2.35.0.
+
+## #1306 Offer a re-released version built from another commit
+
+Trace: R-126 / DD-135.
+
+- [x] Plan: compare the release archive's commit hash with the build commit when the versions are equal.
+- [x] Task: status, CLI update and in-app install accept a rebuilt release; the dialog names it a new build.
+- [x] Verify: unit cases for other commit, same commit, older version and unverified builds; the update dialog regression.
+- [x] Completed: ship in 0.2.35.0.
+
+## #1310 Show the tool input on request and decision rows
+
+Trace: DD-32 / DD-177.
+
+- [x] Plan: render control requests with their tool input; keep the recorded decision input parseable.
+- [x] Task: tool request rows, decision rows with recovery for clipped records, a folded full input, and per-field shortening in the record.
+- [x] Verify: the activity regression fails before the fix; a long input stays parseable; Room activity and decision checks pass.
+- [x] Completed: ship in 0.2.35.0.
+
+## #1314 Keep a new agent's default fallback out of its own quota group
+
+Trace: R-26.
+
+- [x] Plan: a new agent's default fallback (#1052) must pass the quota-group rule it is saved under.
+- [x] Task: an untouched default in the new agent's own quota group moves to another group, or to none.
+- [x] Verify: the new agent-dialog regression fails before the fix; the #1052 fallback and agent card checks pass.
+- [x] Completed: ship in 0.2.35.0.
+
+## 0.2.35.0 release preparation
+
+- [x] Plan: release #1305 (PR #1307), #1306 (PR #1308), #1310 (PR #1311), #1314 (PR #1315) and the unpublished 0.2.34.0 changes, milestone 0.2.35.0.
+- [x] Task: Cargo.toml is 0.2.35 with an empty hotfix.txt; CHANGELOG, README and manuals name 0.2.35.0; recapture the screens, then render the HTML manuals.
+- [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [ ] Complete: merge, tag v0.2.35.0 and publish.
