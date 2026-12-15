@@ -5088,7 +5088,7 @@ Trace: UC-45, QAS-18, QAS-164, DD-178.
 
 ## GitHub #1293 Standardize centered popups
 
-Trace: R-217 / BG-172 / SF-205 / UC-209 / QAS-216 / DD-233.
+Trace: R-217 / BG-172 / SF-205 / UC-209 / FR-211 / NFR-98 / QAS-216 / DDR-64 / DD-233.
 
 - [x] Plan: inventory the 27 centered popups and identify slide-overs separately.
 - [x] Task: add a failing scroll and cancel regression, then apply the shared shell to the app and approved preview.

@@ -890,8 +890,10 @@ FR-130 / #933 / #934: autoDiscover also queries a Claude profile whose indicator
 
 Extend FR-135: identify saved references with the existing MCP parser. The list works offline using the local snapshot, retains existing Goal actions, and includes older Goals without a data migration.
 
-## #1293 Centered popup layout
-
+### FR-211 Keep centered popup title and actions fixed
 The popup exposes existing actions in a fixed footer and a localized Close button in the header.
-Its content scrolls independently at compact window heights. Showing, focusing or scrolling the
-popup does not add requests or background work. Trace: R-217 / SF-205 / UC-209.
+Close follows the dialog’s existing cancellation guard.
+
+### NFR-98 Keep popup content readable at compact window heights
+The popup body scrolls independently of the header and footer. Showing, focusing or scrolling
+the popup adds no request or background work. Trace: R-217 / UC-209 / QAS-216.
