@@ -68,6 +68,15 @@ fn a_bad_second_goal_archive_cannot_replace_the_first_goal_and_clean_export_impo
         b"shared notes"
     );
     assert!(destination.join("first.bak/local-notes.md").is_file());
+    // GitHub #1320: the backup stays out of Git status like the Goal folder itself.
+    let status = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&destination)
+        .args(["status", "--porcelain", "--untracked-files=all"])
+        .output()
+        .unwrap();
+    let status = String::from_utf8(status.stdout).unwrap();
+    assert!(!status.contains(".bak"), "{status}");
     assert!(destination.join("second").is_dir());
     let after = snapshot(&b)["config"].clone();
     assert_eq!(after["active_slug"], "second");
