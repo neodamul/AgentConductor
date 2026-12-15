@@ -1,21 +1,19 @@
 use super::*;
 
+mod evidence;
+mod reproposal;
+pub(in crate::workflow) use reproposal::review_as;
+
 pub async fn review(
     dir: &Path,
     coordinator: &str,
     apply: bool,
 ) -> Result<crate::coordinator::ReviewProposal, String> {
-    review_with(dir, coordinator, None, apply, None).await
-}
-
-/// DD-132: review as the run's recorded coordinator, which need not be a task agent.
-pub(in crate::workflow) async fn review_as(
-    dir: &Path,
-    profile: AgentProfile,
-    apply: bool,
-) -> Result<crate::coordinator::ReviewProposal, String> {
-    let id = profile.id.clone();
-    review_with(dir, &id, Some(profile), apply, None).await
+    Ok(
+        review_with(dir, coordinator, None, apply, None, RepairPass::Off)
+            .await?
+            .proposal,
+    )
 }
 
 /// DD-182: a review round that also carries the operator's request.
@@ -25,7 +23,33 @@ pub(in crate::workflow) async fn review_request(
     request: &str,
 ) -> Result<crate::coordinator::ReviewProposal, String> {
     let id = profile.id.clone();
-    review_with(dir, &id, Some(profile), true, Some(request)).await
+    Ok(review_with(
+        dir,
+        &id,
+        Some(profile),
+        true,
+        Some(request),
+        RepairPass::Off,
+    )
+    .await?
+    .proposal)
+}
+
+enum RepairPass<'a> {
+    Off,
+    First,
+    Retry(&'a Reproposal),
+}
+
+struct Reproposal {
+    reason: String,
+    binding: String,
+    round: u32,
+}
+
+struct ReviewResult {
+    proposal: crate::coordinator::ReviewProposal,
+    refusal: Option<Reproposal>,
 }
 
 async fn review_with(
@@ -34,9 +58,15 @@ async fn review_with(
     given: Option<AgentProfile>,
     apply: bool,
     operator: Option<&str>,
-) -> Result<crate::coordinator::ReviewProposal, String> {
+    pass: RepairPass<'_>,
+) -> Result<ReviewResult, String> {
     let _lock = Lock::acquire(dir)?;
     let mut report = load(dir)?;
+    if let RepairPass::Retry(previous) = pass
+        && previous.round != report.review_round
+    {
+        return Err("run or review changed before the amendment re-proposal".into());
+    }
     editable(&report)?;
     if report.state == "stopped" || dir.join("stop.request").exists() {
         return Err("run is stopped; inspect retained evidence or explicitly resume before launching a reviewer".into());
@@ -62,69 +92,25 @@ async fn review_with(
     let initial = coordinators.select()?;
     let mut repository_lease = crate::leases::WorkspaceLease::acquire(&report.repo, dir)?;
     validate_checkpoints(&report, dir)?;
-    let mut evidence_ids = vec![];
-    let mut tasks = vec![];
-    for (i, task) in report.tasks.iter().enumerate() {
-        evidence_ids.push(format!("agent:{}", task.id));
-        let logs = task.artifacts.join("process");
-        let stdout = logs.join("stdout.jsonl");
-        let stderr = logs.join("stderr.log");
-        tasks.push(serde_json::json!({"evidence_id":format!("agent:{}",task.id),"task":task.id,"status":task.status,"paths":report.plan.tasks[i].paths,"attempt":task.attempt,"error":task.error,
-            "stdout":if stdout.exists(){evidence_excerpt(&stdout,4096)?}else{serde_json::Value::Null},
-            "stderr":if stderr.exists(){evidence_excerpt(&stderr,4096)?}else{serde_json::Value::Null}}));
-    }
-    let mut tests = vec![];
-    for test in &report.tests {
-        if file_digest(&test.stdout)? != test.stdout_hash
-            || file_digest(&test.stderr)? != test.stderr_hash
-        {
-            return Err("test evidence changed before coordinator review".into());
-        }
-        let id = format!("test:{}", test.task);
-        evidence_ids.push(id.clone());
-        let zero_exit_red = pending_red_review(&report) && report.zero_exit_red(test);
-        let mut evidence = serde_json::json!({
-            "evidence_id": id,
-            "passed": report.test_passed(test),
-            "exit_code": test.exit_code,
-            "timed_out": test.timed_out,
-            "stdout": log_excerpt(&test.stdout, 4096, zero_exit_red)?,
-            "stderr": log_excerpt(&test.stderr, 4096, zero_exit_red)?,
-        });
-        if zero_exit_red {
-            evidence["zero_exit_red"] = true.into();
-            evidence["test_command"] = serde_json::json!(
-                report
-                    .plan
-                    .tasks
-                    .iter()
-                    .find(|task| task.id == test.task)
-                    .map(|task| &task.test_command)
-            );
-        }
-        tests.push(evidence);
-    }
-    let diff = if let Some(hash) = &report.diff_hash {
-        let path = dir.join("diff.patch");
-        if file_digest(&path)? != *hash {
-            return Err("diff evidence changed before coordinator review".into());
-        }
-        evidence_ids.push("diff:combined".into());
-        evidence_excerpt(&path, 16 * 1024)?
-    } else {
-        serde_json::Value::Null
-    };
-    let charter = Store::open(dir.join("state.sqlite"))?
-        .optional_document("charter")?
-        .unwrap_or(serde_json::Value::Null);
-    let bundle = serde_json::json!({"charter":charter,"run_error":report.error,"base":report.base,"candidate":report.candidate,"tasks":tasks,"tests":tests,"diff":diff,"evidence_ids":evidence_ids});
+    let (bundle, evidence_ids) = evidence::bundle(dir, &report)?;
     let source_binding = review_binding(&report)?;
+    let evidence_hash = digest(&serde_json::to_vec(&bundle).map_err(|e| e.to_string())?);
+    let retry_binding = digest(format!("{source_binding}:{evidence_hash}").as_bytes());
     let mut sources = vec![];
     collect_review_sources(&bundle, &mut sources);
     let prompt = crate::prompt_form::review(
         operator,
         &serde_json::to_string_pretty(&bundle).map_err(|e| e.to_string())?,
     );
+    let prompt = match pass {
+        RepairPass::Retry(previous) => {
+            if previous.binding != retry_binding {
+                return Err("run or evidence changed before the amendment re-proposal".into());
+            }
+            crate::prompt_form::with_previous_reply(&prompt, &previous.reason)
+        }
+        _ => prompt,
+    };
     if prompt.len() > 128 * 1024 {
         return Err("review context exceeds 128 KiB; reduce excerpts/scopes".into());
     }
@@ -141,7 +127,7 @@ async fn review_with(
     report.review_error = None;
     save(&mut store, dir, &report)?;
     repository_lease.claim()?;
-    store.record("review_start",&serde_json::json!({"coordinator":initial.profile.id,"round":round,"artifacts":artifacts,"evidence_sha256":digest(&serde_json::to_vec(&bundle).map_err(|e|e.to_string())?)}),"Coordinator claimed a frozen evidence review; merge remains human controlled")?;
+    store.record("review_start",&serde_json::json!({"coordinator":initial.profile.id,"round":round,"artifacts":artifacts,"evidence_sha256":evidence_hash}),"Coordinator claimed a frozen evidence review; merge remains human controlled")?;
     let mut acting = coordinator.to_owned();
     let result = crate::coordinator::fallback::run_read_only(
         &mut coordinators,
@@ -243,12 +229,28 @@ async fn review_with(
             if apply && report.state != "stopped" {
                 let accepting_red = pending_red_review(&report)
                     && proposal.verdict == crate::coordinator::Verdict::Accept;
-                let applied = apply_typed_review(dir, &mut report, &proposal, &mut store);
+                let applied = apply_typed_review(
+                    dir,
+                    &mut report,
+                    &proposal,
+                    &mut store,
+                    matches!(pass, RepairPass::First) && round < 3,
+                );
                 if accepting_red && let Err(error) = &applied {
                     report.review_error = Some(error.clone());
                     save(&mut store, dir, &report)?;
                 }
-                applied?;
+                if let Some(refusal) = applied? {
+                    save(&mut store, dir, &report)?;
+                    return Ok(ReviewResult {
+                        proposal,
+                        refusal: Some(Reproposal {
+                            reason: refusal,
+                            binding: retry_binding,
+                            round,
+                        }),
+                    });
+                }
                 store.record(
                     "review_applied",
                     &serde_json::json!({"round":round,"proposal_sha256":proposal_hash}),
@@ -256,7 +258,10 @@ async fn review_with(
                 )?;
             }
             save(&mut store, dir, &report)?;
-            Ok(proposal)
+            Ok(ReviewResult {
+                proposal,
+                refusal: None,
+            })
         }
         Err(error) => {
             report.review_error = Some(error.clone());

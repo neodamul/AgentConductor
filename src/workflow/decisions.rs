@@ -116,7 +116,7 @@ fn row(record: &Value) -> Option<Value> {
                     .join(", ")
             });
             let detail = match text(&p["status"]).as_str() {
-                "escalated" => text(&p["reason"]),
+                "escalated" | "refused" => text(&p["reason"]),
                 _ if p["drift"].is_object() => format!(
                     "{changes}: {} (scope +{} of {})",
                     text(&p["reason"]),

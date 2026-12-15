@@ -1507,6 +1507,7 @@
   "room.decisions_count": "Coordinator judgments: {value1}",
   "room.judgment_gate_passed": "Launch gate passed",
   "room.judgment_amendment_applied": "Coordinator amended the plan",
+  "room.judgment_amendment_refused": "Amendment refused · correction requested",
   "room.judgment_amendment_escalated": "Plan amendment needs your decision",
   "room.judgment_amendment_undone": "Plan amendment undone",
   "room.amendment_undo": "Undo amendment",

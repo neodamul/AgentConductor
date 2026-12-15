@@ -714,6 +714,8 @@ Before any run folder, worktree or agent process exists, the launch gate shall c
 Trace: R-168 → BG-121 → SF-155 → UC-158 → FR-153/NFR-62 → QAS-164 → DDR-27 → DD-178. GitHub #149, user, 2026-10-22.
 
 ### R-169 The coordinator amends the plan within limits, and every amendment can be undone
+
+**GitHub #1301.** A task may replace its owned descendants with a qualifying parent. A correctable automatic refusal returns its reason to the coordinator once without applying any revision.
 When a task fails or leaves its owned paths, the coordinator shall be able to propose a typed amendment (add owned paths, add dependencies) instead of free-form feedback. A deterministic validator shall refuse unsafe or overlapping paths, unknown or cyclic dependencies, and shall classify each valid amendment as low or high risk. Low-risk amendments are applied by the coordinator, bounded to five per run, recorded with the previous values, shown with an Undo action, and the run continues. High-risk amendments (a whole top-level directory, sensitive paths such as secrets or keys), refused amendments and amendments beyond the budget stop the run for a person with the reason shown.
 Trace: R-169 → BG-121 → SF-156 → UC-159 → FR-154/NFR-63 → QAS-165 → DDR-29 → DD-179. GitHub #149, user, 2026-10-22.
 

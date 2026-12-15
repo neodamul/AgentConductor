@@ -39,11 +39,11 @@ pub async fn repair(dir: &Path, timeout: u64, mut report: Report) -> Result<Repo
             return Ok(report);
         };
         // A failed review keeps its error on the report (`review_error`) for the operator.
-        match review_as(dir, coordinator, true).await {
+        match review_as(dir, coordinator).await {
             Ok(proposal) if proposal.verdict == crate::coordinator::Verdict::Revise => {}
             _ => return load(dir),
         }
-        // An escalated amendment stops the loop: a person decides.
+        // One correction was already offered for a retryable refusal. Any escalation stops here.
         let latest = load(dir)?;
         if latest.state == "blocked" {
             return Ok(latest);

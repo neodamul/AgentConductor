@@ -708,3 +708,11 @@ Recorded actual regression paths and source fingerprints: shared standalone Goal
 - 2026-11-15: #997 completed-Goal read-only policy, saved-stage navigation and native request defense documented; deterministic source observations retained.
 
 - #1102: saved Goal references now survive folder slug naming and identify historical Goals in the paginated list. See goal-row-actions.md.
+
+## 2026-12-15 Refused coordinator amendments (#1301)
+
+An amendment can replace same-task descendant paths with an eligible parent while full-plan
+validation still protects other tasks' scopes. Validate the whole review against a draft before
+applying any part. One automatic correction carries the exact refusal under the original
+run/evidence binding and the same three-round repair cap. Escalate repeated refusals and changes
+that exceed risk, amendment or charter limits. The audit preserves the exact previous paths for undo.

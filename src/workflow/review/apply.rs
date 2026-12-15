@@ -5,11 +5,36 @@ pub(in crate::workflow) fn apply_typed_review(
     report: &mut Report,
     proposal: &crate::coordinator::ReviewProposal,
     store: &mut Store,
-) -> Result<(), String> {
+    may_repropose: bool,
+) -> Result<Option<String>, String> {
     let stopped = report.state == "stopped";
     match proposal.verdict {
         crate::coordinator::Verdict::Revise => {
-            for revision in &proposal.revisions {
+            let prepared = match super::amendments::prepare(report, store, proposal)? {
+                Ok(prepared) => prepared,
+                Err(refusal) => {
+                    let revision = &proposal.revisions[refusal.revision];
+                    let retry = may_repropose && refusal.retryable;
+                    super::amendments::record_refusal(store, revision, &refusal.reason, retry)?;
+                    if retry {
+                        let message = format!("Task {}: {}", revision.task, refusal.reason);
+                        report.review_error = Some(message.clone());
+                        return Ok(Some(message));
+                    }
+                    report.state = "blocked".into();
+                    report.review_error = Some(format!(
+                        "coordinator amendment needs a person: {}",
+                        refusal.reason
+                    ));
+                    store.record(
+                        "approval",
+                        &serde_json::Value::Null,
+                        "Coordinator amendment needs a person; run stopped",
+                    )?;
+                    return Ok(None);
+                }
+            };
+            for (revision, amendment) in proposal.revisions.iter().zip(prepared) {
                 let index = task_index(report, &revision.task)?;
                 // DD-174: what the coordinator learned reaches the operator and later tasks.
                 let cause = report.tasks[index]
@@ -20,19 +45,8 @@ pub(in crate::workflow) fn apply_typed_review(
                     super::step_lessons::note(dir, store, &revision.task, &cause, response)
                 };
                 dir_lesson(store, &revision.feedback)?;
-                // DD-179: a typed amendment is applied when low risk; otherwise a person decides.
-                if let super::amendments::Outcome::Escalated(reason) =
-                    super::amendments::apply(report, store, index, revision)?
-                {
-                    report.state = "blocked".into();
-                    report.review_error =
-                        Some(format!("coordinator amendment needs a person: {reason}"));
-                    store.record(
-                        "approval",
-                        &serde_json::Value::Null,
-                        "Coordinator amendment needs a person; run stopped",
-                    )?;
-                    return Ok(());
+                if let Some(prepared) = amendment {
+                    super::amendments::apply(report, store, index, revision, prepared)?;
                 }
                 // A test command that cannot work in this project is replaced, and the change
                 // is recorded because the operator approved the plan with the old one.
@@ -96,7 +110,7 @@ pub(in crate::workflow) fn apply_typed_review(
     if stopped {
         report.state = "stopped".into();
     }
-    Ok(())
+    Ok(None)
 }
 
 pub fn apply_review(dir: &Path, expected: &str) -> Result<(), String> {
@@ -142,7 +156,7 @@ pub fn apply_review(dir: &Path, expected: &str) -> Result<(), String> {
         candidate_verified(&report) || pending_red_review(&report),
     )?;
     validate_red_acceptance(&report, &proposal)?;
-    apply_typed_review(dir, &mut report, &proposal, &mut store)?;
+    apply_typed_review(dir, &mut report, &proposal, &mut store, false)?;
     store.record(
         "review_applied",
         &serde_json::json!({"round":receipt["round"],"proposal_sha256":expected}),

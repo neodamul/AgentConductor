@@ -1538,6 +1538,8 @@ Trace: R-168 → BG-121 → SF-155 → UC-158 → FR-153/NFR-62 → QAS-164 → 
 The startup broker settles a failed or interrupted launch back to review only when it has no run report. A later approval uses a fresh run directory if the previous attempt left files. The execution entry point retries only recognized repository lease contention before a run directory exists. The review screen places the error above the approval footer.
 
 ### DD-179 Amendments ride on the existing review step
+
+**GitHub #1301.** Coalesce superseded descendants inside the amended task before applying the full plan validator. Prepare every revision against a draft; reject the whole proposal if any revision fails. Automatic repair can spend one of its three review rounds on a correction with a recorded refusal, bound to the same run state and evidence digest. A repeated refusal or a risk, drift or budget failure retains the normal escalation. Undo restores the recorded previous paths and dependencies.
 `Revision` gains `add_paths` and `add_dependencies`; `apply_typed_review` hands them to `workflow::amendments::apply`, which validates with `guardrail::amend`, applies low-risk ones to `report.plan`, and records an `amendment` audit record (status applied, escalated or undone, previous values, reason). `repairable` no longer excludes out-of-scope failures, so the coordinator decides them first and the guided recovery stays as the human path. `Request::UndoAmendment` restores the previous values under the run lock.
 Trace: R-169 → BG-121 → SF-156 → UC-159 → FR-154/NFR-63 → QAS-165 → DDR-29 → DD-179. GitHub #149, user, 2026-10-22.
 

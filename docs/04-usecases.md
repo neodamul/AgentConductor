@@ -737,6 +737,8 @@ The operator approves a plan whose test command needs a tool that is not install
 Trace: R-168 → BG-121 → SF-155 → UC-158 → FR-153/NFR-62 → QAS-164 → DDR-27 → DD-178. GitHub #149, user, 2026-10-22.
 
 ### UC-159 A task needs one more file and the run does not stop
+
+**GitHub #1301.** When automatic repair proposes an overlapping or invalid scope, the coordinator receives the exact refusal once and may propose a corrected review. If the correction is refused, the operator receives the reason and can use the existing scope review or re-plan workflow.
 A task writes a file next to its own files and fails with an out-of-scope change. The coordinator adds that file to the task's paths, the amendment is applied and listed with an Undo, and the run resumes and reaches review. If the coordinator asks for a whole top-level directory or a key file, the run stops with the reason instead.
 Trace: R-169 → BG-121 → SF-156 → UC-159 → FR-154/NFR-63 → QAS-165 → DDR-29 → DD-179. GitHub #149, user, 2026-10-22.
 

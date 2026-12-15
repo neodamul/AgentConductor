@@ -190,8 +190,13 @@ async fn broad_sensitive_and_overlapping_amendments_wait_for_a_person() {
             stopped.review_error
         );
         let rows = decisions::list(&run).unwrap();
-        let row = rows.iter().find(|r| r["kind"] == "amendment").expect("row");
-        assert_eq!(row["judgment"], "escalated", "{mode}");
+        let amendment_rows: Vec<_> = rows.iter().filter(|r| r["kind"] == "amendment").collect();
+        assert_eq!(amendment_rows.len(), if mode == "overlap" { 2 } else { 1 });
+        assert!(
+            amendment_rows.iter().any(|r| r["judgment"] == "escalated"),
+            "{mode}"
+        );
+        assert_eq!(stopped.review_round, if mode == "overlap" { 2 } else { 1 });
         std::fs::remove_dir_all(root).unwrap();
     }
 }
