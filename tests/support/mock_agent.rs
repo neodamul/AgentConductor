@@ -143,6 +143,7 @@ fn main() {
         | Some("task")
         | Some("task-stray")
         | Some("task-slow")
+        | Some("task-hold")
         | Some("dependency")
         | Some("quota")
         | Some("quota-once")

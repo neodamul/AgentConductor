@@ -89,7 +89,7 @@
    "planned": "S3"
   },
   "effort": {
-   "planned": "S4"
+   "step": "goal5-controls"
   },
   "evidence": {
    "step": "goal1-run"
@@ -188,7 +188,7 @@
    "planned": "S3"
   },
   "reassign": {
-   "planned": "S4"
+   "step": "goal5-controls"
   },
   "recover": {
    "planned": "S5"
@@ -269,7 +269,7 @@
    "step": "goal1-run"
   },
   "stop": {
-   "planned": "S4"
+   "step": "goal5-controls"
   },
   "stop_planning": {
    "planned": "S3"

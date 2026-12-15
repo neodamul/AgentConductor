@@ -4,6 +4,7 @@ const helpers = () => require('./steps.cjs');
 
 const taskRow = file => `[...document.querySelectorAll('#sessions .session-choice')].find(b => visible(b) && !b.closest('.final-step') && text(b).includes(${JSON.stringify(file)}))`;
 
+const acBusy = 'another UI action is still running';
 async function runState(context, wanted, ms = 60000) {
   for (let end = Date.now() + ms, state; !wanted.includes(state = (await context.state()).run_state);) {
     if (Date.now() > end) throw Error(`run state stayed ${state}, wanted ${wanted.join(' or ')}`);
@@ -28,22 +29,31 @@ const steps = [
       await plan(p);
       await p.click('start-run', 'Approve and run');
       await runState(context, ['running']);
-      await p.until(`visible(q('stop')) && !q('stop').disabled`, 'Stop offered while running', 30000);
+      await p.until(`visible(q('stop')) && !q('stop').disabled`, 'Stop offered once the Room has the run (#1322)', 30000);
       await p.click('stop', 'Stop the run');
-      try { await p.until(`q('decision-dialog').open && visible(q('dialog-reason'))`, 'stop asks for a reason'); }
-      catch (error) { throw Error(`${error.message}; errors: ${JSON.stringify(await p.errors())}; stops: ${await p.run(`return document.querySelectorAll('#stop').length + ' ' + typeof q('stop').onclick + ' dialogs ' + [...document.querySelectorAll('dialog[open]')].map(d => d.id) + ' notice ' + text(q('notice')) + '|' + text(q('start-notice'));`)}`); }
+      await p.until(`q('decision-dialog').open && visible(q('dialog-reason'))`, 'stop asks for a reason');
       await p.fill('dialog-reason', 'Checking the plan before it goes on.');
       await p.click('dialog-confirm', 'confirm stop');
       await runState(context, ['stopped']);
       await p.until(taskRow('three.txt'), 'task three.txt in the rail');
       await p.run(`${taskRow('three.txt')}.click(); return true;`);
-      await p.until(`text(q('selected-agent')).includes('three.txt') && !q('reassign').disabled`, 'three.txt selected and movable');
+      // Agent, model and effort live in the task inspector beside the Room; open it when it is folded.
+      const toggle = `[...document.querySelectorAll('.inspector-switch')].find(visible)`;
+      if (!await p.run(`return visible(q('reassign'));`)) await p.until(`(b => b && (b.click(), true))(${toggle})`, 'title-bar inspector switch');
+      await p.until(`text(q('selected-agent')).includes('three.txt') && visible(q('reassign')) && !q('reassign').disabled`, 'three.txt selected and movable');
       await p.choose('agent-select', 'helper');
       await p.click('reassign', 'Reassign to helper');
-      await p.until(`text(q('selected-agent')).includes('helper')`, 'three.txt now on helper');
+      await p.until(`text(q('selected-task')).startsWith('helper')`, 'three.txt now on helper');
       await p.click('set-effort', 'Set effort');
-      await p.until(`!q('resume').disabled`, 'Resume offered');
-      await p.click('resume', 'Resume');
+      // The effort job may still hold the run: the controller then refuses Resume with a notice.
+      for (let attempt = 0; ; attempt++) {
+        await p.until(`!q('resume').disabled`, 'Resume offered');
+        await p.run(`q('notice').hidden = true; q('notice').textContent = '';`);
+        await p.click('resume', 'Resume');
+        const said = await p.until(`!q('notice').hidden && text(q('notice'))`, 'Resume answered', 15000).catch(() => '');
+        if (!String(said).includes(acBusy) || attempt === 10) break;
+        await new Promise(resolve => setTimeout(resolve, 2000));
+      }
       await runState(context, ['waiting_approval'], 180000);
       await p.until(`visible(q('review-primary'))`, 'review shown', 60000);
       await review(p, context, {'three.txt': 'implemented\n'});
