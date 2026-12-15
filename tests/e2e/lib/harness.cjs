@@ -19,7 +19,9 @@ function environment(work, extra = {}) {
 async function start(binary, work, extra) {
   const token = crypto.randomBytes(16).toString('hex');
   const log = fs.openSync(path.join(work, 'harness.log'), 'a');
-  const child = spawn(binary, ['ui-harness', path.join(work, 'desktop'), '0', token],
+  // The app's own default workspace (src/desktop.rs), so it is managed like a real one and stays listed
+  // when another workspace is created.
+  const child = spawn(binary, ['ui-harness', path.join(work, 'home', '.agentconductor', 'desktop'), '0', token],
     {env: environment(work, extra), stdio: ['ignore', 'pipe', log]});
   const url = await new Promise((resolve, reject) => {
     let seen = '';

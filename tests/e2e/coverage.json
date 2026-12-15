@@ -68,13 +68,13 @@
    "planned": "S3"
   },
   "create_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "delete_goal": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "delete_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "discard_update_job": {
    "planned": "S7"
@@ -98,16 +98,16 @@
    "planned": "S2"
   },
   "forget_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "goal_folder": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "goal_result": {
    "step": "goal1-review"
   },
   "goal_usage": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "home": {
    "step": "goal3-phases"
@@ -161,7 +161,7 @@
    "step": "goal1-run"
   },
   "open_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "optimize_goal": {
    "planned": "S3"
@@ -230,7 +230,7 @@
    "step": "agents"
   },
   "saved_workspaces": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "schedule": {
    "planned": "S4"
@@ -245,7 +245,7 @@
    "planned": "S5"
   },
   "select_goal": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "set_language": {
    "step": "settings"
@@ -278,7 +278,7 @@
    "planned": "S4"
   },
   "switch_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "task": {
    "step": "goal1-review"
