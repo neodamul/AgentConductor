@@ -11,6 +11,17 @@ use std::{
 /// The page bridge: `window.__acRequest(body)` posts to the harness and resolves with the reply text.
 const SHIM: &str = "window.__acRequest=async body=>{const r=await fetch('/request',{method:'POST',headers:{'x-ac-token':TOKEN},body});const v=await r.json();if(!v.ok)throw new Error(v.error);return v.value;};";
 
+/// `agentconductor ui-harness <root> <port> <token>`.
+pub fn command(args: &[String]) -> Result<(), String> {
+    let [root, port, token] = args else {
+        return Err("usage: agentconductor ui-harness <root> <port> <token>".into());
+    };
+    let port = port
+        .parse()
+        .map_err(|_| "ui-harness: port must be a number".to_owned())?;
+    serve(Path::new(root), port, token)
+}
+
 /// Serves `root` as the Workspace surface on 127.0.0.1:`port` (0 picks a free port) until `/shutdown`.
 pub fn serve(root: &Path, port: u16, token: &str) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
@@ -69,6 +80,11 @@ fn answer(stream: TcpStream, room: &super::Room, token: &str) -> std::io::Result
             Ok(value) => serde_json::json!({"ok": true, "value": value}),
             Err(error) => serde_json::json!({"ok": false, "error": error}),
         };
+        ("200 OK", "application/json", reply.to_string())
+    } else if target == "/state" {
+        // The backend's own view, for checks the screen alone cannot show.
+        let reply = room.dispatch(br#"{"kind":"snapshot"}"#);
+        let reply = reply.unwrap_or_else(|error| serde_json::json!({ "error": error }));
         ("200 OK", "application/json", reply.to_string())
     } else if target == "/shutdown" {
         respond(&stream, "200 OK", "text/plain", "bye")?;

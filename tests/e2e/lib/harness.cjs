@@ -25,11 +25,16 @@ async function start(binary, work, extra) {
       const match = /listening (http:\/\/\S+)/.exec(seen);
       if (match) { clearTimeout(timer); resolve(match[1]); }
     });
-    child.on('exit', code => { clearTimeout(timer); reject(Error(`harness exited ${code}: ${seen}`)); });
+    child.on('exit', code => {
+      clearTimeout(timer);
+      const said = fs.readFileSync(path.join(work, 'harness.log'), 'utf8').trim().split('\n').slice(-3).join(' | ');
+      reject(Error(`harness exited ${code}: ${said || seen} (built without --features e2e?)`));
+    });
   });
   const origin = new URL(url).origin;
   return {
     url, token,
+    async state() { return (await fetch(origin + '/state', {headers: {'x-ac-token': token}})).json(); },
     async stop() {
       if (child.exitCode !== null) return;
       const exited = new Promise(resolve => child.once('exit', resolve));

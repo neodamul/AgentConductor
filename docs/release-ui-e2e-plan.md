@@ -120,13 +120,16 @@ The normal flow is the reference (D4). It is split into named steps that run in 
 
 | Step | Covers |
 | --- | --- |
-| `workspace` | S1 or S1b |
-| `agents` | S2 |
-| `goal1-plan` | S3 |
-| `goal1-run` | S4 |
-| `goal1-review` | S5 |
-| `goal2` | S6 |
-| `extras` | S7–S10 |
+| `agents` | S1/S2: the coordinator and worker fixture agents, added through the agent dialog |
+| `workspace` | S1 (S1b in P2): name, repository from the picker, coordinator, first Goal |
+| `goal1-plan` | S3: the coordinator drafts the plan |
+| `goal1-run` | S4: approve and run; every task done |
+| `goal1-review` | S5: approve, merge, finished result; `main` holds the change |
+| `goal2` | S3/S6: edit the worker on its card, add a second Goal, run it to merge |
+| `extras` | S7–S10 (P2) |
+
+The agents come before the workspace form because the form's coordinator choice lists registered
+agents. The steps live in `tests/e2e/steps.cjs`.
 
 - **Checkpoint after each step.** When a step passes, the runner saves a checkpoint under
   `target/e2e-run/<name>/checkpoints/<step>/`: the temporary home, workspace and repository, plus the
@@ -193,14 +196,19 @@ The 300-line limit for source and test files and the existing layout tests apply
 Local (macOS or Windows):
 
 ```bash
-cargo build --features e2e --tests
-node tests/e2e/run.cjs                  # all scenarios, fixture agents
-node tests/e2e/run.cjs --scenario S4    # one scenario
-node tests/e2e/run.cjs --from goal1-run # resume from a step's checkpoint
-node tests/e2e/run.cjs --list           # steps and saved checkpoints
-node tests/e2e/run.cjs --live           # adds the live lane with opencode and a free model
-node tests/e2e/run.cjs --keep           # keep the temporary workspace for inspection
+cargo build --features e2e
+node tests/e2e/run.cjs                       # every step, fixture agents
+node tests/e2e/run.cjs --from goal1-run      # resume from the previous step's checkpoint
+node tests/e2e/run.cjs --from goal1-run --to goal1-review
+node tests/e2e/run.cjs --list                # steps and saved checkpoints
+node tests/e2e/run.cjs --fresh               # forget saved checkpoints first
+node tests/e2e/run.cjs --keep                # keep the temporary workspace for inspection
+node tests/e2e/run.cjs --live                # P3: the live lane with opencode and a free model
 ```
+
+A later plain `cargo build` or `cargo test` replaces `target/debug/agentconductor` with a binary
+without the harness; build with `--features e2e` again before a run (the runner says so), or point
+`AC_E2E_BIN` at a harness binary.
 
 When it runs:
 
@@ -209,7 +217,7 @@ When it runs:
   native-shell check if requested. A failure blocks that tag until it is fixed and the run resumes
   from the failed step.
 
-Target time: about 15 minutes per OS for the fixture suite.
+Target time: about 15 minutes per OS for the fixture suite. The P1 steps take under a minute on macOS.
 
 ## 8. Reporting
 
@@ -232,6 +240,8 @@ to the release PR, with the live-lane result marked `live`.
 | P1 | Harness, runner, fixture agent scripts; S1, S3, S4, S5 normal flow; step checkpoints and `--from`; report | Goal 1 runs end to end through the UI on both operating systems, and a run resumes from any step |
 | P2 | S1b, S2, S6–S10; coverage inventory and its check | Every dispatcher kind is covered or exempted |
 | P3 | Live lane with opencode free models; native-shell check | Used for one real release |
+
+Status: P1 is implemented and passes on macOS. The Windows run and P2/P3 are open.
 
 ## 10. Decisions
 

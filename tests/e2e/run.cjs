@@ -2,7 +2,7 @@
 // GitHub #1312: the release UI walkthrough. Drives the real UI against the real backend through the
 // e2e harness, step by step, saving a checkpoint after each passing step.
 //   cargo build --features e2e
-//   node tests/e2e/run.cjs [--from STEP] [--to STEP] [--list] [--fresh] [--keep] [--live [CLI]] [--name NAME]
+//   node tests/e2e/run.cjs [--from STEP] [--to STEP] [--list] [--fresh] [--keep] [--name NAME]
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
@@ -23,7 +23,7 @@ function options(argv) {
     else if (a === '--fresh') o.fresh = true;
     else if (a === '--keep') o.keep = true;
     else if (a === '--name') o.name = next();
-    else if (a === '--live') o.live = argv[i + 1] && !argv[i + 1].startsWith('--') ? next() : 'opencode';
+    else if (a === '--live') throw Error('the live lane (opencode free models) is phase P3 and not implemented yet');
     else throw Error(`unknown option ${a}`);
   }
   return o;
@@ -68,6 +68,7 @@ async function main() {
     server = await harness.start(binary, store.work, require('./fixtures.cjs').environment(context));
     await browser.goto(server.url);
     context.page = page(browser);
+    context.state = server.state;
     await context.page.until(`q('start-name')`, 'Workspace page loaded', 30000);
   };
   const close = async () => { if (server) { await server.stop(); server = null; } };
@@ -95,7 +96,7 @@ async function main() {
   const result = report.finish(failed ? 'failed' : 'passed');
   console.log(`${result.result}: ${result.steps.filter(s => s.status === 'passed').length}/${result.steps.length} steps · report ${path.join(report.dir, 'report.html')}`);
   if (failed) {
-    console.log(`resume after a fix: node tests/e2e/run.cjs --from ${result.steps.at(-1).step.replace(' (prerequisite)', '')}`);
+    if (result.steps.length) console.log(`resume after a fix: node tests/e2e/run.cjs --from ${result.steps.at(-1).step.replace(' (prerequisite)', '')}`);
     process.exitCode = 1;
   }
   if (!o.keep && !failed) fs.rmSync(store.work, {recursive: true, force: true});

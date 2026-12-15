@@ -124,11 +124,7 @@ pub(super) fn execute(args: &[String]) -> Option<Result<(), String>> {
             })())
         }
         #[cfg(feature = "e2e")]
-        [command, root, port, token] if command == "ui-harness" => Some(
-            port.parse()
-                .map_err(|_| "ui-harness: port must be a number".to_owned())
-                .and_then(|port| agentconductor::ui::harness::serve(Path::new(root), port, token)),
-        ),
+        [c, rest @ ..] if c == "ui-harness" => Some(agentconductor::ui::harness::command(rest)),
         [command, root] if command == "ui-new" => Some((|| {
             let exe = std::env::current_exe().map_err(|e| e.to_string())?;
             let room = agentconductor::ui::Room::startup(Path::new(root), &exe)?;
