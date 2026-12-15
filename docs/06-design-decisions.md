@@ -1500,6 +1500,8 @@ Trace: R-159 → BG-114 → SF-146 → UC-149 → FR-144/NFR-54 → QAS-155 → 
 Trace: R-161 → BG-116 → SF-148 → UC-151 → FR-146/NFR-55 → QAS-157 → DDR-22 → DD-171. GitHub #115, user, 2026-10-21.
 
 ### DD-170 Decide the follow target from consecutive snapshots in the page
+
+**GitHub #1299.** A paused phase renders one bounded plain-text notice above the feedback composer or current action footer. The normal task/coordinator hint stays in the composer. Preserve newlines and hide the notice when the run starts again or completes.
 `followTarget(prev, next, selectedId, onCoordinator)` in the Agent Room script returns the next running session or the integration entry, or nothing; the poll applies it through the existing selection functions. No backend change.
 Trace: R-160 → BG-115 → SF-147 → UC-150 → FR-145 → QAS-156 → DDR-21 → DD-170. GitHub #109, user, 2026-10-21.
 

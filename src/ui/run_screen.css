@@ -50,6 +50,13 @@
 
 /* GitHub #676: the card ends with the mock's direction block: a label, one field, then stop / resume / recover, the note and Send in one row. */
 #run-screen .composer{margin-top:auto;padding:14px 0 0;background:none;border:0;border-radius:0}
+#run-screen .phase-pause-notice {
+  box-sizing:border-box; max-height:min(8rem,20vh); overflow:auto; overscroll-behavior:contain;
+  margin:auto 0 0; padding:8px 10px; border-left:2px solid var(--warn); border-radius:6px;
+  background:var(--warn-bg); color:var(--warn); font-size:13px; line-height:1.5;
+  white-space:pre-wrap; overflow-wrap:anywhere;
+}
+#run-screen .phase-pause-notice:not([hidden]) + .composer{margin-top:0;padding-top:10px}
 #run-screen .composer label{font-size:11.5px;letter-spacing:1px}
 #run-screen .composer textarea{box-sizing:border-box;width:100%;height:58px;min-height:58px;max-height:58px;padding:9px 11px;margin:6px 0 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:13px;line-height:1.5}
 #run-screen .composer-bottom{display:flex;align-items:center;gap:8px;flex-wrap:wrap}

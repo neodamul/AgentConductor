@@ -1,3 +1,4 @@
+Confirmed after #1299: the release gallery shows active or completed work, so it never displays the pause notice. The dedicated Room regression covers the paused and resumed views.
 Recaptured the nine public UI views for 0.2.34.0 from the current product interface with deterministic sample data. Verified the fixed title and actions in the agent profile and MCP dialogs. Browser renders use local fixtures and no live agent or project.
 
 Confirmed the 0.2.33.0 gallery layouts with the four local theme and viewport comparisons after the stylesheet split. The existing sample images still represent these screens.
