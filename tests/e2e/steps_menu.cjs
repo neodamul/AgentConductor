@@ -100,6 +100,8 @@ const steps = [
       await p.run(`q('start-import-verified').click(); return true;`);
       await confirm(p, 'start-import');
       await noticeStarts(p, 'startup.shared_settings_imported', 'settings imported');
+      // GitHub #1318: the new Goal stays open and editable; the imported Goals are only listed.
+      await p.until(`!q('start-goal').readOnly && text(q('start-current-goal')).includes('Check the imported settings')`, 'the new Goal stays open after import');
       delete context.pickFolder;
       return 'exported and imported';
     },

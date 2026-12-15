@@ -26,13 +26,13 @@
    "planned": "S7"
   },
   "bug_report_files": {
-   "planned": "S7"
+   "step": "help"
   },
   "cache_clear": {
    "planned": "S7"
   },
   "cache_preview": {
-   "planned": "S7"
+   "step": "cache"
   },
   "catalog": {
    "planned": "S2"
@@ -95,7 +95,7 @@
    "step": "goal1-run"
   },
   "export_settings": {
-   "planned": "S2"
+   "step": "export-import"
   },
   "forget_workspace": {
    "step": "workspaces"
@@ -116,10 +116,10 @@
    "planned": "S2"
   },
   "import_settings": {
-   "planned": "S2"
+   "step": "export-import"
   },
   "manual_document": {
-   "planned": "S7"
+   "step": "help"
   },
   "mcp_apply": {
    "planned": "S2"
@@ -140,7 +140,7 @@
    "step": "goal1-review"
   },
   "messenger": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "model": {
    "planned": "S4"
@@ -179,7 +179,7 @@
    "step": "goal1-plan"
   },
   "preview_settings": {
-   "planned": "S2"
+   "step": "export-import"
   },
   "quota": {
    "planned": "S4"
@@ -197,13 +197,13 @@
    "planned": "S5"
   },
   "release_notes": {
-   "planned": "S7"
+   "step": "help"
   },
   "render_markdown": {
    "step": "goal3-phases"
   },
   "report_bug": {
-   "planned": "S7"
+   "step": "help"
   },
   "resolve_executable": {
    "step": "agents"
@@ -221,10 +221,10 @@
    "step": "goal3-phases"
   },
   "save_messenger": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "save_plan_rules": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "save_profiles": {
    "step": "agents"
@@ -284,7 +284,7 @@
    "step": "goal1-review"
   },
   "test_messenger": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "tool_approve": {
    "planned": "S4"
