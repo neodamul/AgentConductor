@@ -5141,6 +5141,8 @@ Trace: R-169 / UC-159 / QAS-165 / DD-179 / DD-180.
 
 ## #1305 Show an outdated coordinator failure as history
 
+Trace: DD-117.
+
 - [x] Plan: compare the newest coordinator report with the run's current attempt; fold the phase status card.
 - [x] Task: label a passed failure as an earlier report, start it folded, and add the shared disclosure to #phase-handoff.
 - [x] Verify: the new Room regression fails before the fix; Room, handoff and design parity checks pass.
@@ -5148,12 +5150,16 @@ Trace: R-169 / UC-159 / QAS-165 / DD-179 / DD-180.
 
 ## #1306 Offer a re-released version built from another commit
 
+Trace: R-126 / DD-135.
+
 - [x] Plan: compare the release archive's commit hash with the build commit when the versions are equal.
 - [x] Task: status, CLI update and in-app install accept a rebuilt release; the dialog names it a new build.
 - [x] Verify: unit cases for other commit, same commit, older version and unverified builds; the update dialog regression.
 - [x] Completed: ship in 0.2.35.0.
 
 ## #1310 Show the tool input on request and decision rows
+
+Trace: DD-32 / DD-177.
 
 - [x] Plan: render control requests with their tool input; keep the recorded decision input parseable.
 - [x] Task: tool request rows, decision rows with recovery for clipped records, a folded full input, and per-field shortening in the record.
