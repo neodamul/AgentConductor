@@ -26,6 +26,7 @@ for(const width of [840,1280]){browser=await launch(chrome,{width});for(const th
  discard.click();await until(()=>q('update-preflight').hidden,'confirmed cleanup');
  check('only the reviewed job was discarded and install was not automatic',discards===1&&installs===1);
  q('update-apply').click();await until(()=>q('update-apply').disabled&&installs===2,'retry the install');q('update').close();
+ await manual({phase:'idle',current:'1.0.0',latest:'1.0.0',newer:true,rebuild:true,installable:true});await until(()=>q('update-title').textContent===acMessage('startup.update_rebuilt'),'#1306 rebuilt title');check('#1306 a rebuilt release is offered as a new build',!q('update-button').hidden&&!q('update-apply').hidden);q('update').close();
  await manual({phase:'idle',current:'1.0.0',newer:false,error:'offline'});check('failed check without a newer release hides indicator',q('update-button').hidden);q('update').close();
  await manual({phase:'checking',current:'1.0.0',newer:false});check('checking without a known update stays hidden',q('update-button').hidden);q('update').close();
  await manual({phase:'installing',current:'1.0.0',latest:'1.1.0',newer:true});check('known update stays visible during installation',!q('update-button').hidden);q('update').close();

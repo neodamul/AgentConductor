@@ -50,14 +50,22 @@ function activityReportText(text) {
   } catch { return text; }
 }
 
+// GitHub #1305: a failure the run has moved past (tasks restarted or verification started after it) is history.
+function activityReportStale(report) {
+  const r = snapshot?.report;
+  if (!coordinatorView || !report || !r || r.state !== 'running' || report.kind === 'review' || report.kind === 'completed') return false;
+  const since = Math.max(Number(snapshot.verification?.started_ms) || 0, ...r.tasks.map(t => Number(t.started_ms) || 0));
+  return !Number.isFinite(report.at) || report.at < since;
+}
+
 function renderActivityReport(reports, state) {
   const report = reports.at(-1), card = $('activity-report');
   card.hidden = !report;
   state.report = report;
   if (!report) return;
-  const history = reports.slice(0,-1).reverse(), kind = report.kind;
-  card.classList.toggle('is-error', kind !== 'review' && kind !== 'completed');
-  AC_I18N.text($('activity-report-kind'), acMessage(kind === 'review' ? 'room.activity_report_review' :
+  const history = reports.slice(0,-1).reverse(), kind = report.kind, stale = activityReportStale(report);
+  card.classList.toggle('is-error', !stale && kind !== 'review' && kind !== 'completed');
+  AC_I18N.text($('activity-report-kind'), acMessage(stale ? 'room.activity_report_earlier' : kind === 'review' ? 'room.activity_report_review' :
     kind === 'completed' ? 'room.activity_report_complete' :
     kind === 'verification_failed' ? 'room.activity_report_failed' : 'room.activity_report_error'));
   const body = $('activity-report-body');
@@ -86,8 +94,11 @@ function renderActivityReport(reports, state) {
     try { saved = window.localStorage.getItem(foldKey) === 'true'; } catch {}
     activityFolds.set(foldKey, saved);
   }
-  fold(activityFolds.get(foldKey));
+  // A stale report starts folded so the current state has the room; opening it is not remembered.
+  if (!stale) state.staleOpen = false;
+  fold(stale ? !state.staleOpen : activityFolds.get(foldKey));
   $('activity-report-toggle').onclick = () => {
+    if (stale) { state.staleOpen = !state.staleOpen; fold(!state.staleOpen); activityScheduleSeen(); return; }
     const next = !activityFolds.get(foldKey);
     activityFolds.set(foldKey, next);
     fold(next);
@@ -173,7 +184,7 @@ function renderActivityTimeline(view, data, reports, buildRows) {
   const log = $('activity'), previous = activityCurrent;
   const state = activityViews.get(view) || {known:new Set(), unread:new Set(), rows:[], scroll:Infinity};
   const changedView = previous !== state;
-  const locale = AC_I18N.current(), reportStamp = JSON.stringify([locale, reports]);
+  const locale = AC_I18N.current(), reportStamp = JSON.stringify([locale, reports, activityReportStale(reports.at(-1))]);
   const stamp = JSON.stringify([locale, data, reportStamp]);
   if (!changedView && stamp === state.stamp) return;
   const visible = log.clientHeight > 0;

@@ -167,11 +167,14 @@ pub fn is_newer(tag: &str) -> bool {
     matches!((version(tag), version(&current())), (Some(a), Some(b)) if a > b)
 }
 
+mod rebuild;
+use rebuild::{offered, rebuild};
+
 /// The update state for the page: versions, whether an install is possible, and progress.
 pub fn status() -> Value {
     let s = state().lock().map(|s| s.clone()).unwrap_or_default();
     let release = s.release.as_ref();
-    let newer = release.is_some_and(|r| is_newer(&r.tag));
+    let newer = release.is_some_and(offered);
     json!({
         "phase": s.phase,
         "current": current(),
@@ -179,6 +182,7 @@ pub fn status() -> Value {
         "page": release.map(|r| r.page.clone()),
         "notes": release.map(|r| r.notes.clone()).unwrap_or_default(),
         "newer": newer,
+        "rebuild": release.is_some_and(rebuild),
         "installable": newer && release.is_some_and(|r| r.asset.is_some() && r.sums.is_some()),
         "checked_ms": s.checked_ms,
         "error": s.error,
@@ -216,7 +220,7 @@ pub fn check_async() {
 /// Returns the installed version, or None when this build is already the latest.
 pub fn install_latest() -> Result<Option<String>, String> {
     let release = latest()?;
-    if !is_newer(&release.tag) {
+    if !offered(&release) {
         return Ok(None);
     }
     install(&release)?;
@@ -233,7 +237,7 @@ pub fn apply_async() -> Result<(), String> {
         let release = s
             .release
             .clone()
-            .filter(|r| is_newer(&r.tag) && r.asset.is_some() && r.sums.is_some())
+            .filter(|r| offered(r) && r.asset.is_some() && r.sums.is_some())
             .ok_or(crate::ui::messages::text("native.no_installable_update"))?;
         s.phase = "installing";
         s.error = None;
