@@ -75,7 +75,9 @@ async function main() {
   const report = reports.create(path.join(repoRoot, 'target/e2e-report', `${version()}-${process.platform}`),
     {version: version(), os: `${process.platform} ${os.release()}`, commit: store.commit(), agents: o.live ? `live ${o.live}` : 'fixture', resumed});
   if (resumed && resumed.split('(')[1] !== `${store.commit()})`) console.log(`note: resuming from a checkpoint made on another commit: ${resumed}`);
-  const browser = await launch(findChrome(), {width: 1440, height: 960, scale: 1});
+  const chrome = findChrome();
+  if (!chrome) throw Error('Chrome not found; install Google Chrome or set CHROME to a Chromium browser such as Edge');
+  const browser = await launch(chrome, {width: 1440, height: 960, scale: 1});
   const context = {work: store.work, repoRoot, live: o.live, binary, version: version(), data: {}};
   let server = null, failed = null;
   const kinds = {};

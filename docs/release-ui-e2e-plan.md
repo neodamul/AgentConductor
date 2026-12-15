@@ -197,7 +197,8 @@ The 300-line limit for source and test files and the existing layout tests apply
 
 ## 7. How to run it
 
-Local (macOS or Windows). Needs Rust (`cargo`, `rustc`), Node.js, git and Chrome or Edge; on another
+Local (macOS or Windows). Needs Rust (`cargo`, `rustc`), Node.js, git and Google Chrome (or `CHROME` set to another
+Chromium browser such as Edge); on another
 machine `git pull` on `main` is enough, then:
 
 ```bash
