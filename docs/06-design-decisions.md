@@ -1391,6 +1391,8 @@ Trace: R-144 -> BG-99 -> SF-131 -> UC-134 -> FR-129 -> QAS-140 -> DD-153. Source
 
 ### DD-154 Saved-project Claude quota retry
 
+**GitHub #1292.** The foreground quota query requires a project directory before starting authentication or usage subprocesses. The existing sign-in message still applies to signed-out profiles with a valid project.
+
 Saving a project folder after an empty-folder Claude usage attempt immediately schedules a fresh query. Empty project paths are excluded from automatic Claude queries; other providers retain their account refresh schedule. Folder changes invalidate only Claude scheduling context, never grant trust or execution permissions.
 Trace: R-145 → BG-100 → SF-132 → UC-135 → FR-130 → QAS-141 → DD-154. User, 2026-10-14.
 

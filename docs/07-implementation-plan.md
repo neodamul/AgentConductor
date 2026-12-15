@@ -5103,3 +5103,12 @@ Trace: R-124 / UC-114 / QAS-120 / DD-133.
 - [x] Task: reproduce the failure and scope target exclusions to Cargo and Maven project directories.
 - [x] Verify: pass 31 local tests, including shared and worktree approval, Cargo and Maven outputs, Python and Gradle sources, and a regular target file.
 - [x] Completed: publish the verified fix and record the path policy in the ordinary-folders wiki.
+
+## #1292 Validate the project before Claude auth preflight
+
+Trace: R-145 / UC-135 / QAS-56 / DD-154.
+
+- [x] Plan: trace the foreground quota call and its terminal and authentication subprocesses.
+- [x] Task: reproduce the login-first behavior with a deterministic signed-out CLI, then validate the project first.
+- [x] Verify: pass 22 local tests covering quota and layout, including empty, missing, non-directory and valid project paths. The authenticated-provider test was not run.
+- [x] Completed: publish the verified correction for the 0.2.34.0 milestone.
