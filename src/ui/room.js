@@ -261,7 +261,7 @@ function syncToolDialog() {
 }
 async function decideTool(kind) {const waiting=pendingTool();if(!waiting||toolBusy||sentTools.has(waiting.id))return;toolBusy=true;syncToolDialog();const idleRun=snapshot.report.state!=='running';try{if(await act({kind,sha:waiting.id},undefined,((snapshot.verifier_timeout||60)+15)*1000,()=>{const b=$(kind==='tool_approve'?'tool-decision-allow':'tool-decision-deny');sentTools.set(waiting.id,b);AC_PRESS.hold(b,true);})&&kind==='tool_approve'&&idleRun)resumeAfter='tool_approve';}finally{toolBusy=false;}syncToolDialog();}
 wireReviewFooter();wireVerifyFooter();wireDeniedFooter();$('tool-decision-allow').onclick=()=>decideTool('tool_approve');$('tool-decision-deny').onclick=()=>decideTool('tool_reject');
-function autoQuotaRefresh(){if(roomStopped||!snapshot||busy()||snapshot.coordinator_busy||snapshot.report.state==='running')return;const agent=snapshot.report.plan.agents.find(a=>['claude','codex'].includes(a.parser)&&snapshot.quota_refresh_due?.[a.id]);if(agent)refreshQuota(agent.id);}
+function autoQuotaRefresh(){if(roomStopped||!snapshot||busy()||$('decision-dialog').open||toolBusy||snapshot.coordinator_busy||snapshot.report.state==='running')return;const agent=snapshot.report.plan.agents.find(a=>['claude','codex'].includes(a.parser)&&snapshot.quota_refresh_due?.[a.id]);if(agent)refreshQuota(agent.id);}
 let pollFailures=0;function pollFailed(e,background){if(!e.transport||!background||++pollFailures>=3){AC_I18N.bind($('connection'),()=>(acMessage("room.local_connection_unavailable")));notice(e.message,true);}}function pollSucceeded(){pollFailures=0;lastSnapshotAt=Date.now();}
 async function poll(background=false) {
   if(polling||roomStopped)return;polling=true;
