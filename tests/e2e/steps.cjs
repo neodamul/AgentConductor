@@ -168,7 +168,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps);
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps);
 Object.assign(module.exports, {dismissAbout, addAgent, editAgent, newGoal, plan, run, review});
 
 module.exports.steps = steps;

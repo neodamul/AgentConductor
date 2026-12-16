@@ -194,7 +194,7 @@
    "planned": "S5"
   },
   "reject": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "release_notes": {
    "step": "help"
@@ -236,13 +236,13 @@
    "planned": "S4"
   },
   "scope_failure": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "scope_preview": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "scope_recovery": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "select_goal": {
    "step": "goal-list"
