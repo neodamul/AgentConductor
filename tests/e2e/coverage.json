@@ -56,7 +56,7 @@
    "exempt": "closes the native window; checked by the native-shell check (plan 3.3)"
   },
   "commit_baseline": {
-   "planned": "S2"
+   "step": "goal7-planning"
   },
   "coordinator": {
    "step": "goal1-run"
@@ -86,7 +86,7 @@
    "planned": "S3"
   },
   "edit": {
-   "planned": "S3"
+   "step": "goal7-planning"
   },
   "effort": {
    "step": "goal5-controls"
@@ -113,7 +113,7 @@
    "step": "goal3-phases"
   },
   "ignore_os_files": {
-   "planned": "S2"
+   "step": "goal7-planning"
   },
   "import_settings": {
    "step": "export-import"
@@ -164,7 +164,7 @@
    "step": "workspaces"
   },
   "optimize_goal": {
-   "planned": "S3"
+   "step": "goal7-planning"
   },
   "pick_executable": {
    "exempt": "native file dialog; the agent dialog takes a typed path in the walkthrough"
@@ -310,5 +310,14 @@
   "workspaces": {
    "step": "agents"
   }
+ },
+ "read_plan": {
+  "exempt": "Read plan has no visible control (plan_review.css hides .plan-sources to follow the mock)"
+ },
+ "draft": {
+  "exempt": "Write plan manually has no visible control (plan_review.css hides .plan-sources to follow the mock)"
+ },
+ "create_slug": {
+  "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"
  }
 }

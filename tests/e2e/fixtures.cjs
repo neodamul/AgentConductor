@@ -54,8 +54,6 @@ function environment(context) {
   return {AGENTCONDUCTOR_PICK_FOLDER: context.pickFolder || repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context), AC_E2E_FEED: feed(context),
     AC_E2E_OPEN: compiled(context, 'tests/support/e2e_open.rs', 'e2e_open'), AC_E2E_OPENED: path.join(context.work, 'opened.txt'),
     AC_E2E_SENT: path.join(context.work, 'sent.txt'),
-    // Read plan… answers with this Markdown plan instead of a native file dialog.
-    AGENTCONDUCTOR_PICK_FILE: path.join(context.work, 'plan.md'),
     PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
 }
 

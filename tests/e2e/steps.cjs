@@ -79,7 +79,7 @@ async function review(p, context, expect) {
 const LIVE_GOAL = 'Create a file named one.txt in the repository root whose only line is: hello. Use one task. Do not change any other file.';
 
 // S3 of the plan: change an agent's arguments through its card's Edit button.
-async function editAgent(p, id, args, readOnly, attempt = 0) {
+async function editAgent(p, id, args, readOnly) {
   await p.click('rail-tab-agents', 'Agents rail tab');
   const card = `[...document.querySelectorAll('.startup-profile[data-agent=${JSON.stringify(id)}]')].find(visible)`;
   await p.until(card, `${id} card visible`);
@@ -89,14 +89,7 @@ async function editAgent(p, id, args, readOnly, attempt = 0) {
   // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
   if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
   await p.click('start-agent-apply', `save ${id}`);
-  try { await p.until(`!q('start-agent-dialog').open`, `${id} saved`, 8000); }
-  catch (error) {
-    // Right after the harness starts, a save can meet a stale startup revision; reopen and redo it.
-    if (attempt === 2 || !(await p.text('start-notice')).includes('refresh before acting')) throw error;
-    await p.run(`q('start-agent-dialog').close(); return true;`);
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    return editAgent(p, id, args, readOnly, attempt + 1);
-  }
+  await p.until(`!q('start-agent-dialog').open`, `${id} saved`);
 }
 
 async function newGoal(p, goal) {
