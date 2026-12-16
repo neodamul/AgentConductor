@@ -55,7 +55,10 @@ fn main() {
             println!("dependency consistency passed");
         }
         Some("plan-phases") => mock_phase_plan::plan(),
-        Some("plan") | Some("plan-hostile") | Some("plan-roles") => {
+        Some("plan") | Some("plan-hostile") | Some("plan-roles") | Some("plan-slow") => {
+            if std::env::args().nth(1).as_deref() == Some("plan-slow") {
+                std::thread::sleep(std::time::Duration::from_secs(30));
+            }
             let mut prompt = String::new();
             std::io::stdin().read_to_string(&mut prompt).unwrap();
             if std::env::args().nth(1).as_deref() == Some("plan-hostile") {

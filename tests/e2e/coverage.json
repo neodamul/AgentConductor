@@ -272,7 +272,7 @@
    "step": "goal5-controls"
   },
   "stop_planning": {
-   "planned": "S3"
+   "step": "stop-planning"
   },
   "stop_session": {
    "step": "goal10-sessions"

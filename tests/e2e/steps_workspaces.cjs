@@ -29,7 +29,7 @@ async function row(p, name, button) {
 
 const named = (p, name) => p.until(`text(q('start-workspace-name')) === ${JSON.stringify(name)}`, `workspace ${name} open`, 30000);
 
-const MAIN = 'E2E walkthrough', SECOND = 'E2E second';
+const MAIN = 'E2E walkthrough', SECOND = 'E2E second', THROWAWAY = 'E2E throwaway';
 
 async function goalList(p) {
   await p.click('start-goal-list-open', 'Goal list');
@@ -98,4 +98,45 @@ const steps = [
   },
 ];
 
-module.exports = {steps};
+// Runs last: it adds a third workspace, and the steps before it count the workspaces.
+const late = [
+  {
+    name: 'stop-planning',
+    title: 'S3: deleting a workspace while it plans stops the planner first; the first workspace is untouched',
+    async run(context) {
+      const {dismissAbout, editAgent} = helpers();
+      const p = context.page;
+      await dismissAbout(p);
+      // Agents are shared by workspaces. plan-slow answers after 30 s, long enough to delete mid-plan.
+      await editAgent(p, 'planner', ['plan-slow'], ['plan-slow', '--read-only']);
+      await menu(p, 'New workspace');
+      await p.until(`q('start-new-workspace').open`, 'New workspace dialog');
+      await p.fill('start-new-name', THROWAWAY);
+      await p.click('start-new-create', 'Create workspace');
+      await named(p, THROWAWAY);
+      // A project belongs to one workspace, so this one gets its own repository, typed in.
+      const repo = require('./fixtures.cjs').repository(require('node:path').join(context.work, 'throwaway'));
+      await p.fill('start-repository', repo);
+      // A new workspace opens on an empty Goal draft.
+      await p.fill('start-goal', 'Plan slowly, then be deleted');
+      await p.click('start-save', 'Save and go to step 2');
+      try { await p.until(`visible(q('start-roles-next'))`, 'step 2 shown'); } catch (error) { throw Error(`${error.message}: ${await p.text('start-notice')}`); }
+      await p.click('start-roles-next', 'Save and go to step 3');
+      for (let end = Date.now() + 20000; (await context.state()).job?.kind !== 'plan';) {
+        if (Date.now() > end) throw Error('planning did not start');
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      await row(p, THROWAWAY, '.workspace-remove:last-child');
+      await p.until(`q('start-delete-workspace').open`, 'delete confirmation');
+      await p.click('start-delete-confirm', 'Delete workspace');
+      await p.until(`text(q('start-notice')).startsWith(acMessage('startup.workspace_deleted_recovery_data', {value1: ''}))`, 'workspace deleted after planning stopped', 60000);
+      await row(p, MAIN);
+      await named(p, MAIN);
+      // The planner stays plan-slow: every step sets the planner it needs (the first workspace
+      // reopens on its stopped run, where agents cannot be edited).
+      return 'planning stopped, workspace deleted, back in the first workspace';
+    },
+  },
+];
+
+module.exports = {steps, late};

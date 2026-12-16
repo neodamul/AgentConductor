@@ -14,7 +14,7 @@ async function dismissAbout(p) {
   await p.until(`!q('start-new-workspace').open && !q('about-dialog').open`, 'start dialogs closed');
 }
 
-async function addAgent(p, context, {id, args, provider = 'custom'}) {
+async function addAgent(p, context, {id, args, readOnly, provider = 'custom'}) {
   await p.click('start-add', 'Add agent');
   await p.until(`q('start-agent-dialog').open`, 'agent dialog open');
   await p.choose('start-provider', provider);
@@ -22,8 +22,8 @@ async function addAgent(p, context, {id, args, provider = 'custom'}) {
   if (provider === 'custom') {
     await p.fill('start-executable', fixtures.agent(context));
     await p.fill('start-args', JSON.stringify(args));
-  // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
-  if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
+    // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
+    if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
   } else {
     // A known CLI: the dialog finds the executable and fills its arguments; add the model to them.
     await p.until(`q('start-executable').value.trim() !== '' && q('start-args').value.trim().startsWith('[')`, `${provider} executable found`, 30000);
@@ -178,7 +178,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps, ...require('./steps_phase.cjs').steps, ...require('./steps_chat.cjs').steps, ...require('./steps_room.cjs').steps, ...require('./steps_sessions.cjs').steps, ...require('./steps_update.cjs').steps);
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps, ...require('./steps_phase.cjs').steps, ...require('./steps_chat.cjs').steps, ...require('./steps_room.cjs').steps, ...require('./steps_sessions.cjs').steps, ...require('./steps_update.cjs').steps, ...require('./steps_workspaces.cjs').late);
 Object.assign(module.exports, {dismissAbout, addAgent, editAgent, newGoal, plan, run, review});
 
 module.exports.steps = steps;
