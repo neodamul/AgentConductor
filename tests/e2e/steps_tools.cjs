@@ -53,7 +53,14 @@ const steps = [
       const claude = fixtures.compiled(context, 'tests/support/claude_policy_agent.rs', 'claude');
       await editAgent(p, 'mock', ['task']);
       await addClaude(p, 'claude-e2e', claude);
-      await newGoal(p, 'Write the files; one task needs a refused tool');
+      // The S8 coordinator-request Goal failed; while its repair is still settling New Goal stays
+      // disabled, and its objective is replaced instead.
+      if (!await p.run(`return visible(q('start-new-goal'));`)) await p.click('start-tab-workspace', 'step 1 tab');
+      if (await p.run(`return !q('start-new-goal').disabled;`)) await newGoal(p, 'Write the files; one task needs a refused tool');
+      else {
+        await p.fill('start-goal', 'Write the files; one task needs a refused tool');
+        await p.click('start-save', 'Save and go to step 2');
+      }
       await plan(p);
       await p.choose('start-task-0-agent', 'claude-e2e');
       await p.click('start-edit', 'Save plan edits');

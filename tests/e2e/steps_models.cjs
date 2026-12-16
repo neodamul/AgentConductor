@@ -9,7 +9,7 @@ const helpers = () => require('./steps.cjs');
 const steps = [
   {
     name: 'discover-models',
-    title: 'S2: add an OpenCode agent found on PATH and discover its models',
+    title: 'S2: add an OpenCode agent on the mock CLI and discover its models',
     async run(context) {
       const {dismissAbout} = helpers();
       const p = context.page;
