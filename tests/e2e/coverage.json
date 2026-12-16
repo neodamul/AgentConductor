@@ -122,16 +122,16 @@
    "step": "help"
   },
   "mcp_apply": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_discover": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_preview": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_save": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_source_suggestions": {
    "step": "workspace"

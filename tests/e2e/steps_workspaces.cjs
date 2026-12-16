@@ -104,21 +104,14 @@ const late = [
     name: 'stop-planning',
     title: 'S3: deleting a workspace while it plans stops the planner first; the first workspace is untouched',
     async run(context) {
-      const {dismissAbout, editAgent} = helpers();
+      const {dismissAbout} = helpers();
       const p = context.page;
       await dismissAbout(p);
-      // Agents are shared by workspaces. plan-slow answers after 30 s, long enough to delete mid-plan.
-      await editAgent(p, 'planner', ['plan-slow'], ['plan-slow', '--read-only']);
-      await menu(p, 'New workspace');
-      await p.until(`q('start-new-workspace').open`, 'New workspace dialog');
-      await p.fill('start-new-name', THROWAWAY);
-      await p.click('start-new-create', 'Create workspace');
+      // mcp-sources left the throwaway workspace with its Goal saved and the planner plan-slow; a
+      // resumed run reopens the app on the first workspace.
+      if (await p.text('start-workspace-name') !== THROWAWAY) await row(p, THROWAWAY);
       await named(p, THROWAWAY);
-      // A project belongs to one workspace, so this one gets its own repository, typed in.
-      const repo = require('./fixtures.cjs').repository(require('node:path').join(context.work, 'throwaway'));
-      await p.fill('start-repository', repo);
-      // A new workspace opens on an empty Goal draft.
-      await p.fill('start-goal', 'Plan slowly, then be deleted');
+      await p.click('start-tab-workspace', 'step 1 tab');
       await p.click('start-save', 'Save and go to step 2');
       try { await p.until(`visible(q('start-roles-next'))`, 'step 2 shown'); } catch (error) { throw Error(`${error.message}: ${await p.text('start-notice')}`); }
       await p.click('start-roles-next', 'Save and go to step 3');
@@ -139,4 +132,4 @@ const late = [
   },
 ];
 
-module.exports = {steps, late};
+module.exports = {steps, late, menu, named, THROWAWAY};
