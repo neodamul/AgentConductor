@@ -1,11 +1,12 @@
-//! Restore a rejected direct-folder candidate without overwriting later manual edits.
+//! Restore a rejected shared-mode candidate (folder or Git workspace) without overwriting later
+//! manual edits. GitHub #1326: a Git workspace with tasks in the working tree is restored too.
 use super::*;
 pub fn restore_rejected(
     git: &Repository,
     report: &crate::workflow::Report,
     run: &Path,
 ) -> Result<(), String> {
-    if !git.is_external() || report.plan.workspace_mode != crate::plan::WorkspaceMode::Shared {
+    if report.plan.workspace_mode != crate::plan::WorkspaceMode::Shared {
         return Ok(());
     }
     let candidate = report.candidate.as_ref().ok_or("no verified candidate")?;
