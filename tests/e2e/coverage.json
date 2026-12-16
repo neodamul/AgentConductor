@@ -146,7 +146,7 @@
    "step": "goal9-room-tools"
   },
   "native_callback": {
-   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
+   "planned": "S4: offered on a full-access Claude task whose CLI ran in a weaker permission mode; the Claude fixture reports that only through AC_POLICY_MODE, which the walkthrough already sets for the tool-request step"
   },
   "new_goal": {
    "step": "goal2"
@@ -287,13 +287,13 @@
    "step": "rules-messenger"
   },
   "tool_approve": {
-   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
+   "step": "tool-requests"
   },
   "tool_refresh": {
-   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
+   "step": "tool-requests"
   },
   "tool_reject": {
-   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
+   "step": "tool-requests"
   },
   "undo_amendment": {
    "step": "amendment-undo"

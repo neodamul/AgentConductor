@@ -64,6 +64,9 @@ function environment(context) {
   return {AGENTCONDUCTOR_PICK_FOLDER: context.pickFolder || repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context), AC_E2E_FEED: feed(context),
     AC_E2E_OPEN: compiled(context, 'tests/support/e2e_open.rs', 'e2e_open'), AC_E2E_OPENED: path.join(context.work, 'opened.txt'),
     AC_E2E_SENT: path.join(context.work, 'sent.txt'), MOCK_MARKERS: markers(context),
+    // tests/support/claude_policy_agent.rs (the S4 tool step's Claude CLI) reports a refused Bash call;
+    // with no live wait the worker stops at once and the request stays for a person.
+    AC_POLICY_MODE: 'human-denied', AGENTCONDUCTOR_TOOL_DECISION_WAIT_SECS: '0',
     PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
 }
 
@@ -79,4 +82,4 @@ function opened(context) {
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [];
 }
 
-module.exports = {repository, agent, environment, feed, git, opened, sent};
+module.exports = {repository, agent, compiled, environment, feed, git, opened, sent};
