@@ -93,6 +93,8 @@ async function main() {
     for (let i = first; i <= to; i++) {
       const step = steps[i], prerequisite = i < from;
       const seen = sentKinds(store.work).length;
+      // A step may set what the harness starts with (for example the folder the picker answers).
+      step.before?.(context);
       await open();
       await report.step(prerequisite ? `${step.name} (prerequisite)` : step.name, async () => {
         const note = await step.run(context);

@@ -229,6 +229,14 @@ impl Startup {
         )?;
         Ok(serde_json::json!({"applied":true}))
     }
+    pub(super) fn applied_mcp(&self, s: &Saved) -> Result<serde_json::Value, String> {
+        let receipt = s
+            .imports
+            .as_ref()
+            .ok_or(crate::ui::messages::text("native.retrieve_a_preview_first"))?;
+        let p = crate::mcp::applied(&self.broker.dir, receipt)?;
+        serde_json::to_value(p).map_err(|e| e.to_string())
+    }
     pub(super) fn source_context(&self, s: &Saved) -> Result<Option<String>, String> {
         if crate::mcp::references(&s.config.goal)?.is_empty() {
             return Ok(None);

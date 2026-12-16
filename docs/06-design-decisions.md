@@ -867,7 +867,8 @@ avoid a new dependency) containing the slug tree with paths relative to the slug
 lists `{slug, goal, archive, progress}` in the settings JSON. Import requires every listed
 archive next to the JSON, rejects absolute or `..` entries and entries outside the listed
 slug, recomputes progress from the extracted tree and refuses a mismatch with the JSON;
-extraction goes to a temporary sibling folder renamed into place.
+extraction goes to a temporary sibling folder renamed into place. Import keeps the receiver's
+open Goal and its text; the imported Goals are listed and opened from the Goal list (#1318).
 
 ### DD-65 Plan rules file with workspace override
 

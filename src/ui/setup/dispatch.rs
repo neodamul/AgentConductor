@@ -26,6 +26,11 @@ impl Startup {
             drop(saved);
             return self.workspace_briefing(&view);
         }
+        if matches!(request, Request::McpApplied {}) {
+            let view = saved.clone();
+            drop(saved);
+            return self.applied_mcp(&view);
+        }
         if let Request::GoalResult { slug }
         | Request::GoalUsage { slug }
         | Request::GoalFolder { slug, .. } = &request
@@ -230,6 +235,7 @@ impl Startup {
             | Request::Start { revision, .. }
             | Request::SaveMessenger { revision, .. } => revision,
             Request::WorkspaceBriefing {}
+            | Request::McpApplied {}
             | Request::GoalResult { .. }
             | Request::GoalUsage { .. }
             | Request::GoalFolder { .. }

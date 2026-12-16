@@ -14,7 +14,7 @@ async function dismissAbout(p) {
   await p.until(`!q('start-new-workspace').open && !q('about-dialog').open`, 'start dialogs closed');
 }
 
-async function addAgent(p, context, {id, args, provider = 'custom'}) {
+async function addAgent(p, context, {id, args, readOnly, provider = 'custom'}) {
   await p.click('start-add', 'Add agent');
   await p.until(`q('start-agent-dialog').open`, 'agent dialog open');
   await p.choose('start-provider', provider);
@@ -22,6 +22,8 @@ async function addAgent(p, context, {id, args, provider = 'custom'}) {
   if (provider === 'custom') {
     await p.fill('start-executable', fixtures.agent(context));
     await p.fill('start-args', JSON.stringify(args));
+    // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
+    if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
   } else {
     // A known CLI: the dialog finds the executable and fills its arguments; add the model to them.
     await p.until(`q('start-executable').value.trim() !== '' && q('start-args').value.trim().startsWith('[')`, `${provider} executable found`, 30000);
@@ -41,9 +43,15 @@ async function plan(p, files = ['one.txt', 'two.txt', 'three.txt']) {
   for (const file of files) if (!tasks.includes(file)) throw Error(`plan lacks ${file}: ${tasks}`);
 }
 
-async function run(p) {
+async function run(p, context) {
   if (!await p.run(`return visible(q('start-run'));`)) await p.click('start-tab-review', 'step 3 tab');
+  const before = context && (await context.state()).run_state;
   await p.click('start-run', 'Approve and run');
+  // A Goal that already has a finished run keeps its Review tab enabled; wait for the new run first.
+  for (let end = Date.now() + 60000; context && (await context.state()).run_state === before;) {
+    if (Date.now() > end) throw Error(`the run did not start (still ${before})`);
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
   await p.until(`q('start-tab-merge') && !q('start-tab-merge').disabled`, 'run reached review and merge', 180000);
   // S4: the task rail ends with every task done.
   await p.click('rail-tab-tasks', 'Phase·Task rail tab');
@@ -77,13 +85,15 @@ async function review(p, context, expect) {
 const LIVE_GOAL = 'Create a file named one.txt in the repository root whose only line is: hello. Use one task. Do not change any other file.';
 
 // S3 of the plan: change an agent's arguments through its card's Edit button.
-async function editAgent(p, id, args) {
+async function editAgent(p, id, args, readOnly) {
   await p.click('rail-tab-agents', 'Agents rail tab');
   const card = `[...document.querySelectorAll('.startup-profile[data-agent=${JSON.stringify(id)}]')].find(visible)`;
   await p.until(card, `${id} card visible`);
   await p.run(`[...${card}.querySelectorAll('button')].find(b => b.textContent.includes(acMessage('startup.edit'))).click(); return true;`);
   await p.until(`q('start-agent-dialog').open && q('start-agent-id').value === ${JSON.stringify(id)}`, `edit dialog for ${id}`);
   await p.fill('start-args', JSON.stringify(args));
+  // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
+  if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
   await p.click('start-agent-apply', `save ${id}`);
   await p.until(`!q('start-agent-dialog').open`, `${id} saved`);
 }
@@ -168,7 +178,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps);
-Object.assign(module.exports, {dismissAbout, editAgent, newGoal, plan, run, review});
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps, ...require('./steps_phase.cjs').steps, ...require('./steps_chat.cjs').steps, ...require('./steps_room.cjs').steps, ...require('./steps_sessions.cjs').steps, ...require('./steps_update.cjs').steps, ...require('./steps_mcp.cjs').steps, ...require('./steps_workspaces.cjs').late, ...require('./steps_restart.cjs').steps, ...require('./steps_failures.cjs').steps, ...require('./steps_models.cjs').steps, ...require('./steps_tools.cjs').steps, ...require('./steps_folder.cjs').steps);
+Object.assign(module.exports, {dismissAbout, addAgent, editAgent, newGoal, plan, run, review});
 
 module.exports.steps = steps;

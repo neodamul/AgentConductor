@@ -108,6 +108,13 @@ fn accepted() -> BTreeSet<String> {
 fn every_accepted_request_kind_is_covered_or_exempted() {
     let inventory: serde_json::Value =
         serde_json::from_str(&fs::read_to_string("tests/e2e/coverage.json").unwrap()).unwrap();
+    // Entries outside "kinds" would be silently ignored.
+    let top: Vec<_> = inventory.as_object().unwrap().keys().cloned().collect();
+    assert_eq!(
+        top,
+        ["kinds", "note"],
+        "coverage.json holds only note and kinds"
+    );
     let listed = inventory["kinds"].as_object().unwrap();
     let accepted = accepted();
     let missing: Vec<_> = accepted

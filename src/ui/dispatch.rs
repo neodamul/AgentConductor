@@ -207,6 +207,12 @@ impl Room {
                         .map_err(|_| crate::ui::messages::text("native.surface_state_poisoned"))?;
                     // A room kept open for an earlier run is replaced by the workspace's current one.
                     let active = startup.active_run()?;
+                    // GitHub #1327: a Room kept open for an earlier run is not the starting one.
+                    if active.is_none() && startup.run_starting() {
+                        return Err(
+                            crate::ui::messages::text("native.run_is_not_ready_to_open").into()
+                        );
+                    }
                     let stale = controller
                         .as_ref()
                         .is_some_and(|open| active.as_ref().is_some_and(|run| *run != open.dir));

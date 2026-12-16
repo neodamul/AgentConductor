@@ -185,6 +185,11 @@ pub(crate) fn write_git_exclude(path: &Path, slug: &str) -> Result<(), String> {
     let mut changed = false;
     for (line, note) in [
         (format!("/{slug}/"), "AgentConductor goal folder"),
+        // GitHub #1320: an import moves a replaced Goal folder aside to `<slug>.bak`.
+        (
+            format!("/{slug}.bak/"),
+            "AgentConductor goal folder replaced by an import",
+        ),
         (
             "/.agentconductor/".to_owned(),
             "AgentConductor slug work trees (DD-61)",

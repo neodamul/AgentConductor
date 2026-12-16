@@ -40,14 +40,15 @@ globalThis.acGoalReadOnly=(()=>{
  '#start-panel-team input','#start-panel-team select','#start-panel-team button',
  '#start-tasks input','#start-tasks textarea','#start-tasks select','#start-tasks .task-remove','#start-task-tools button',
  '#start-save-only','#start-save','#start-discard','#start-prepare','#start-regenerate','#start-draft','#start-read-plan','#start-edit','#start-run','#start-auto-merge',
- '#start-optimize-button','#start-reference','#start-source-suggestions button','#start-mcp-preview','#start-mcp-apply',
+ '#start-optimize-button','#start-reference','#start-source-suggestions button','#start-mcp-apply',
  '#start-import button[value=confirm]','#start-source-add','#start-optimize-again','#start-optimize-use','#start-optimize-answers'
  ].join(',');
  const roomSelectors=['send-feedback','feedback','reassign','agent-select','set-model','model-select','set-effort','effort-select','schedule','resume-at','resume','recover','stop','approve','reject','merge','review-revise','review-deny','tool-decision-allow','tool-decision-deny','scope-review','scope-preview','scope-approve','scope-task','scope-paths','scope-test','fix-integration'].map(id=>'#'+id).join(',');
  return{
   completed,reason,
   blocks(s,packet){return completed(s)&&(packet.kind==='action'?packet.action?.kind!=='quota':startupWrites.has(packet.kind));},
-  workspace(s){const on=completed(s);apply(workspaceSelectors,on);info('#start-goal-info .goal-info-content',on);},
+  // GitHub #1316: a completed Goal with applied Jira/Confluence evidence keeps Preview imports to view it read-only.
+  workspace(s){const on=completed(s);apply(workspaceSelectors,on);apply('#start-mcp-preview',on&&!s?.imports?.selected?.length);info('#start-goal-info .goal-info-content',on);},
   room(s){const on=completed(s);apply(roomSelectors+',#activity [data-goal-write],#tool-requests [data-goal-write]',on);info('#run-goal-info .goal-info-content',on);},
  };
 })();

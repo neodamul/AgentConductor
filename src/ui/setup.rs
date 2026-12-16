@@ -236,6 +236,14 @@ impl Startup {
             }
             return Ok(Some(proposal.run.clone()));
         }
+        // GitHub #1327: a run that is starting without its report yet is not replaced by the earlier one.
+        if saved
+            .proposal
+            .as_ref()
+            .is_some_and(|p| p.phase == "starting")
+        {
+            return Ok(None);
+        }
         Ok(self.last_run(saved))
     }
     fn ensure_no_live_jobs(&self) -> Result<(), String> {

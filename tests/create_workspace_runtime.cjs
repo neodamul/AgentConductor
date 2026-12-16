@@ -10,7 +10,7 @@ assert(!/q\('new-create'\)\.disabled=mutating/.test(source),'Create is not coupl
 const nodes=new Map();
 const q=id=>{if(!nodes.has(id))nodes.set(id,{value:'',disabled:false,text:'',close(){this.open=false;}});return nodes.get(id);};
 const log=[];let release;const held=new Promise(r=>{release=r;});let pollDone;const pollGate=new Promise(r=>{pollDone=r;});
-const context={q,log,setTimeout,clearTimeout,Date,acMessage:key=>key,AC_I18N:{bind(node,fn){node.text=fn();}},PLAN_START_LIMIT:1,
+const context={q,log,setTimeout,clearTimeout,Date,acMessage:key=>key,AC_I18N:{bind(node,fn){node.text=fn();}},PLAN_START_LIMIT:1,home:true,
   notice(){},reloadWorkspace:async()=>{log.push('reload');},firstWorkspaceNamed(){},
   request:async packet=>{log.push(packet.kind);if(packet.kind==='quota')await held;return packet.kind==='snapshot'?{job:null,metadata_job:null}:{};},
   poll:async()=>{log.push('poll');await pollGate;}};

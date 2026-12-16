@@ -1,3 +1,4 @@
+mod mock_e2e;
 mod mock_phase_plan;
 mod mock_protocol;
 
@@ -54,7 +55,7 @@ fn main() {
             println!("dependency consistency passed");
         }
         Some("plan-phases") => mock_phase_plan::plan(),
-        Some("plan") | Some("plan-hostile") | Some("plan-roles") => {
+        Some("plan") | Some("plan-hostile") | Some("plan-roles") | Some("plan-slow") => {
             let mut prompt = String::new();
             std::io::stdin().read_to_string(&mut prompt).unwrap();
             if std::env::args().nth(1).as_deref() == Some("plan-hostile") {
@@ -63,6 +64,12 @@ fn main() {
                 assert!(!std::path::Path::new("secret.env").exists());
                 std::fs::write("hostile.txt", "written by planner").unwrap();
                 std::fs::remove_file("base.txt").unwrap();
+            }
+            if mock_e2e::answer(&prompt) {
+                return;
+            }
+            if std::env::args().nth(1).as_deref() == Some("plan-slow") {
+                std::thread::sleep(std::time::Duration::from_secs(30));
             }
             let slug = std::env::var("AC_PLAN_SLUG")
                 .map(|name| format!("\"slug\":\"{name}\","))
@@ -143,6 +150,7 @@ fn main() {
         | Some("task")
         | Some("task-stray")
         | Some("task-slow")
+        | Some("task-hold")
         | Some("dependency")
         | Some("quota")
         | Some("quota-once")
@@ -208,10 +216,11 @@ fn main() {
                 );
                 std::process::exit(1);
             }
-            std::thread::sleep(std::time::Duration::from_millis(if mode == "task-slow" {
-                3000
-            } else {
-                500
+            // task-hold: long enough for the e2e walkthrough to stop a running Goal (#1317).
+            std::thread::sleep(std::time::Duration::from_millis(match mode.as_str() {
+                "task-slow" => 3000,
+                "task-hold" => 12000,
+                _ => 500,
             }));
             if path == "fail" {
                 std::process::exit(7);

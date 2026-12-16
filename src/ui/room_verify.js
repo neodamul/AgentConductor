@@ -85,3 +85,5 @@ function wireDeniedFooter() {
   $('denied-resume').onclick = () => $('resume').click();
   $('denied-reassign').onclick = () => { inspectorState.open = true; paintInspector(); const s = $('agent-select'); (window.acChoices && acChoices.buttonFor(s) || s).focus(); };
 }
+// GitHub #1329: the rail hides the coordinator row (#727), so in the Room the Verify step opens the coordinator card and Tasks returns to the task.
+window.acRoomStep = name => { if (!snapshot) return; if (name === 'verify') selectCoordinator(); else if (name === 'tasks' && coordinatorView) selectTask(selected); };
