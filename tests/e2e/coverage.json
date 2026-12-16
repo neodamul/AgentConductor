@@ -62,7 +62,7 @@
    "step": "goal1-run"
   },
   "coordinator_request": {
-   "planned": "S4"
+   "planned": "S8 (the coordinator row is not offered on a stopped run or in review)"
   },
   "create_slug": {
    "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"
@@ -146,7 +146,7 @@
    "step": "goal9-room-tools"
   },
   "native_callback": {
-   "planned": "S4"
+   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
   },
   "new_goal": {
    "step": "goal2"
@@ -233,7 +233,7 @@
    "step": "workspaces"
   },
   "schedule": {
-   "planned": "S4"
+   "planned": "S8 (only a task waiting for quota can be scheduled)"
   },
   "scope_failure": {
    "step": "goal6-scope"
@@ -287,13 +287,13 @@
    "step": "rules-messenger"
   },
   "tool_approve": {
-   "planned": "S4"
+   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
   },
   "tool_refresh": {
-   "planned": "S4"
+   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
   },
   "tool_reject": {
-   "planned": "S4"
+   "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
   },
   "undo_amendment": {
    "planned": "S4"
