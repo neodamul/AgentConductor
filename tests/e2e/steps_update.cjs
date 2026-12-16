@@ -37,6 +37,32 @@ const steps = [
       return `${listed}: discarded ${discarded} retained job(s); download ${failure}`;
     },
   },
+  {
+    name: 'cache-clear',
+    title: 'S7: after a second chat question, Settings clears the earlier finished chat job',
+    async run(context) {
+      const p = context.page;
+      await helpers().dismissAbout(p);
+      if (await p.run(`return q('start-update').open;`)) await p.run(`q('start-update').querySelector('.modal-close').click(); return true;`);
+      // The newest chat job stays protected; one more question leaves the earlier one disposable.
+      await p.click('start-chat-button', 'Open the coordinator chat');
+      await p.until(`visible(q('start-chat-input'))`, 'chat open');
+      await p.fill('start-chat-input', 'Anything else?');
+      await p.click('start-chat-send', 'Send');
+      await p.until(`text(q('start-chat-log')).includes('Three tasks')`, 'coordinator answered', 60000);
+      await p.click('start-chat-close', 'Close the chat');
+      await p.click('start-settings-button', 'Settings');
+      await p.until(`q('start-settings').open`, 'Settings dialog');
+      await p.click('start-cache-button', 'Clear cache');
+      await p.until(`q('start-cache').open && text(q('start-cache-summary')) !== ''`, 'cache preview');
+      const listed = await p.text('start-cache-paths');
+      if (listed === await p.run(`return acMessage('startup.no_disposable_cache_to_clear');`)) throw Error('the earlier chat job is not listed as disposable');
+      await p.click('start-cache-confirm', 'Clear the reviewed cache');
+      await p.until(`text(q('start-cache-feedback')).startsWith(acMessage('startup.cache_cleared'))`, 'cache cleared', 30000);
+      await p.clickSelector('#start-cache button[value=cancel]', 'close cache dialog');
+      return `cleared ${listed.split(" ").filter(Boolean).length} listed path(s)`;
+    },
+  },
 ];
 
 module.exports = {steps};

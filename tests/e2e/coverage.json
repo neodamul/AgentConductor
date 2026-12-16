@@ -29,7 +29,7 @@
    "step": "help"
   },
   "cache_clear": {
-   "planned": "S7"
+   "step": "cache-clear"
   },
   "cache_preview": {
    "step": "cache"
