@@ -1,11 +1,12 @@
 // GitHub #1317 S6: a two-Phase plan without automatic merge — Phase 1 is reviewed and merged by
-// hand, then the operator plans Phase 2 from the Goal's plan (next_phase), runs it and merges it.
+// hand, the result dialog leads to the re-planned Phase 2, which is run and merged. (next_phase is
+// sent only when Phase 2 was not re-planned automatically, so it stays planned in coverage.json.)
 const helpers = () => require('./steps.cjs');
 
 const steps = [
   {
     name: 'goal8-next-phase',
-    title: 'S6: merge Phase 1 by hand, then plan Phase 2 from the Goal\'s plan, run and merge it',
+    title: 'S6: merge Phase 1 by hand, go on to the re-planned Phase 2 from the result, run and merge it',
     async run(context) {
       const {dismissAbout, editAgent, plan, run, review} = helpers();
       const p = context.page;
@@ -19,15 +20,14 @@ const steps = [
       await p.run(`if (q('start-auto-merge').checked) q('start-auto-merge').click(); return true;`);
       await run(p, context);
       await review(p, context, {'one.txt': /implemented\n$/, 'two.txt': /implemented\n$/});
-      // Back on the plan, the next Phase waits for the operator to plan it.
-      const phase2 = `[...document.querySelectorAll('#start-panel-review button, #start-plan-phases button')].find(b => visible(b) && !b.disabled && text(b) === acMessage('startup.plan_phase', {value1: 2}))`;
-      await p.click('start-tab-review', 'step 3 tab');
-      await p.until(phase2, 'Plan phase 2 offered', 60000);
-      await p.run(`${phase2}.click(); return true;`);
+      // The coordinator re-plans Phase 2 from Phase 1's results on its own; the result dialog then
+      // offers it, and the operator moves on to it from there.
+      await p.until(`q('result-dialog').open && q('result-dialog').dataset.nextPhase`, 'result offers the next Phase', 60000);
+      await p.click('result-close', 'Plan next Phase');
       await p.until(`visible(q('start-run')) && !q('start-run').disabled && text(q('start-tasks')).includes('three.txt')`, 'Phase 2 planned and ready', 120000);
       await run(p, context);
       await review(p, context, {'three.txt': /implemented\n$/});
-      return 'Phase 1 merged by hand, Phase 2 planned, run and merged';
+      return 'Phase 1 merged by hand, Phase 2 run and merged';
     },
   },
 ];
