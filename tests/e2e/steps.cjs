@@ -22,6 +22,8 @@ async function addAgent(p, context, {id, args, provider = 'custom'}) {
   if (provider === 'custom') {
     await p.fill('start-executable', fixtures.agent(context));
     await p.fill('start-args', JSON.stringify(args));
+  // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
+  if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
   } else {
     // A known CLI: the dialog finds the executable and fills its arguments; add the model to them.
     await p.until(`q('start-executable').value.trim() !== '' && q('start-args').value.trim().startsWith('[')`, `${provider} executable found`, 30000);
@@ -77,15 +79,24 @@ async function review(p, context, expect) {
 const LIVE_GOAL = 'Create a file named one.txt in the repository root whose only line is: hello. Use one task. Do not change any other file.';
 
 // S3 of the plan: change an agent's arguments through its card's Edit button.
-async function editAgent(p, id, args) {
+async function editAgent(p, id, args, readOnly, attempt = 0) {
   await p.click('rail-tab-agents', 'Agents rail tab');
   const card = `[...document.querySelectorAll('.startup-profile[data-agent=${JSON.stringify(id)}]')].find(visible)`;
   await p.until(card, `${id} card visible`);
   await p.run(`[...${card}.querySelectorAll('button')].find(b => b.textContent.includes(acMessage('startup.edit'))).click(); return true;`);
   await p.until(`q('start-agent-dialog').open && q('start-agent-id').value === ${JSON.stringify(id)}`, `edit dialog for ${id}`);
   await p.fill('start-args', JSON.stringify(args));
+  // Read-only arguments let the coordinator rewrite a Goal or chat without its write permission.
+  if (readOnly) { await p.run(`q('start-read-only-details').open = true; return true;`); await p.fill('start-read-only-args', JSON.stringify(readOnly)); }
   await p.click('start-agent-apply', `save ${id}`);
-  await p.until(`!q('start-agent-dialog').open`, `${id} saved`);
+  try { await p.until(`!q('start-agent-dialog').open`, `${id} saved`, 8000); }
+  catch (error) {
+    // Right after the harness starts, a save can meet a stale startup revision; reopen and redo it.
+    if (attempt === 2 || !(await p.text('start-notice')).includes('refresh before acting')) throw error;
+    await p.run(`q('start-agent-dialog').close(); return true;`);
+    await new Promise(resolve => setTimeout(resolve, 3000));
+    return editAgent(p, id, args, readOnly, attempt + 1);
+  }
 }
 
 async function newGoal(p, goal) {
@@ -168,7 +179,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps);
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps);
 Object.assign(module.exports, {dismissAbout, addAgent, editAgent, newGoal, plan, run, review});
 
 module.exports.steps = steps;
