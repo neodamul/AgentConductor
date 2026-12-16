@@ -8,6 +8,7 @@ impl Startup {
     ) -> Result<serde_json::Value, String> {
         match request {
             Request::WorkspaceBriefing {}
+            | Request::McpApplied {}
             | Request::GoalResult { .. }
             | Request::GoalUsage { .. }
             | Request::GoalFolder { .. }

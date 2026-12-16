@@ -75,6 +75,11 @@ pub fn context(
     {
         return Err("imported MCP context is stale; preview and apply again".into());
     }
+    crate::mcp::sources::context(root, &applied(root, a)?)
+}
+/// The approved evidence of a receipt, checked against its digest. GitHub #1316: a completed Goal shows it
+/// read-only even when its Goal text or MCP settings changed later.
+pub fn applied(root: &Path, a: &Applied) -> Result<Preview, String> {
     if a.id.len() != 64 || !a.id.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Err("invalid import receipt".into());
     }
@@ -85,7 +90,7 @@ pub fn context(
     }
     let p: Preview = serde_json::from_slice(&data).map_err(|_| "invalid imported MCP evidence")?;
     p.validate()?;
-    crate::mcp::sources::context(root, &p)
+    Ok(p)
 }
 
 pub fn store(root: &Path, name: &str, data: &[u8]) -> Result<(), String> {

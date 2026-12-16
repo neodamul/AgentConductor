@@ -30,6 +30,10 @@ async fn preview_is_read_only_partial_and_approval_is_goal_and_content_bound() {
     assert!(text.contains("SHA-256"));
     assert!(!text.contains("confluence:999"));
     assert!(mcp::context(&root, &a, &s, "other goal").is_err());
+    // GitHub #1316: the receipt's evidence stays readable (read-only) after the Goal text changes.
+    let shown = mcp::applied(&root, &a).unwrap();
+    assert_eq!(shown.records.len(), 2);
+    assert!(shown.failures.is_empty());
     let mut tampered = p.clone();
     tampered.records[0].body.push_str("changed");
     assert!(mcp::apply(&root, &tampered, &s, goal, &selected).is_err());
@@ -39,6 +43,10 @@ async fn preview_is_read_only_partial_and_approval_is_goal_and_content_bound() {
     )
     .unwrap();
     assert!(mcp::context(&root, &a, &s, goal).is_err());
+    assert!(
+        mcp::applied(&root, &a).is_err(),
+        "tampered evidence is refused"
+    );
     let trace = std::fs::read_to_string(root.join("trace.jsonl")).unwrap();
     assert!(trace.contains("notifications/initialized"));
     assert_eq!(
