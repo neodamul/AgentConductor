@@ -10,7 +10,7 @@ const steps = [
       const {dismissAbout, editAgent, plan, run, review} = helpers();
       const p = context.page;
       await dismissAbout(p);
-      await editAgent(p, 'planner', ['plan-phases']);
+      await editAgent(p, 'planner', ['plan-phases'], ['plan-phases', '--read-only']);
       // The S3 Goal is planned but not run; replace its objective and plan it in two Phases.
       if (!await p.run(`return visible(q('start-goal'));`)) await p.click('start-tab-workspace', 'step 1 tab');
       await p.fill('start-goal', 'Extend the files in two Phases by hand');
