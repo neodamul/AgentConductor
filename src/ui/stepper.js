@@ -27,7 +27,7 @@ window.acStepper=(()=>{
    nav().addEventListener('click',event=>{
     const target=event.target.closest?.('[role="tab"]');if(!target||target.disabled)return;
     const name=target.id.replace('start-tab-',''),onRun=document.body.classList.contains('on-run');
-    if(runSteps.includes(name)){if(!onRun)enter();}else if(onRun)goHome().then(ok=>ok&&show(name));
+    if(runSteps.includes(name)){if(!onRun)enter();else window.acRoomStep?.(name);}else if(onRun)goHome().then(ok=>ok&&show(name));
    });
   }
  };
