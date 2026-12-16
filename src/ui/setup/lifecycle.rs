@@ -7,6 +7,16 @@ impl Startup {
         (run.starts_with(&root) && run.join("report.json").is_file()).then_some(run)
     }
 
+    /// A run has been started but has not written its report yet.
+    pub(crate) fn run_starting(&self) -> bool {
+        self.saved.lock().is_ok_and(|saved| {
+            saved
+                .proposal
+                .as_ref()
+                .is_some_and(|p| p.phase == "starting" && !p.run.join("report.json").exists())
+        })
+    }
+
     pub(super) fn store(&self, saved: &Saved) -> Result<(), String> {
         let path = self.broker.dir.join("startup.json");
         let previous = read::<Saved>(&path).ok();
