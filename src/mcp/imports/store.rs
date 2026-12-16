@@ -77,6 +77,46 @@ pub fn context(
     }
     crate::mcp::sources::context(root, &applied(root, a)?)
 }
+/// GitHub #1337: the receipt of the newest applied evidence for this Goal text, rebuilt from the stored file,
+/// so a Goal reopened from the Goal list keeps its applied sources.
+pub fn receipt_for(root: &Path, goal: &str) -> Option<Applied> {
+    let goal_sha256 = crate::workflow::digest(goal.as_bytes());
+    let mut best: Option<(u64, Applied)> = None;
+    for entry in std::fs::read_dir(root.join("mcp")).ok()?.flatten() {
+        let Ok(name) = entry.file_name().into_string() else {
+            continue;
+        };
+        let Some(id) = name
+            .strip_prefix("applied-")
+            .and_then(|n| n.strip_suffix(".json"))
+        else {
+            continue;
+        };
+        let Ok(data) = load(&entry.path()) else {
+            continue;
+        };
+        let Ok(p) = serde_json::from_slice::<Preview>(&data) else {
+            continue;
+        };
+        if p.id != id || p.goal_sha256 != goal_sha256 || p.validate().is_err() {
+            continue;
+        }
+        if best.as_ref().is_none_or(|(at, _)| p.fetched_at > *at) {
+            let selected = p.records.iter().map(|r| r.reference.key()).collect();
+            best = Some((
+                p.fetched_at,
+                Applied {
+                    id: p.id.clone(),
+                    file_sha256: crate::workflow::digest(&data),
+                    goal_sha256: p.goal_sha256.clone(),
+                    settings_sha256: p.settings_sha256.clone(),
+                    selected,
+                },
+            ));
+        }
+    }
+    best.map(|(_, a)| a)
+}
 /// The approved evidence of a receipt, checked against its digest. GitHub #1316: a completed Goal shows it
 /// read-only even when its Goal text or MCP settings changed later.
 pub fn applied(root: &Path, a: &Applied) -> Result<Preview, String> {

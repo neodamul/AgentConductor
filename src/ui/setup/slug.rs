@@ -197,7 +197,10 @@ impl Startup {
         next.config.goal_sources.clear();
         next.proposal = None;
         next.job = None;
-        next.imports = None;
+        // GitHub #1337: the selected Goal keeps the sources it applied (its evidence matches its exact text).
+        next.imports = (!next.config.goal.trim().is_empty())
+            .then(|| crate::mcp::receipt_for(&self.broker.dir, &next.config.goal))
+            .flatten();
         next.mcp_result = None;
         self.store(&next)?;
         *saved = next;

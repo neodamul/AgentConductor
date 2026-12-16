@@ -227,3 +227,61 @@ fn goal_slug_and_snapshot_include_saved_source_references() {
         );
     }
 }
+
+/// GitHub #1337: a Goal reopened from the Goal list keeps the sources it applied, so a completed Goal
+/// can still preview them read-only.
+#[test]
+fn reopened_goal_restores_its_applied_sources() {
+    use agentconductor::mcp::{Preview, Record, Reference};
+    let (root, _) = support::setup("shared");
+    let mut env = test_env::lock();
+    env.set("HOME", root.join("home"));
+    let (repo, workspace) = (root.join("repo"), root.join("workspace"));
+    let room = Room::startup(&workspace, Path::new(env!("CARGO_BIN_EXE_agentconductor"))).unwrap();
+    let goal = "Implement authentication [Jira:EMM-1102]";
+    save(&room, &repo, goal).unwrap();
+    call(&room, serde_json::json!({"kind":"create_slug"})).unwrap();
+    let body = "Issue text".to_owned();
+    let mut evidence = Preview {
+        id: String::new(),
+        goal_sha256: workflow::digest(goal.as_bytes()),
+        settings_sha256: "0".repeat(64),
+        fetched_at: 1,
+        records: vec![Record {
+            reference: Reference {
+                kind: "jira".into(),
+                id: "EMM-1102".into(),
+            },
+            server: "atlassian".into(),
+            tool: "jira_read_issue".into(),
+            title: Some("Authentication".into()),
+            url: None,
+            version: None,
+            updated_at: None,
+            sha256: workflow::digest(body.as_bytes()),
+            body,
+        }],
+        failures: vec![],
+        summaries: Default::default(),
+    };
+    evidence.id = workflow::digest(&serde_json::to_vec(&evidence).unwrap());
+    fs::create_dir_all(workspace.join("mcp")).unwrap();
+    fs::write(
+        workspace
+            .join("mcp")
+            .join(format!("applied-{}.json", evidence.id)),
+        serde_json::to_vec_pretty(&evidence).unwrap(),
+    )
+    .unwrap();
+    let slug = room.dispatch(br#"{"kind":"snapshot"}"#).unwrap()["slugs"][0]["slug"].clone();
+    call(&room, serde_json::json!({"kind":"new_goal"})).unwrap();
+    assert!(room.dispatch(br#"{"kind":"snapshot"}"#).unwrap()["imports"].is_null());
+    call(&room, serde_json::json!({"kind":"select_goal","slug":slug})).unwrap();
+    let snapshot = room.dispatch(br#"{"kind":"snapshot"}"#).unwrap();
+    assert_eq!(
+        snapshot["imports"]["selected"],
+        serde_json::json!(["jira:EMM-1102"])
+    );
+    let shown = room.dispatch(br#"{"kind":"mcp_applied"}"#).unwrap();
+    assert_eq!(shown["records"][0]["title"], "Authentication");
+}

@@ -31,6 +31,19 @@ async fn preview_is_read_only_partial_and_approval_is_goal_and_content_bound() {
     assert!(!text.contains("confluence:999"));
     assert!(mcp::context(&root, &a, &s, "other goal").is_err());
     // GitHub #1316: the receipt's evidence stays readable (read-only) after the Goal text changes.
+    // GitHub #1337: a reopened Goal finds its receipt again from the stored evidence.
+    let found = mcp::receipt_for(&root, goal).expect("receipt for the applied Goal");
+    assert_eq!(
+        (
+            &found.id,
+            &found.file_sha256,
+            &found.goal_sha256,
+            &found.settings_sha256
+        ),
+        (&a.id, &a.file_sha256, &a.goal_sha256, &a.settings_sha256)
+    );
+    assert_eq!(found.selected.len(), 2);
+    assert!(mcp::receipt_for(&root, "other goal").is_none());
     let shown = mcp::applied(&root, &a).unwrap();
     assert_eq!(shown.records.len(), 2);
     assert!(shown.failures.is_empty());
