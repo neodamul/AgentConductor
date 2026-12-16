@@ -21,6 +21,12 @@ autoQuotaRefresh();assert.deepEqual(calls,['claude']);
 """
         subprocess.run(["node", "-e", script], check=True)
 
+    def test_a_listed_request_holds_the_refresh_from_click_to_send(self):
+        source = Path("src/ui/room_render.js").read_text(encoding="utf-8")
+        click = re.search(r"button\.onclick=async\(\)=>\{[^\n]+", source).group(0)
+        self.assertIn("if(toolBusy)return;toolBusy=true;try{", click)
+        self.assertIn("finally{toolBusy=false;}", click)
+
 
 if __name__ == "__main__":
     unittest.main()

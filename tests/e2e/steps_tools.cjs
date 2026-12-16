@@ -3,9 +3,7 @@
 // rerun is refused again, and that request is refreshed and then denied.
 const fixtures = require('./fixtures.cjs');
 const helpers = () => require('./steps.cjs');
-const BUSY = require('../../src/ui/messages/en.json')['native.another_ui_action_is_still_running'];
 
-// Decides the newest request that offers `label`, through its confirmation dialog.
 // Decides the newest request that offers `label` from the inspector's request list, through its
 // confirmation dialog. After a decision the Room can stay busy for minutes while the coordinator
 // re-checks the request, so the buttons get a long wait.
@@ -16,17 +14,12 @@ async function decide(p, label, wanted) {
   if (!await p.run(`return visible(q('tool-requests'));`)) await p.run(`[...document.querySelectorAll('.inspector-switch')].find(visible).click(); return true;`);
   await p.until(`visible(q('tool-requests'))`, 'tool request list', 30000);
   const button = `[...document.querySelectorAll('#tool-requests .tool-request')].reverse().map(r => [...r.querySelectorAll('button')].find(b => text(b) === acMessage(${JSON.stringify(label)}) && !b.disabled)).find(Boolean)`;
-  // A decision is offered while another Room action (such as a quota refresh) still runs; the
-  // controller then refuses it as busy, and the operator tries again.
-  for (let attempt = 0; ; attempt++) {
-    await p.until(`(b => b && (b.click(), true))(${button})`, `${wanted} offered`, 400000);
-    await p.until(`q('decision-dialog').open`, `${wanted} asks to confirm`);
-    await p.click('dialog-confirm', `confirm ${wanted}`);
-    const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, `${wanted} ended`, 5000).catch(() => '');
-    if (!refused) return;
-    if (!refused.includes(BUSY) || attempt === 60) throw Error(`${wanted} refused: ${refused}`);
-    await new Promise(resolve => setTimeout(resolve, 5000));
-  }
+  // GitHub #1331: a decision is never refused as busy, so one click and one confirmation decide it.
+  await p.until(`(b => b && (b.click(), true))(${button})`, `${wanted} offered`, 400000);
+  await p.until(`q('decision-dialog').open`, `${wanted} asks to confirm`);
+  await p.click('dialog-confirm', `confirm ${wanted}`);
+  const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, `${wanted} ended`, 5000).catch(() => '');
+  if (refused) throw Error(`${wanted} refused: ${refused}`);
 }
 
 // Adds a Claude agent in full access (callback unchecked) running the given fixture CLI.

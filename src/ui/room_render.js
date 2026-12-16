@@ -213,10 +213,11 @@ function renderTools() {
   AC_I18N.replace($('tool-requests'),...(requests.length?requests.map(r=>{
     const el=node('article',undefined,'tool-request');el.append(node('strong',`${r.request.tool} · ${pretty(r.status)}`),node('p',r.context.task,'small muted'),toolView(r.request),node('code',r.id,'sha'));
     const actions=node('div',undefined,'tool-actions');for(const [kind,label] of [['tool_approve',acMessage("room.review_allow")],['tool_reject',acMessage("room.deny")],['tool_refresh',acMessage("room.refresh")]]) {
-      // A running worker can be paused on a pending request; deciding it is the only live action.
+      // A running worker can be paused on a pending request; deciding it is the only live action. GitHub #1331:
+      // toolBusy spans the confirmation and the send, so the automatic quota refresh cannot take the job slot between.
       const live=snapshot.report.state==='running'&&kind!=='tool_refresh';
       const button=node('button',label);button.dataset.goalWrite='true';button.disabled=!(idle()||live)||(kind==='tool_refresh'?!['pending','approved'].includes(r.status):r.status!=='pending');
-      button.onclick=async()=>{const revision=snapshot.revision;const ok=await decision(label+acMessage("room.tool_request_suffix"),kind==='tool_approve'?acMessage("room.authorize_the_exact_current_input_once_for_300"):kind==='tool_refresh'?acMessage("room.revoke_the_old_request_and_create_a_fresh"):acMessage("room.deny_this_exact_request_rework_or_reassignment_is"),JSON.stringify(r,null,2),false,label);if(ok)await act({kind,sha:r.id},revision);};actions.append(button);
+      button.onclick=async()=>{if(toolBusy)return;toolBusy=true;try{const revision=snapshot.revision;const ok=await decision(label+acMessage("room.tool_request_suffix"),kind==='tool_approve'?acMessage("room.authorize_the_exact_current_input_once_for_300"):kind==='tool_refresh'?acMessage("room.revoke_the_old_request_and_create_a_fresh"):acMessage("room.deny_this_exact_request_rework_or_reassignment_is"),JSON.stringify(r,null,2),false,label);if(ok)await act({kind,sha:r.id},revision);}finally{toolBusy=false;}};actions.append(button);
     }el.append(actions);return el;
   }):[node('span',()=>(acMessage("room.no_recorded_requests")),'small muted')]));
   syncToolDialog();

@@ -4,6 +4,19 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.0.0
+
+- Importing a workspace keeps the Goal that was open on this computer instead of switching to the exporter's completed Goal (#1318).
+- An import's Goal folder backups (`<goal>.bak`) stay out of Git status, so planning no longer asks to commit them (#1320).
+- Stop run and the Room's composer controls stay disabled until the Agent Room has loaded the run (#1322).
+- Startup actions sent from the Agent Room keep the current revision, so the second and later ones are no longer refused as stale (#1324).
+- Approve and run opens the run that is starting, not the previous one (#1327).
+- The Verify step opens the coordinator card, so coordinator requests can be sent from the Room again (#1329).
+- Rejecting a candidate in a shared Git workspace restores the files its tasks wrote; the next plan no longer asks to commit rejected work (#1326).
+- The Room's automatic quota refresh waits while a decision is being confirmed, so a tool decision is no longer refused as "another UI action is still running" (#1331).
+- A completed Goal that applied Jira or Confluence sources keeps **Preview imports** to show that evidence read-only (#1316).
+- The release UI walkthrough covers the remaining scenarios: model discovery, tool requests, plan amendment undo, usage-limit scheduling, coordinator requests, crash recovery and plain-folder workspaces (#1317).
+
 ## v0.2.35.0
 
 This release also delivers the 0.2.34.0 changes below; 0.2.34.0 was not published separately.
