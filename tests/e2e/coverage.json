@@ -35,7 +35,7 @@
    "step": "cache"
   },
   "catalog": {
-   "planned": "S2"
+   "step": "goal9-room-tools"
   },
   "chat": {
    "step": "chat-briefing"
@@ -143,7 +143,7 @@
    "step": "rules-messenger"
   },
   "model": {
-   "planned": "S4"
+   "step": "goal9-room-tools"
   },
   "native_callback": {
    "planned": "S4"
@@ -182,7 +182,7 @@
    "step": "export-import"
   },
   "quota": {
-   "planned": "S4"
+   "step": "goal9-room-tools"
   },
   "read_plan": {
    "exempt": "Read plan has no visible control (plan_review.css hides .plan-sources to follow the mock)"
