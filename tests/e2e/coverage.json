@@ -14,7 +14,7 @@
    "step": "agents"
   },
   "apply_update": {
-   "planned": "S7"
+   "step": "update-apply"
   },
   "approve": {
    "step": "goal1-review"
@@ -77,7 +77,7 @@
    "step": "workspaces"
   },
   "discard_update_job": {
-   "planned": "S7"
+   "planned": "S9 (a terminal startup job that left processes behind, as after a crash)"
   },
   "discover": {
    "planned": "S2"
