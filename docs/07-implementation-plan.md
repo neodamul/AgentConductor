@@ -5184,12 +5184,16 @@ Trace: R-26.
 
 ## #1316 Show a completed Goal's applied sources read-only
 
+Trace: R-150 / DD-68.
+
 - [x] Plan: fix #1316 (PR #1335), milestone 0.3.0.0.
 - [x] Task: a read-only `mcp_applied` request returns the receipt's verified evidence; Preview imports stays enabled on a completed Goal with applied sources.
 - [x] Verify: the completed-Goal runtime check (four theme/language runs) and `mcp_imports` cover read-only display, the lock without imports and tampered evidence.
 - [x] Completed: ship in 0.3.0.0.
 
 ## #1317 Implement the remaining release walkthrough scenarios
+
+Trace: DD-22 / DD-68 / DD-152.
 
 - [x] Plan: fix #1317 (PR #1332), milestone 0.3.0.0.
 - [x] Task: add the S1b–S10 steps, fixtures and coverage promotion.
@@ -5198,12 +5202,16 @@ Trace: R-26.
 
 ## #1318 Keep the local open Goal when importing a workspace
 
+Trace: DD-152.
+
 - [x] Plan: fix #1318 (PR #1319), milestone 0.3.0.0.
 - [x] Task: import keeps the selected local Goal.
 - [x] Verify: the import regression.
 - [x] Completed: ship in 0.3.0.0.
 
 ## #1320 Keep import backups out of Git status
+
+Trace: DD-152.
 
 - [x] Plan: fix #1320 (PR #1321), milestone 0.3.0.0.
 - [x] Task: exclude `<goal>.bak` folders.
@@ -5212,12 +5220,16 @@ Trace: R-26.
 
 ## #1322 Hold the Room's composer controls until the run is loaded
 
+Trace: DD-22 / DD-222.
+
 - [x] Plan: fix #1322 (PR #1323), milestone 0.3.0.0.
 - [x] Task: keep Stop and the composer disabled until the snapshot arrives.
 - [x] Verify: the Room load regression.
 - [x] Completed: ship in 0.3.0.0.
 
 ## #1324 Keep the startup revision current for Room actions
+
+Trace: DD-22 / DD-222.
 
 - [x] Plan: fix #1324 (PR #1325), milestone 0.3.0.0.
 - [x] Task: refresh the revision after each Room-sent startup action.
@@ -5226,12 +5238,16 @@ Trace: R-26.
 
 ## #1326 Restore a rejected candidate in a shared Git workspace
 
+Trace: DD-05 / DD-06.
+
 - [x] Plan: fix #1326 (PR #1333), milestone 0.3.0.0.
 - [x] Task: take the existing restore path for every shared-mode run.
 - [x] Verify: `reject_shared_git` fails before the fix; folder and worktree reject tests pass.
 - [x] Completed: ship in 0.3.0.0.
 
 ## #1327 Open the starting run after Approve and run
+
+Trace: DD-22 / DD-222.
 
 - [x] Plan: fix #1327 (PR #1328), milestone 0.3.0.0.
 - [x] Task: select the starting run, not the last one.
@@ -5240,12 +5256,16 @@ Trace: R-26.
 
 ## #1329 Open the coordinator card from the Verify step
 
+Trace: DD-117 / DD-222.
+
 - [x] Plan: fix #1329 (PR #1330), milestone 0.3.0.0.
 - [x] Task: the Verify tab calls the Room's coordinator selection.
 - [x] Verify: `room_task_rows`.
 - [x] Completed: ship in 0.3.0.0.
 
 ## #1331 Hold the automatic quota refresh during a decision
+
+Trace: DD-32 / DD-135.
 
 - [x] Plan: fix #1331 (PR #1334), milestone 0.3.0.0.
 - [x] Task: skip the refresh while the decision dialog is open or a decision is sent.
