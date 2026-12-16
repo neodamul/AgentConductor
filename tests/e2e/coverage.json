@@ -50,7 +50,7 @@
    "step": "agents"
   },
   "clean_sessions": {
-   "planned": "S4"
+   "step": "goal10-sessions"
   },
   "close_window": {
    "exempt": "closes the native window; checked by the native-shell check (plan 3.3)"
@@ -275,7 +275,7 @@
    "planned": "S3"
   },
   "stop_session": {
-   "planned": "S4"
+   "step": "goal10-sessions"
   },
   "switch_workspace": {
    "step": "workspaces"
