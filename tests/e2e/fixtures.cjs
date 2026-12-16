@@ -29,7 +29,10 @@ function compiled(context, source, name) {
   // Rebuilt when the source changed: checkpoints carry the fixtures of the commit that made them, and a
   // restored copy has a fresh modification time, so the source digest decides.
   const source_ = path.join(context.repoRoot, source), stamp = `${out}.sha256`;
-  const digest = require('node:crypto').createHash('sha256').update(fs.readFileSync(source_)).digest('hex');
+  // The `mod x;` files beside it count too (mock_agent.rs pulls in mock_e2e.rs and others).
+  const text = fs.readFileSync(source_, 'utf8'), hash = require('node:crypto').createHash('sha256').update(text);
+  for (const [, mod] of text.matchAll(/^mod (\w+);/gm)) hash.update(fs.readFileSync(path.join(path.dirname(source_), `${mod}.rs`)));
+  const digest = hash.digest('hex');
   if (!fs.existsSync(out) || !fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== digest) {
     fs.mkdirSync(path.dirname(out), {recursive: true});
     execFileSync('rustc', [source_, '-o', out], {stdio: 'inherit'});

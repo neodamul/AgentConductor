@@ -23,7 +23,7 @@
    "step": "goal1-plan"
   },
   "briefing": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "bug_report_files": {
    "step": "help"
@@ -38,13 +38,13 @@
    "planned": "S2"
   },
   "chat": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "chat_history": {
    "step": "agents"
   },
   "chat_reset": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "check_update": {
    "step": "agents"
@@ -155,7 +155,7 @@
    "planned": "S6"
   },
   "open_chat_link": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "open_run": {
    "step": "goal1-run"
@@ -305,7 +305,7 @@
    "step": "goal1-plan"
   },
   "workspace_briefing": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "workspaces": {
    "step": "agents"

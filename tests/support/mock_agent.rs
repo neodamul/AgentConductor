@@ -1,3 +1,4 @@
+mod mock_e2e;
 mod mock_phase_plan;
 mod mock_protocol;
 
@@ -64,11 +65,7 @@ fn main() {
                 std::fs::write("hostile.txt", "written by planner").unwrap();
                 std::fs::remove_file("base.txt").unwrap();
             }
-            // e2e walkthrough (#1317): answer Optimize goal with a rewritten goal.
-            if prompt.contains("## Goal to rewrite") {
-                println!(
-                    "{{\"type\":\"result\",\"payload\":{{\"optimized\":\"Create one.txt, two.txt and three.txt, each with one line.\",\"changes\":[\"Named the files\"],\"questions\":[]}}}}"
-                );
+            if mock_e2e::answer(&prompt) {
                 return;
             }
             let slug = std::env::var("AC_PLAN_SLUG")
