@@ -65,7 +65,7 @@
    "planned": "S4"
   },
   "create_slug": {
-   "planned": "S3"
+   "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"
   },
   "create_workspace": {
    "step": "workspaces"
@@ -83,7 +83,7 @@
    "planned": "S2"
   },
   "draft": {
-   "planned": "S3"
+   "exempt": "Write plan manually has no visible control (plan_review.css hides .plan-sources to follow the mock)"
   },
   "edit": {
    "step": "goal7-planning"
@@ -185,7 +185,7 @@
    "planned": "S4"
   },
   "read_plan": {
-   "planned": "S3"
+   "exempt": "Read plan has no visible control (plan_review.css hides .plan-sources to follow the mock)"
   },
   "reassign": {
    "step": "goal5-controls"
@@ -310,14 +310,5 @@
   "workspaces": {
    "step": "agents"
   }
- },
- "read_plan": {
-  "exempt": "Read plan has no visible control (plan_review.css hides .plan-sources to follow the mock)"
- },
- "draft": {
-  "exempt": "Write plan manually has no visible control (plan_review.css hides .plan-sources to follow the mock)"
- },
- "create_slug": {
-  "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"
  }
 }
