@@ -1,5 +1,6 @@
 // GitHub #1317 S4: more Agent Room controls — give a custom agent a manual model list, then on a
 // stopped run set a task's model and a resume time, send the coordinator a request, resume and merge.
+const fixtures = require('./fixtures.cjs');
 const helpers = () => require('./steps.cjs');
 
 async function runState(context, wanted, ms = 60000) {
@@ -60,6 +61,45 @@ const steps = [
       await p.until(`visible(q('review-primary'))`, 'review shown', 60000);
       await review(p, context, {'two.txt': /implemented\n$/});
       return 'model list, model, quota, resumed and merged';
+    },
+  },
+  {
+    name: 'amendment-undo',
+    title: 'S4: the coordinator widens a task while repairing a failed check, the operator undoes the amendment, resumes and merges',
+    async run(context) {
+      const {dismissAbout, editAgent, newGoal, plan, review} = helpers();
+      const p = context.page;
+      await dismissAbout(p);
+      // task-preserve appends to the merged files, so the run has a change for the coordinator to review.
+      await editAgent(p, 'mock', ['task-preserve']);
+      // The planner mock answers its first review of this Goal with an add_paths revision (mock_e2e.rs).
+      await newGoal(p, 'Write the files; the reviewer will widen task-0');
+      await plan(p);
+      // task-0's check fails once (tests/support/mock_agent.rs test-repaired), so integration fails and
+      // the coordinator repairs the run with a review: that review widens task-0.
+      const check = JSON.stringify([fixtures.agent(context), 'test-repaired']);
+      await p.run(`const field = q('start-tasks').querySelector('[data-key="test_command"]'); field.value = arg; field.dispatchEvent(new Event('input', {bubbles: true})); return true;`, check);
+      await p.click('start-edit', 'Save plan edits');
+      await p.until(`q('start-edit').disabled`, 'check edit saved', 30000);
+      await p.click('start-run', 'Approve and run');
+      await runState(context, ['waiting_approval'], 180000);
+      const row = `[...document.querySelectorAll('#sessions .session-choice')].find(b => visible(b) && !b.closest('.final-step') && text(b).includes('one.txt'))`;
+      await p.until(`(b => b && (b.click(), true))(${row})`, 'one.txt in the rail', 30000);
+      const undo = `[...document.querySelectorAll('#activity button')].find(b => visible(b) && text(b) === acMessage('room.amendment_undo'))`;
+      await p.until(`(b => b && (b.click(), true))(${undo})`, 'Undo on the applied amendment', 30000);
+      await p.until(`text(q('notice')).includes(acMessage('room.amendment_undone'))`, 'amendment undone', 30000);
+      // Undoing restores the earlier plan and stops the run for an explicit Resume.
+      await runState(context, ['stopped']);
+      for (let attempt = 0; (await context.state()).run_state === 'stopped'; attempt++) {
+        if (attempt === 10) throw Error(`Resume refused: ${await p.text('notice')}`);
+        await p.until(`!q('resume').disabled`, 'Resume offered', 60000);
+        await p.click('resume', 'Resume');
+        await new Promise(resolve => setTimeout(resolve, 3000));
+      }
+      await runState(context, ['waiting_approval'], 180000);
+      await p.until(`visible(q('review-primary'))`, 'review shown', 60000);
+      await review(p, context, {'two.txt': /implemented\n$/});
+      return 'amendment applied, undone, resumed and merged';
     },
   },
 ];

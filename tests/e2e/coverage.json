@@ -296,7 +296,7 @@
    "planned": "S4 live (a refused call needs a Claude-provider agent in full_access; custom mocks cannot raise it)"
   },
   "undo_amendment": {
-   "planned": "S4"
+   "step": "amendment-undo"
   },
   "update_settings": {
    "step": "agents"

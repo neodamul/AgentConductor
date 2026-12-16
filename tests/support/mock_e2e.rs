@@ -9,6 +9,12 @@ pub fn answer(prompt: &str) -> bool {
         r#"{"selection":{"action":"read","server":"docs","tool":"jira_get_issue","arguments":{"issue_key":"E2E-1"}}}"#
     } else if prompt.contains(r#""task":"summarize""#) {
         r#"{"summary":"Use single-use refresh tokens; replay is rejected."}"#
+    } else if prompt.contains("Review the frozen evidence")
+        && prompt.contains("widen task-0")
+        && first("amended")
+    {
+        // The amendment step's first review widens task-0's scope once; later reviews fall through.
+        r#"{"verdict":"revise","summary":"task-0 also owns its notes","evidence":["agent:task-0"],"revisions":[{"task":"task-0","feedback":"Also write notes.txt","add_paths":["notes.txt"]}]}"#
     } else if prompt.contains("## Goal to rewrite") {
         r#"{"optimized":"Create one.txt, two.txt and three.txt, each with one line.","changes":["Named the files"],"questions":[]}"#
     } else {
@@ -16,4 +22,13 @@ pub fn answer(prompt: &str) -> bool {
     };
     println!(r#"{{"type":"result","payload":{payload}}}"#);
     true
+}
+
+/// True the first time `name` is asked for in this e2e run (a marker under MOCK_MARKERS).
+fn first(name: &str) -> bool {
+    let Ok(dir) = std::env::var("MOCK_MARKERS") else {
+        return false;
+    };
+    let marker = std::path::Path::new(&dir).join(name);
+    !marker.exists() && std::fs::write(marker, "yes").is_ok()
 }
