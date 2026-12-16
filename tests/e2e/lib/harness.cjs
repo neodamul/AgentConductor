@@ -42,7 +42,7 @@ async function start(binary, work, extra) {
     url, token,
     async state() { return (await fetch(origin + '/state', {headers: {'x-ac-token': token}})).json(); },
     async stop() {
-      if (child.exitCode !== null) return;
+      if (child.exitCode !== null || child.signalCode !== null) return; // exited, or killed by a signal (a crash step)
       const exited = new Promise(resolve => child.once('exit', resolve));
       try { await fetch(origin + '/shutdown', {method: 'POST', headers: {'x-ac-token': token}}); } catch {}
       const timer = setTimeout(() => child.kill('SIGKILL'), 5000);

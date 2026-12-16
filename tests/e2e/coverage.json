@@ -191,7 +191,7 @@
    "step": "goal5-controls"
   },
   "recover": {
-   "planned": "S5"
+   "step": "recover"
   },
   "reject": {
    "step": "goal6-scope"
