@@ -165,6 +165,15 @@ fn launch_error(error: impl std::fmt::Display) -> String {
 
 #[cfg(windows)]
 pub(crate) fn open_browser(url: &str) -> Result<(), String> {
+    // GitHub #1317: the e2e harness build records the launch instead (src/subprocess.rs).
+    #[cfg(feature = "e2e")]
+    if std::env::var_os("AC_E2E_OPEN").is_some() {
+        return crate::subprocess::command("explorer.exe")
+            .arg(url)
+            .status()
+            .map(|_| ())
+            .map_err(launch_error);
+    }
     use windows::Win32::System::Com::{
         COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE, CoInitializeEx, CoUninitialize,
     };

@@ -14,7 +14,7 @@
    "step": "agents"
   },
   "apply_update": {
-   "planned": "S7"
+   "step": "update-apply"
   },
   "approve": {
    "step": "goal1-review"
@@ -23,115 +23,115 @@
    "step": "goal1-plan"
   },
   "briefing": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "bug_report_files": {
-   "planned": "S7"
+   "step": "help"
   },
   "cache_clear": {
-   "planned": "S7"
+   "step": "cache-clear"
   },
   "cache_preview": {
-   "planned": "S7"
+   "step": "cache"
   },
   "catalog": {
-   "planned": "S2"
+   "step": "goal9-room-tools"
   },
   "chat": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "chat_history": {
    "step": "agents"
   },
   "chat_reset": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "check_update": {
    "step": "agents"
   },
   "clean_sessions": {
-   "planned": "S4"
+   "step": "goal10-sessions"
   },
   "close_window": {
    "exempt": "closes the native window; checked by the native-shell check (plan 3.3)"
   },
   "commit_baseline": {
-   "planned": "S2"
+   "step": "goal7-planning"
   },
   "coordinator": {
    "step": "goal1-run"
   },
   "coordinator_request": {
-   "planned": "S4"
+   "step": "coordinator-request"
   },
   "create_slug": {
-   "planned": "S3"
+   "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"
   },
   "create_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "delete_goal": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "delete_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "discard_update_job": {
-   "planned": "S7"
+   "planned": "S9 (a terminal startup job that left processes behind, as after a crash)"
   },
   "discover": {
-   "planned": "S2"
+   "step": "discover-models"
   },
   "draft": {
-   "planned": "S3"
+   "exempt": "Write plan manually has no visible control (plan_review.css hides .plan-sources to follow the mock)"
   },
   "edit": {
-   "planned": "S3"
+   "step": "goal7-planning"
   },
   "effort": {
-   "planned": "S4"
+   "step": "goal5-controls"
   },
   "evidence": {
    "step": "goal1-run"
   },
   "export_settings": {
-   "planned": "S2"
+   "step": "export-import"
   },
   "forget_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "goal_folder": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "goal_result": {
    "step": "goal1-review"
   },
   "goal_usage": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "home": {
    "step": "goal3-phases"
   },
   "ignore_os_files": {
-   "planned": "S2"
+   "step": "goal7-planning"
   },
   "import_settings": {
-   "planned": "S2"
+   "step": "export-import"
   },
   "manual_document": {
-   "planned": "S7"
+   "step": "help"
   },
   "mcp_apply": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_discover": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_preview": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_save": {
-   "planned": "S2"
+   "step": "mcp-sources"
   },
   "mcp_source_suggestions": {
    "step": "workspace"
@@ -140,31 +140,31 @@
    "step": "goal1-review"
   },
   "messenger": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "model": {
-   "planned": "S4"
+   "step": "goal9-room-tools"
   },
   "native_callback": {
-   "planned": "S4"
+   "planned": "S4: offered on a full-access Claude task whose CLI ran in a weaker permission mode; the Claude fixture reports that only through AC_POLICY_MODE, which the walkthrough already sets for the tool-request step"
   },
   "new_goal": {
    "step": "goal2"
   },
   "next_phase": {
-   "planned": "S6"
+   "planned": "S6: sent only when Phase 2 is still unplanned after a manual merge; a Stop pauses the Phase chain but Resume clears the pause (src/ui/controller/dispatch.rs), so the walkthrough always gets the automatic re-plan"
   },
   "open_chat_link": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "open_run": {
    "step": "goal1-run"
   },
   "open_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "optimize_goal": {
-   "planned": "S3"
+   "step": "goal7-planning"
   },
   "pick_executable": {
    "exempt": "native file dialog; the agent dialog takes a typed path in the walkthrough"
@@ -179,31 +179,31 @@
    "step": "goal1-plan"
   },
   "preview_settings": {
-   "planned": "S2"
+   "step": "export-import"
   },
   "quota": {
-   "planned": "S4"
+   "step": "goal9-room-tools"
   },
   "read_plan": {
-   "planned": "S3"
+   "exempt": "Read plan has no visible control (plan_review.css hides .plan-sources to follow the mock)"
   },
   "reassign": {
-   "planned": "S4"
+   "step": "goal5-controls"
   },
   "recover": {
-   "planned": "S5"
+   "step": "recover"
   },
   "reject": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "release_notes": {
-   "planned": "S7"
+   "step": "help"
   },
   "render_markdown": {
    "step": "goal3-phases"
   },
   "report_bug": {
-   "planned": "S7"
+   "step": "help"
   },
   "resolve_executable": {
    "step": "agents"
@@ -221,31 +221,31 @@
    "step": "goal3-phases"
   },
   "save_messenger": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "save_plan_rules": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "save_profiles": {
    "step": "agents"
   },
   "saved_workspaces": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "schedule": {
-   "planned": "S4"
+   "step": "quota-schedule"
   },
   "scope_failure": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "scope_preview": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "scope_recovery": {
-   "planned": "S5"
+   "step": "goal6-scope"
   },
   "select_goal": {
-   "planned": "S2"
+   "step": "goal-list"
   },
   "set_language": {
    "step": "settings"
@@ -269,34 +269,34 @@
    "step": "goal1-run"
   },
   "stop": {
-   "planned": "S4"
+   "step": "goal5-controls"
   },
   "stop_planning": {
-   "planned": "S3"
+   "step": "stop-planning"
   },
   "stop_session": {
-   "planned": "S4"
+   "step": "goal10-sessions"
   },
   "switch_workspace": {
-   "planned": "S1b"
+   "step": "workspaces"
   },
   "task": {
    "step": "goal1-review"
   },
   "test_messenger": {
-   "planned": "S2"
+   "step": "rules-messenger"
   },
   "tool_approve": {
-   "planned": "S4"
+   "step": "tool-requests"
   },
   "tool_refresh": {
-   "planned": "S4"
+   "step": "tool-requests"
   },
   "tool_reject": {
-   "planned": "S4"
+   "step": "tool-requests"
   },
   "undo_amendment": {
-   "planned": "S4"
+   "step": "amendment-undo"
   },
   "update_settings": {
    "step": "agents"
@@ -305,7 +305,7 @@
    "step": "goal1-plan"
   },
   "workspace_briefing": {
-   "planned": "S7"
+   "step": "chat-briefing"
   },
   "workspaces": {
    "step": "agents"

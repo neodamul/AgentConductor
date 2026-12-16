@@ -26,9 +26,17 @@ function agent(context) { return compiled(context, 'tests/support/mock_agent.rs'
 
 function compiled(context, source, name) {
   const out = path.join(context.work, 'bin', exe(name));
-  if (!fs.existsSync(out)) {
+  // Rebuilt when the source changed: checkpoints carry the fixtures of the commit that made them, and a
+  // restored copy has a fresh modification time, so the source digest decides.
+  const source_ = path.join(context.repoRoot, source), stamp = `${out}.sha256`;
+  // The `mod x;` files beside it count too (mock_agent.rs pulls in mock_e2e.rs and others).
+  const text = fs.readFileSync(source_, 'utf8'), hash = require('node:crypto').createHash('sha256').update(text);
+  for (const [, mod] of text.matchAll(/^mod (\w+);/gm)) hash.update(fs.readFileSync(path.join(path.dirname(source_), `${mod}.rs`)));
+  const digest = hash.digest('hex');
+  if (!fs.existsSync(out) || !fs.existsSync(stamp) || fs.readFileSync(stamp, 'utf8') !== digest) {
     fs.mkdirSync(path.dirname(out), {recursive: true});
-    execFileSync('rustc', [path.join(context.repoRoot, source), '-o', out], {stdio: 'inherit'});
+    execFileSync('rustc', [source_, '-o', out], {stdio: 'inherit'});
+    fs.writeFileSync(stamp, digest);
   }
   return out;
 }
@@ -41,12 +49,37 @@ function feed(context, release) {
 }
 
 // The native pickers answer from these variables (src/ui/picker.rs), so no OS dialog opens; `curl`
-// on PATH is the fixture that serves the release feed and refuses every other request.
+// on PATH is the fixture that serves the release feed and refuses every other request; Finder,
+// Explorer and browser launches are recorded in opened.txt instead (src/subprocess.rs).
+// `quota-once` mock tasks hit the usage limit once, remembering it here (tests/support/mock_agent.rs).
+function markers(context) {
+  const dir = path.join(context.work, 'markers');
+  fs.mkdirSync(dir, {recursive: true});
+  return dir;
+}
+
 function environment(context) {
   const repo = repository(context.work);
   compiled(context, 'tests/support/e2e_curl.rs', 'curl');
-  return {AGENTCONDUCTOR_PICK_FOLDER: repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context), AC_E2E_FEED: feed(context),
+  return {AGENTCONDUCTOR_PICK_FOLDER: context.pickFolder || repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context), AC_E2E_FEED: feed(context),
+    AC_E2E_OPEN: compiled(context, 'tests/support/e2e_open.rs', 'e2e_open'), AC_E2E_OPENED: path.join(context.work, 'opened.txt'),
+    AC_E2E_SENT: path.join(context.work, 'sent.txt'), MOCK_MARKERS: markers(context),
+    // tests/support/claude_policy_agent.rs (the S4 tool step's Claude CLI) reports a refused Bash call;
+    // with no live wait the worker stops at once and the request stays for a person.
+    AC_POLICY_MODE: 'human-denied', AGENTCONDUCTOR_TOOL_DECISION_WAIT_SECS: '0',
     PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
 }
 
-module.exports = {repository, agent, environment, feed, git};
+// Messenger deliveries the fixture curl accepted, as `"url" body` lines.
+function sent(context) {
+  const file = path.join(context.work, 'sent.txt');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [];
+}
+
+// What the app asked the system to open (a URL, or `-R path` to reveal a file), oldest first.
+function opened(context) {
+  const file = path.join(context.work, 'opened.txt');
+  return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [];
+}
+
+module.exports = {repository, agent, compiled, environment, feed, git, opened, sent};

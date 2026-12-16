@@ -4,6 +4,10 @@ fn main() {
     if args.get(1).is_some_and(|a| a == "test") {
         return;
     }
+    // The quota probe (an interactive /usage screen) has nothing to read here; end it at once.
+    if args.iter().any(|a| a == "--ax-screen-reader") {
+        return;
+    }
     if args.iter().any(|a| a == "--version") {
         println!("policy-fixture 1");
         return;
