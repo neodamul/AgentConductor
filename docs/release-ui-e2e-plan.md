@@ -248,9 +248,9 @@ to the release PR, with the live-lane result marked `live`.
 | P2 | S1b, S2, S6–S10; coverage inventory and its check | Every dispatcher kind is covered or exempted |
 | P3 | Live lane with opencode free models; native-shell check | Used for one real release |
 
-Status: P1 is implemented and passes on macOS. P2 covers 94 of the 103 UI action kinds with a step;
-6 are exempt and 3 stay `planned` in `coverage.json`, each with its reason (`discard_update_job`,
-`native_callback`, `next_phase`). Besides the P1 Goals the walkthrough now runs S1b (switching back to a workspace keeps its Goals,
+Status: P1 is implemented and passes on macOS. P2 covers 94 of the 104 UI action kinds with a step;
+6 are exempt and 4 stay `planned` in `coverage.json`, each with its reason (`discard_update_job`,
+`mcp_applied`, `native_callback`, `next_phase`). Besides the P1 Goals the walkthrough now runs S1b (switching back to a workspace keeps its Goals,
 and a hidden one reopens), S2 (MCP sources,
 model discovery), S4 (Room tools, sessions, plan amendment undo, tool requests through a Claude policy
 fixture), S5 to S7, S8 (usage limit with a scheduled resume, a coordinator request on a failed run),
@@ -260,7 +260,7 @@ request, a per-run temporary folder (session leases live there) and a marker fol
 fail only once. P3's live lane works: `--live` registers one OpenCode agent on
 `opencode/deepseek-v4.1-flash-free` through the agent dialog as coordinator and worker and walks Goal 1
 (a one-file Goal, about 40 s on macOS); its checkpoints are kept apart under `target/e2e-run/live`.
-Open: the Windows run, the three `planned` kinds and the native-shell check.
+Open: the Windows run, the four `planned` kinds and the native-shell check.
 
 ## 10. Decisions
 
