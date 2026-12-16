@@ -62,7 +62,7 @@
    "step": "goal1-run"
   },
   "coordinator_request": {
-   "planned": "S8 after #1329 (the Verify step does not open the coordinator card, so its composer is unreachable)"
+   "step": "coordinator-request"
   },
   "create_slug": {
    "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"

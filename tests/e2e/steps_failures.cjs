@@ -1,5 +1,5 @@
 // GitHub #1317 S8 failures: a task hits its account usage limit and the operator schedules the
-// resume, and the run finishes on its own.
+// resume, and the run finishes on its own; a run whose task fails takes a coordinator request.
 const helpers = () => require('./steps.cjs');
 const {runState} = require('./steps_room.cjs');
 
@@ -34,6 +34,31 @@ const steps = [
       await p.until(`visible(q('review-primary'))`, 'review shown', 60000);
       await review(p, context, {'two.txt': /implemented\n$/});
       return `resume scheduled for ${at}, merged`;
+    },
+  },
+  {
+    name: 'coordinator-request',
+    title: 'S8: a task fails; the Verify step opens the coordinator, which takes a request',
+    async run(context) {
+      const {dismissAbout, editAgent, newGoal, plan} = helpers();
+      const p = context.page;
+      await dismissAbout(p);
+      // `fail` exits 7 at once, so every task fails and the run stops as failed.
+      await editAgent(p, 'mock', ['fail']);
+      await newGoal(p, 'Write the files with a CLI that always fails');
+      await plan(p);
+      await p.click('start-run', 'Approve and run');
+      await runState(context, ['failed'], 180000);
+      // GitHub #1329: the rail lists only tasks; the Verify step opens the coordinator card, whose
+      // composer takes a request while the run is not running.
+      await p.until(`visible(q('start-tab-verify')) && !q('start-tab-verify').disabled`, 'Verify step offered', 30000);
+      await p.click('start-tab-verify', 'Open the coordinator');
+      await p.until(`visible(q('feedback')) && q('feedback').placeholder.includes(acMessage('room.send_a_request_to_the_coordinator'))`, 'coordinator composer', 30000);
+      await p.fill('feedback', 'Keep every file to one line.');
+      await p.until(`!q('send-feedback').disabled`, 'coordinator request enabled');
+      await p.click('send-feedback', 'Send the coordinator request');
+      await p.until(`text(q('notice')).includes(acMessage('room.coordinator_request_sent'))`, 'coordinator request sent', 60000);
+      return 'task failed, coordinator request sent from the Verify step';
     },
   },
 ];
