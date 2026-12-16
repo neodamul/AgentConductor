@@ -43,9 +43,15 @@ async function plan(p, files = ['one.txt', 'two.txt', 'three.txt']) {
   for (const file of files) if (!tasks.includes(file)) throw Error(`plan lacks ${file}: ${tasks}`);
 }
 
-async function run(p) {
+async function run(p, context) {
   if (!await p.run(`return visible(q('start-run'));`)) await p.click('start-tab-review', 'step 3 tab');
+  const before = context && (await context.state()).run_state;
   await p.click('start-run', 'Approve and run');
+  // A Goal that already has a finished run keeps its Review tab enabled; wait for the new run first.
+  for (let end = Date.now() + 60000; context && (await context.state()).run_state === before;) {
+    if (Date.now() > end) throw Error(`the run did not start (still ${before})`);
+    await new Promise(resolve => setTimeout(resolve, 200));
+  }
   await p.until(`q('start-tab-merge') && !q('start-tab-merge').disabled`, 'run reached review and merge', 180000);
   // S4: the task rail ends with every task done.
   await p.click('rail-tab-tasks', 'Phase·Task rail tab');
@@ -172,7 +178,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps);
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps, ...require('./steps_phase.cjs').steps);
 Object.assign(module.exports, {dismissAbout, addAgent, editAgent, newGoal, plan, run, review});
 
 module.exports.steps = steps;
