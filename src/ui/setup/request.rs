@@ -42,6 +42,8 @@ pub(super) enum Request {
         revision: String,
         server: String,
     },
+    /// GitHub #1316: the applied Jira/Confluence evidence, read-only (also on a completed Goal).
+    McpApplied {},
     McpPreview {
         revision: String,
         /// GitHub #903: fetch only the documents the last preview failed to read.

@@ -6,7 +6,7 @@ pub use references::{Reference, references};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::path::Path;
-pub use store::{apply, context, load, store};
+pub use store::{applied, apply, context, load, store};
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Record {
     pub reference: Reference,

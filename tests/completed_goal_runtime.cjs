@@ -10,6 +10,8 @@ const{findChrome,launch}=require('./design_parity/cdp.cjs');
    console.log(theme,language,await b.eval(`(async()=>{
     const q=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),until=async f=>{for(let n=0;n<400;n++){if(f())return;await wait(20);}throw Error('completed UI did not settle');},check=(m,ok)=>{if(!ok)throw Error(m);};
     document.documentElement.dataset.theme='${theme}';AC_I18N.set('${language}');
+    SIM.home.config.goal+=' [Jira:ABC-1]';SIM.reply.mcp_source_suggestions=()=>({references:['jira:ABC-1'],reference_ranges:[],suggestions:[]});
+    SIM.home.imports={id:'a'.repeat(64),file_sha256:'',goal_sha256:'',settings_sha256:'',selected:['jira:ABC-1']};
     await until(()=>q('start-name').value==='sim');AC_I18N.set('${language}');check('requested language active',AC_I18N.current()==='${language}');
     SIM.home.run_available=true;SIM.home.run_state='completed';SIM.home.proposal=SIM.proposal('starting');SIM.home.proposal.plan=SIM.plan;
     SIM.home.slugs=[{slug:'finished',goal:SIM.home.config.goal,active:true,progress:{stage:'completed',phases:[]}}];
@@ -23,6 +25,15 @@ const{findChrome,launch}=require('./design_parity/cdp.cjs');
     SIM.home.proposal=null;await until(()=>q('start-phase').textContent===acMessage('startup.completed_22a970'));SIM.home.proposal=SIM.proposal('starting');SIM.home.proposal.plan=SIM.plan;
     const startIds=['save-only','save','roles-save','prepare','regenerate','draft','read-plan','edit','run','auto-merge','coordinator','coordinator-model'];
     for(const id of startIds){const n=q('start-'+id);check('locked '+id,n.disabled||n.readOnly);check('reason '+id,!!n.title);}
+    // GitHub #1316: Preview imports stays locked without applied sources and opens their evidence read-only with them.
+    acGoalReadOnly.workspace({...SIM.home,imports:null});check('#1316 preview locked without imports',q('start-mcp-preview').disabled);acGoalReadOnly.workspace(SIM.home);
+    const record={reference:{kind:'jira',id:'ABC-1'},server:'jira',tool:'get_issue',title:'Applied issue',url:null,version:null,updated_at:null,body:'Applied body',sha256:'0'.repeat(64)};
+    SIM.reply.mcp_applied=()=>({id:'a'.repeat(64),goal_sha256:'',settings_sha256:'',fetched_at:1,records:[record],failures:[]});
+    await until(()=>!q('start-mcp-preview').disabled);q('start-mcp-preview').click();await until(()=>q('start-mcp-review').open);
+    check('#1316 evidence fetched read-only',SIM.log.some(e=>e.kind==='mcp_applied')&&!SIM.log.some(e=>['mcp_preview','save'].includes(e.kind)));
+    check('#1316 applied record shown',!!q('start-mcp-records').querySelector('[data-reference="jira:ABC-1"]'));
+    check('#1316 no apply or selection',q('start-mcp-apply').disabled&&[...q('start-mcp-records').querySelectorAll('input')].every(n=>n.disabled));
+    q('start-mcp-review').close();
     // GitHub #1040: the reusable agent registry stays manageable with a completed Goal selected.
     const cardButtons=[q('start-add'),...document.querySelectorAll('#start-profiles .profile-tools button')];
     check('#1040 agent card controls stay usable',cardButtons.length>1&&cardButtons.every(b=>b.dataset.goalReadonly!=='true'&&(!b.disabled||b.matches('.move-agent'))));

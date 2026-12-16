@@ -13,7 +13,7 @@ mod sources;
 mod transport;
 pub use config::{Binding, Server, Settings};
 pub use imports::{
-    Applied, Preview, Record, Reference, apply, context, discover, preview, references,
+    Applied, Preview, Record, Reference, applied, apply, context, discover, preview, references,
 };
 pub const MAX_RESPONSE: usize = 8 * 1024 * 1024;
 pub const MAX_SOURCE: usize = 4 * 1024 * 1024;
