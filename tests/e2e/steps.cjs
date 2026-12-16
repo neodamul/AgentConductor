@@ -178,7 +178,7 @@ const steps = [
   },
 ];
 
-steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps, ...require('./steps_phase.cjs').steps, ...require('./steps_chat.cjs').steps, ...require('./steps_room.cjs').steps, ...require('./steps_sessions.cjs').steps, ...require('./steps_update.cjs').steps, ...require('./steps_mcp.cjs').steps, ...require('./steps_workspaces.cjs').late, ...require('./steps_restart.cjs').steps, ...require('./steps_failures.cjs').steps, ...require('./steps_models.cjs').steps, ...require('./steps_tools.cjs').steps);
+steps.push(...require('./steps_goals.cjs').steps, ...require('./steps_extras.cjs').steps, ...require('./steps_workspaces.cjs').steps, ...require('./steps_menu.cjs').steps, ...require('./steps_controls.cjs').steps, ...require('./steps_scope.cjs').steps, ...require('./steps_planning.cjs').steps, ...require('./steps_phase.cjs').steps, ...require('./steps_chat.cjs').steps, ...require('./steps_room.cjs').steps, ...require('./steps_sessions.cjs').steps, ...require('./steps_update.cjs').steps, ...require('./steps_mcp.cjs').steps, ...require('./steps_workspaces.cjs').late, ...require('./steps_restart.cjs').steps, ...require('./steps_failures.cjs').steps, ...require('./steps_models.cjs').steps, ...require('./steps_tools.cjs').steps, ...require('./steps_folder.cjs').steps);
 Object.assign(module.exports, {dismissAbout, addAgent, editAgent, newGoal, plan, run, review});
 
 module.exports.steps = steps;
