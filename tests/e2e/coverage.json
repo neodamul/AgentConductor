@@ -62,7 +62,7 @@
    "step": "goal1-run"
   },
   "coordinator_request": {
-   "planned": "S8 (the coordinator row is not offered on a stopped run or in review)"
+   "planned": "S8 after #1329 (the Verify step does not open the coordinator card, so its composer is unreachable)"
   },
   "create_slug": {
    "exempt": "no UI control sends it; the Goal slug is created by planning (src/ui/setup/planning.rs)"
@@ -233,7 +233,7 @@
    "step": "workspaces"
   },
   "schedule": {
-   "planned": "S8 (only a task waiting for quota can be scheduled)"
+   "step": "quota-schedule"
   },
   "scope_failure": {
    "step": "goal6-scope"

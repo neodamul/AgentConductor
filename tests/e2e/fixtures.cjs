@@ -51,12 +51,19 @@ function feed(context, release) {
 // The native pickers answer from these variables (src/ui/picker.rs), so no OS dialog opens; `curl`
 // on PATH is the fixture that serves the release feed and refuses every other request; Finder,
 // Explorer and browser launches are recorded in opened.txt instead (src/subprocess.rs).
+// `quota-once` mock tasks hit the usage limit once, remembering it here (tests/support/mock_agent.rs).
+function markers(context) {
+  const dir = path.join(context.work, 'markers');
+  fs.mkdirSync(dir, {recursive: true});
+  return dir;
+}
+
 function environment(context) {
   const repo = repository(context.work);
   compiled(context, 'tests/support/e2e_curl.rs', 'curl');
   return {AGENTCONDUCTOR_PICK_FOLDER: context.pickFolder || repo, AGENTCONDUCTOR_PICK_EXECUTABLE: agent(context), AC_E2E_FEED: feed(context),
     AC_E2E_OPEN: compiled(context, 'tests/support/e2e_open.rs', 'e2e_open'), AC_E2E_OPENED: path.join(context.work, 'opened.txt'),
-    AC_E2E_SENT: path.join(context.work, 'sent.txt'),
+    AC_E2E_SENT: path.join(context.work, 'sent.txt'), MOCK_MARKERS: markers(context),
     PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
 }
 

@@ -64,4 +64,4 @@ const steps = [
   },
 ];
 
-module.exports = {steps};
+module.exports = {steps, runState};
