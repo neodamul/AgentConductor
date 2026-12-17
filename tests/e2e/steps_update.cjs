@@ -1,6 +1,8 @@
 // GitHub #1317 S7: install an update — the newer release in the local feed carries this platform's
 // archive; Apply first lists the work it would leave behind (discarded after a confirmation), then
 // downloads, which the fixture curl refuses, so the app reports the failure and is not replaced.
+const fs = require('node:fs');
+const path = require('node:path');
 const fixtures = require('./fixtures.cjs');
 const helpers = () => require('./steps.cjs');
 
@@ -8,6 +10,8 @@ const steps = [
   {
     name: 'update-apply',
     title: 'S7: apply a newer release; discard the retained work it lists, then see the refused download reported',
+    // D5: the leftover start-job record a crash leaves, so Apply always has work to discard.
+    before(context) { context.data.retained = fixtures.retainedJob(context); },
     async run(context) {
       const {dismissAbout} = helpers();
       const p = context.page;
@@ -32,7 +36,9 @@ const steps = [
         await new Promise(resolve => setTimeout(resolve, 1500));
         if (++discarded > 10) throw Error(`retained work keeps coming back: ${await p.text('start-update-retained')}`);
       }
-      if (discarded) await p.click('start-update-apply', 'Apply the update again');
+      if (!discarded) throw Error(`Apply listed no retained work to discard (${listed})`);
+      if (!fs.existsSync(path.join(context.data.retained, 'update-discard.json'))) throw Error('the discard left no update-discard.json');
+      await p.click('start-update-apply', 'Apply the update again');
       const failure = await p.until(`text(q('start-update')).match(/fail|refus|error|could not|exit/i)?.[0]`, 'refused download reported', 120000);
       return `${listed}: discarded ${discarded} retained job(s); download ${failure}`;
     },

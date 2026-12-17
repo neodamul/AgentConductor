@@ -30,8 +30,10 @@ const steps = [
       await p.click('start-roles-next', 'Save and go to step 3');
       await p.until(`q('start-baseline').open && visible(q('start-baseline-ignore'))`, 'baseline dialog offers to ignore the OS file', 60000);
       await p.click('start-baseline-ignore', 'Ignore OS files');
-      await p.until(`q('start-baseline').open && !visible(q('start-baseline-ignore')) && text(q('start-baseline-files')).includes('.custom-cli/')`, 'baseline dialog lists the remaining changes', 30000);
-      await p.click('start-baseline-commit', 'Commit and continue');
+      // Stray notes the task CLI left are moved out of the project (src/workflow/stray.rs); when none
+      // remain the dialog closes after the ignore, otherwise it lists them to commit.
+      const left = await p.until(`!q('start-baseline').open ? 'clean' : !visible(q('start-baseline-ignore')) && text(q('start-baseline-files')).includes('.custom-cli/') && 'listed'`, 'baseline dialog closes or lists the remaining changes', 30000);
+      if (left === 'listed') await p.click('start-baseline-commit', 'Commit and continue');
       await p.until(`visible(q('start-run')) && !q('start-run').disabled`, 'plan ready to run', 120000);
       // Edit the first task's direction like a reviewer and save it.
       await p.run(`const field = q('start-tasks').querySelector('[data-key="prompt"]'); field.value = 'one.txt with a greeting'; field.dispatchEvent(new Event('input', {bubbles: true})); return true;`);

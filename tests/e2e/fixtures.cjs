@@ -65,9 +65,22 @@ function environment(context) {
     AC_E2E_OPEN: compiled(context, 'tests/support/e2e_open.rs', 'e2e_open'), AC_E2E_OPENED: path.join(context.work, 'opened.txt'),
     AC_E2E_SENT: path.join(context.work, 'sent.txt'), MOCK_MARKERS: markers(context),
     // tests/support/claude_policy_agent.rs (the S4 tool step's Claude CLI) reports a refused Bash call;
-    // with no live wait the worker stops at once and the request stays for a person.
-    AC_POLICY_MODE: 'human-denied', AGENTCONDUCTOR_TOOL_DECISION_WAIT_SECS: '0',
+    // with no live wait the worker stops at once and the request stays for a person. A step may pick
+    // another mode (the S4 native-callback step runs it in `default`, a weaker mode than full access).
+    AC_POLICY_MODE: context.policyMode || 'human-denied', AGENTCONDUCTOR_TOOL_DECISION_WAIT_SECS: '0',
     PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
+}
+
+// The start-job record a crash leaves (D5): terminal, but without the exit identity the broker writes
+// after waiting, as tests/update_cli_contract/retained.rs. Written fresh, since records older than the
+// boot are taken as quiescent.
+function retainedJob(context) {
+  const process_ = path.join(context.work, 'home/.agentconductor/desktop/coordinator-ui-e2e-retained/process');
+  fs.rmSync(path.dirname(process_), {recursive: true, force: true});
+  fs.mkdirSync(process_, {recursive: true});
+  fs.writeFileSync(path.join(process_, 'owner.json'), JSON.stringify({coordinator_pid: process.pid, pid: null, process_group: null,
+    phase: 'terminal', exit_code: null, termination_signal: null, stopped: false, timed_out: false}));
+  return process_;
 }
 
 // Messenger deliveries the fixture curl accepted, as `"url" body` lines.
@@ -82,4 +95,4 @@ function opened(context) {
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [];
 }
 
-module.exports = {repository, agent, compiled, environment, feed, git, opened, sent};
+module.exports = {repository, agent, compiled, environment, feed, git, opened, retainedJob, sent};

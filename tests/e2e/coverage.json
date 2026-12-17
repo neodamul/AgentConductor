@@ -77,7 +77,7 @@
    "step": "workspaces"
   },
   "discard_update_job": {
-   "planned": "S9 (a terminal startup job that left processes behind, as after a crash)"
+   "step": "update-apply"
   },
   "discover": {
    "step": "discover-models"
@@ -125,7 +125,7 @@
    "step": "mcp-sources"
   },
   "mcp_applied": {
-   "planned": "S2: Preview imports on a completed Goal that applied Jira/Confluence sources (#1316); tests/completed_goal_runtime.cjs covers it on the simulated bridge until the walkthrough completes such a Goal"
+   "step": "mcp-applied"
   },
   "mcp_discover": {
    "step": "mcp-sources"
@@ -149,13 +149,13 @@
    "step": "goal9-room-tools"
   },
   "native_callback": {
-   "planned": "S4: offered on a full-access Claude task whose CLI ran in a weaker permission mode; the Claude fixture reports that only through AC_POLICY_MODE, which the walkthrough already sets for the tool-request step"
+   "step": "native-callback"
   },
   "new_goal": {
    "step": "goal2"
   },
   "next_phase": {
-   "planned": "S6: sent only when Phase 2 is still unplanned after a manual merge; a Stop pauses the Phase chain but Resume clears the pause (src/ui/controller/dispatch.rs), so the walkthrough always gets the automatic re-plan"
+   "step": "next-phase"
   },
   "open_chat_link": {
    "step": "chat-briefing"

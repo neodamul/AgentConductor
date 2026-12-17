@@ -25,6 +25,9 @@ const steps = [
       await p.run(`[...${card}.querySelectorAll('button')].find(b => b.textContent.includes(acMessage('startup.models'))).click(); return true;`);
       await p.until(`q('start-catalog-dialog').open`, 'model list dialog');
       await p.fill('start-catalog-json', 'mock-small\nmock-large');
+      // GitHub #1340: a hand-listed ID is offered only after one probe run of it succeeds.
+      await p.click('start-catalog-verify', 'Verify models');
+      await p.until(`q('start-catalog-checks').querySelectorAll('.catalog-check.ok').length === 2`, 'both model IDs verified', 120000);
       await p.click('start-catalog-apply', 'Save the model list');
       await p.until(`!q('start-catalog-dialog').open`, 'model list saved');
       await newGoal(p, 'Tune the files with chosen models');
