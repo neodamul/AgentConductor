@@ -131,12 +131,22 @@ impl Startup {
                 validate_catalog(&catalog)?;
                 catalog.origin = crate::plan::CatalogOrigin::Manual;
                 let mut next = saved.clone();
-                next.config
+                let profile = next
+                    .config
                     .profiles
                     .iter_mut()
                     .find(|p| p.id == agent)
-                    .ok_or(crate::ui::messages::text("native.unknown_agent"))?
-                    .catalog = Some(catalog);
+                    .ok_or(crate::ui::messages::text("native.unknown_agent"))?;
+                // GitHub #1340: probe results come only from a probe run; kept IDs keep theirs.
+                catalog.checks = profile
+                    .catalog
+                    .as_ref()
+                    .map(|old| old.checks.clone())
+                    .unwrap_or_default();
+                catalog
+                    .checks
+                    .retain(|model, _| catalog.models.contains(model));
+                profile.catalog = Some(catalog);
                 // DD-57: observed models are metadata; a reviewed plan stays valid.
                 next.job = None;
                 self.store(&next)?;

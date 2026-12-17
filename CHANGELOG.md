@@ -4,6 +4,16 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.1.0
+
+- Reopening a completed Goal that applied Jira or Confluence sources restores its applied imports, so **Preview imports** is enabled again after switching Goals (#1337).
+- The models tag on an agent card lists models newest first and hides Claude's `default` alias, which the CLI default model already covers (#1339).
+- Model IDs typed for a custom CLI without model discovery are verified with a short test run before they can be chosen; the Models dialog shows each ID as verified, failed or pending (#1340).
+- Step lessons from coordinator revisions carry over to later Goals and runs of the same workspace; a lesson the coordinator marks as useful everywhere reaches every workspace (#1343).
+- Phase and task workers start without MCP servers unless the task names MCP or a configured server: Claude through its strict MCP config, Codex and OpenCode by disabling each configured server (#1345).
+- New document on how context reaches worker CLI sessions, including concurrent and cross-agent ones (#1346).
+- The retry cutoff check judges the cut-off attempt itself and reports its evidence, so a slow machine no longer fails it (#1349).
+
 ## v0.3.0.0
 
 - Importing a workspace keeps the Goal that was open on this computer instead of switching to the exporter's completed Goal (#1318).

@@ -79,3 +79,9 @@ dialog.standard-modal {
 @media (max-width: 480px) {
   .modal-header, .modal-body, .modal-footer { padding-inline: 14px; }
 }
+/* GitHub #1340: one line per custom model ID with its probe mark and result. */
+.catalog-checks{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.catalog-check{display:grid;grid-template-columns:16px auto minmax(0,1fr);gap:8px;align-items:baseline}
+.catalog-check .small{overflow-wrap:anywhere}
+.catalog-check.ok .catalog-mark{color:var(--ok)}
+.catalog-check.failed .catalog-mark{color:var(--err)}

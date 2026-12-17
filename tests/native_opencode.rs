@@ -29,6 +29,7 @@ fn profile() -> AgentProfile {
         queried_at: 0,
         cli_version: "2.0.25".into(),
         origin: Default::default(),
+        checks: Default::default(),
     });
     profile
 }

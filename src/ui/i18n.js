@@ -109,6 +109,8 @@ const AC_WAIT=(()=>{
 // GitHub #1175: a held background job does not; its own button shows it, and a hold on a hidden page outlived the run.
 function acSyncWaiting(){const on=typeof AC_WAIT!=='undefined'&&AC_WAIT.pending();document.documentElement?.classList.toggle('ac-waiting',on);}
 
+// GitHub #1340: a custom CLI's hand-typed IDs are offered only after a probe of this executable accepted them.
+function acPickerModels(p){const c=p?.catalog,ids=c?.models||[];if((p?.parser||'custom')!=='custom'||c?.origin!=='manual'||p.model_discovery)return ids;return ids.filter(m=>c.checks?.[m]?.verified&&c.checks[m].executable===p.executable);}
 // GitHub #654 (approved design): the UI shows "Claude Code", "Codex" and "OpenCode"; the profile id (`claude`) stays the internal name.
 // Two profiles of one CLI stay apart as "Claude Code · work".
 const AC_AGENT_NAMES = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode' };
@@ -146,3 +148,6 @@ function acDisclosure(icon, open, prefix, control = icon) {
   AC_I18N.bind(icon, label, 'aria-label');
   AC_I18N.bind(icon, label, 'title');
 }
+// GitHub #1339: the models tag lists the newest model first (higher version numbers first, numberless aliases last);
+// Claude's `default` alias is left out because the agent's CLI default model is shown above it.
+function acNewestModels(p){const nums=m=>(m.replace(/\[[^\]]*\]/g,'').match(/\d+/g)||[]).map(Number),ids=(p?.catalog?.models||[]).filter(m=>!(p.parser==='claude'&&m==='default'));return [...ids].sort((a,b)=>{const x=nums(a),y=nums(b);if(!x.length!==!y.length)return x.length?-1:1;for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]??-1)-(x[i]??-1);if(d)return d;}return a.localeCompare(b);});}

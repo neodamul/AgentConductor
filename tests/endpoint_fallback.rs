@@ -45,16 +45,44 @@ async fn run_case(stream: &str, with_fallback: bool) {
     // The stop takes up to 2 x 5 s signal grace on Windows (CTRL_BREAK is ignored), so the limit sits
     // above that: a cutoff ends well inside it, a missed cutoff runs past it.
     let limit = 30;
-    let start = std::time::Instant::now();
     let report = workflow::run(plan, &root.join("repo"), &run, limit)
         .await
         .unwrap();
     let task = &report.tasks[0];
     if stream == "retry" {
+        // GitHub #1349: judge the cut-off attempt itself; the whole run also includes the fallback attempt,
+        // its verification and Git work, which a slow machine can stretch past the task limit.
+        let process = run.join("task-0").join("process");
+        let owner: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(process.join("owner.json")).unwrap()).unwrap();
+        let time = |name: &str, created: bool| {
+            let meta = std::fs::metadata(process.join(name)).unwrap();
+            if created {
+                meta.created()
+            } else {
+                meta.modified()
+            }
+            .unwrap()
+        };
+        let attempt = time("owner.json", false)
+            .duration_since(time("stdout.jsonl", true))
+            .unwrap_or_default();
+        let evidence = format!(
+            "owner {owner}, stop marker {}, attempt {attempt:?}, stdout {:?}",
+            process.join("provider-unreachable.stop").exists(),
+            std::fs::read_to_string(process.join("stdout.jsonl")).unwrap_or_default()
+        );
+        assert_eq!(
+            owner["stopped"], true,
+            "the retry rule must stop the CLI: {evidence}"
+        );
+        assert_eq!(
+            owner["timed_out"], false,
+            "the cutoff must precede the task limit: {evidence}"
+        );
         assert!(
-            start.elapsed() < std::time::Duration::from_secs(limit),
-            "retry cutoff used the full task limit: {:?}",
-            start.elapsed()
+            attempt < std::time::Duration::from_secs(limit),
+            "retry cutoff used the full task limit: {evidence}"
         );
     }
     if with_fallback {

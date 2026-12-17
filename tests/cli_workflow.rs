@@ -92,6 +92,7 @@ fn binary_schedules_reassigns_and_selects_models_with_native_commands() {
         queried_at: 123,
         cli_version: "mock".into(),
         origin: Default::default(),
+        checks: Default::default(),
     });
     plan.agents[0].args = vec!["quota".into()];
     plan.agents.push(replacement);
@@ -149,13 +150,19 @@ fn binary_schedules_reassigns_and_selects_models_with_native_commands() {
         run(&["reassign", dir, task, "replacement", "local/one"]);
     }
     run(&["session-model", dir, "one.txt", "local/two"]);
-    run(&[
-        "session-model",
-        dir,
-        "one.txt",
-        "operator/own",
-        "--register",
-    ]);
+    // GitHub #1340: a custom agent takes a hand-typed ID only after a probe verified it.
+    let refused = Command::new(bin)
+        .args([
+            "session-model",
+            dir,
+            "one.txt",
+            "operator/own",
+            "--register",
+        ])
+        .output()
+        .unwrap();
+    assert!(!refused.status.success());
+    assert!(String::from_utf8_lossy(&refused.stderr).contains("not verified"));
     run(&["resume-due", dir]);
     assert_eq!(
         agentconductor::workflow::load(std::path::Path::new(dir))

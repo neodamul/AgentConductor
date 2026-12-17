@@ -34,6 +34,7 @@ fn apply(dir: &Path, id: &str, model: &str, register: bool) -> Result<(), String
             queried_at: now_seconds(),
             cli_version: "Not exposed by CLI".into(),
             origin: CatalogOrigin::Manual,
+            checks: Default::default(),
         });
         if !catalog.models.iter().any(|m| m == model) {
             catalog.models.push(model.into());

@@ -261,6 +261,21 @@ pub struct ModelCatalog {
     pub cli_version: String,
     #[serde(default, skip_serializing_if = "CatalogOrigin::is_discovered")]
     pub origin: CatalogOrigin,
+    /// GitHub #1340: probe results for a custom CLI's manual IDs, keyed by model ID.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub checks: std::collections::BTreeMap<String, ModelCheck>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelCheck {
+    pub verified: bool,
+    /// The CLI's own message when the probe failed.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub reason: String,
+    /// The executable the probe ran; another executable makes the result stale.
+    pub executable: String,
+    pub checked_at: i64,
 }
 
 mod validation;

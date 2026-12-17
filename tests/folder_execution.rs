@@ -244,6 +244,7 @@ fn direct_codex_arguments_keep_permissions_model_and_resume_session() {
         queried_at: 1,
         cli_version: "fixture".into(),
         origin: Default::default(),
+        checks: Default::default(),
     });
     for session in [None, Some("owned-session")] {
         let original =
