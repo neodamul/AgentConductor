@@ -33,6 +33,9 @@ pub struct Revision {
     pub add_paths: Vec<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub add_dependencies: Vec<String>,
+    /// GitHub #1343: the coordinator judged this lesson useful to every workspace and agent, so it is promoted.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub share_app_wide: bool,
 }
 
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]

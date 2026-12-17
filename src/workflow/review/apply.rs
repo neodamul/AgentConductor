@@ -42,7 +42,14 @@ pub(in crate::workflow) fn apply_typed_review(
                     .clone()
                     .unwrap_or_else(|| proposal.summary.clone());
                 let dir_lesson = |store: &mut Store, response: &str| {
-                    super::step_lessons::note(dir, store, &revision.task, &cause, response)
+                    super::step_lessons::note_scoped(
+                        dir,
+                        store,
+                        &revision.task,
+                        &cause,
+                        response,
+                        revision.share_app_wide,
+                    )
                 };
                 dir_lesson(store, &revision.feedback)?;
                 if let Some(prepared) = amendment {

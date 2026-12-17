@@ -110,7 +110,7 @@ fn lessons_are_shared_across_runs_of_one_workspace_only() {
         "the Room shows the run's own record"
     );
     store(&other.join("run-3"));
-    assert_eq!(step_lessons::prompt_section(&other.join("run-3")), "");
+    assert!(!step_lessons::prompt_section(&other.join("run-3")).contains("run it twice"));
 
     // The same lesson learned again is listed once.
     step_lessons::note(

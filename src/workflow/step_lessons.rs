@@ -2,7 +2,8 @@
 //! approved scope change) is kept as bounded evidence, shown in the Agent Room, given to every
 //! later task and queued for agentmemory. It never grants tool or merge permission.
 //! GitHub #1343: a run inside a workspace also keeps its lessons in the workspace, so later goals and runs there
-//! start with them; the run's own record stays authoritative for the Room.
+//! start with them; the run's own record stays authoritative for the Room. A lesson the coordinator marks
+//! `share_app_wide` is promoted to the app-wide file and reaches every workspace's tasks.
 use super::*;
 use serde_json::{Value, json};
 
@@ -35,6 +36,18 @@ pub fn note(
     cause: &str,
     response: &str,
 ) -> Result<(), String> {
+    note_scoped(dir, store, task, cause, response, false)
+}
+
+/// As `note`; `app_wide` also promotes the lesson to every workspace (only from a run inside a workspace).
+pub fn note_scoped(
+    dir: &Path,
+    store: &mut Store,
+    task: &str,
+    cause: &str,
+    response: &str,
+    app_wide: bool,
+) -> Result<(), String> {
     let mut lessons = store
         .optional_document(KEY)?
         .and_then(|v| v.as_array().cloned())
@@ -44,6 +57,12 @@ pub fn note(
         .iter()
         .any(|l| l["task"] == task.as_str() && l["response"] == response.as_str())
     {
+        if app_wide {
+            promote(
+                dir,
+                &json!({"task":task,"cause":cause,"response":response,"at_ms":now()}),
+            );
+        }
         return Ok(());
     }
     lessons.insert(
@@ -61,6 +80,9 @@ pub fn note(
         // shortcut: the shared copy is best effort; two runs writing at the same instant may drop one lesson there,
         // the run record keeps it. Use a workspace lock if concurrent runs in one workspace become common.
         let _ = remember(&path, &lessons[0]);
+        if app_wide {
+            promote(dir, &lessons[0]);
+        }
     }
     use crate::cooperative::route::{Transport, load_preference};
     let preference = load_preference(crate::cooperative::prompt::workspace_for_run(dir));
@@ -77,15 +99,33 @@ fn workspace_file(dir: &Path) -> Option<std::path::PathBuf> {
     (workspace != dir).then(|| workspace.join(WORKSPACE_FILE))
 }
 
-fn same(a: &Value, b: &Value) -> bool {
-    a["task"] == b["task"] && a["cause"] == b["cause"] && a["response"] == b["response"]
+/// `~/.agentconductor/step-lessons.json`: lessons promoted to every workspace.
+fn app_file(dir: &Path) -> Option<std::path::PathBuf> {
+    workspace_file(dir)?;
+    Some(
+        crate::desktop::workspace()
+            .ok()?
+            .parent()?
+            .join(WORKSPACE_FILE),
+    )
 }
 
-fn workspace_lessons(dir: &Path) -> Vec<Value> {
-    workspace_file(dir)
-        .and_then(|path| std::fs::read(path).ok())
+fn promote(dir: &Path, lesson: &Value) {
+    if let Some(path) = app_file(dir) {
+        let mut lesson = lesson.clone();
+        lesson["scope"] = "app".into();
+        let _ = remember(&path, &lesson);
+    }
+}
+
+fn read_lessons(path: Option<std::path::PathBuf>) -> Vec<Value> {
+    path.and_then(|path| std::fs::read(path).ok())
         .and_then(|data| serde_json::from_slice::<Vec<Value>>(&data).ok())
         .unwrap_or_default()
+}
+
+fn same(a: &Value, b: &Value) -> bool {
+    a["task"] == b["task"] && a["cause"] == b["cause"] && a["response"] == b["response"]
 }
 
 fn remember(path: &Path, lesson: &Value) -> Result<(), String> {
@@ -96,6 +136,9 @@ fn remember(path: &Path, lesson: &Value) -> Result<(), String> {
     lessons.retain(|known| !same(known, lesson));
     lessons.insert(0, lesson.clone());
     lessons.truncate(LIMIT);
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
     let temporary = path.with_extension(format!("json.{}", std::process::id()));
     std::fs::write(
         &temporary,
@@ -108,7 +151,10 @@ fn remember(path: &Path, lesson: &Value) -> Result<(), String> {
 /// The newest lessons of this run and of its workspace for a worker prompt, deduplicated; empty when there are none.
 pub fn prompt_section(dir: &Path) -> String {
     let mut lessons = list(dir).unwrap_or_default();
-    for shared in workspace_lessons(dir) {
+    for shared in read_lessons(workspace_file(dir))
+        .into_iter()
+        .chain(read_lessons(app_file(dir)))
+    {
         if !lessons.iter().any(|known| same(known, &shared)) {
             lessons.push(shared);
         }
@@ -117,7 +163,12 @@ pub fn prompt_section(dir: &Path) -> String {
     let mut text = String::new();
     for lesson in lessons {
         let line = format!(
-            "- [{}] {} => {}\n",
+            "- [{}{}] {} => {}\n",
+            if lesson["scope"] == "app" {
+                "all workspaces · "
+            } else {
+                ""
+            },
             lesson["task"].as_str().unwrap_or_default(),
             lesson["cause"].as_str().unwrap_or_default(),
             lesson["response"].as_str().unwrap_or_default()
