@@ -106,13 +106,17 @@ The plan reuses that seam:
 
 The packaged app opens in an isolated home. The check confirms:
 
-- the window opens
-- the title shows the release version (`0.2.N.0`)
-- the window position is restored on the next launch
-- quitting leaves no process behind
+- the window opens, titled `AgentConductor` (the title carries no version since #772)
+- the bundle's `Info.plist` names the release version (`0.3.N.M`, Cargo.toml plus hotfix.txt)
+- the window opens at its saved frame (`NSWindow Frame AgentConductorMain`, backed up and restored)
+- the real Quit leaves no process behind
 
-It runs locally on request against the packaged zip of each platform. Nothing else needs the native
-window, because the main lane covers behavior.
+`tests/e2e/native_shell.cjs <zip>` runs it on macOS against the packaged zip, reading the window list
+with `CGWindowListCopyWindowInfo` (`tests/e2e/lib/macos_windows.js`). It refuses to start while any
+AgentConductor runs (D9) and quits through the app's own command (D8), so the first run asks for
+Automation permission; the window title needs Screen Recording permission for the terminal. It writes
+`target/e2e-report/<version>-darwin/native-shell.json`. Nothing else needs the native window, because
+the main lane covers behavior.
 
 ## 4. Steps and shortcuts
 
@@ -211,6 +215,7 @@ node tests/e2e/run.cjs --fresh               # forget saved checkpoints first
 node tests/e2e/run.cjs --keep                # keep the temporary workspace for inspection
 node tests/e2e/run.cjs --live                # live lane: OpenCode on a free model, Goal 1 only
 node tests/e2e/run.cjs --live opencode/MODEL  # the same with another OpenCode model
+node tests/e2e/native_shell.cjs agentconductor-aarch64-apple-darwin-*.zip  # macOS native shell, app quit first
 ```
 
 A plain `cargo build` or `cargo test` replaces `target/debug/agentconductor` with a binary without
@@ -248,9 +253,12 @@ to the release PR, with the live-lane result marked `live`.
 | P2 | S1b, S2, S6–S10; coverage inventory and its check | Every dispatcher kind is covered or exempted |
 | P3 | Live lane with opencode free models; native-shell check | Used for one real release |
 
-Status: P1 is implemented and passes on macOS. P2 covers 94 of the 104 UI action kinds with a step;
-6 are exempt and 4 stay `planned` in `coverage.json`, each with its reason (`discard_update_job`,
-`mcp_applied`, `native_callback`, `next_phase`). Besides the P1 Goals the walkthrough now runs S1b (switching back to a workspace keeps its Goals,
+Status: P1 is implemented and passes on macOS. P2 covers 98 of the 104 UI action kinds with a step;
+6 are exempt and none stay `planned` in `coverage.json`. The last four have their own steps:
+`update-apply` discards the start-job record a crash leaves (D5), `native-callback` switches a
+full-access Claude agent whose CLI ran in a weaker mode, `mcp-applied` reviews a completed Goal's
+applied Jira source read-only, and `next-phase` plans Phase 2 from the result dialog with the Phase
+chain paused (D6). Besides the P1 Goals the walkthrough now runs S1b (switching back to a workspace keeps its Goals,
 and a hidden one reopens), S2 (MCP sources,
 model discovery), S4 (Room tools, sessions, plan amendment undo, tool requests through a Claude policy
 fixture), S5 to S7, S8 (usage limit with a scheduled resume, a coordinator request on a failed run),
@@ -260,11 +268,12 @@ request, a per-run temporary folder (session leases live there) and a marker fol
 fail only once. P3's live lane works: `--live` registers one OpenCode agent on
 `opencode/deepseek-v4.1-flash-free` through the agent dialog as coordinator and worker and walks Goal 1
 (a one-file Goal, about 40 s on macOS); its checkpoints are kept apart under `target/e2e-run/live`.
-Open: the Windows run, the four `planned` kinds and the native-shell check.
+The native-shell check (section 3.3) is written; its first run waits for a release zip with the
+user's app quit. Open: the Windows run and that first native-shell run.
 
 ## 10. Decisions
 
-Answered by the user on 2026-12-16.
+Answered by the user on 2026-12-16 (D1–D4) and 2026-12-17 (D5–D9).
 
 | # | Decision | Answer |
 | --- | --- | --- |
@@ -272,3 +281,8 @@ Answered by the user on 2026-12-16.
 | D2 | Live lane usage | Use as little quota as possible; run mainly with opencode free models. Paid CLIs only when asked. |
 | D3 | When it runs | Not in the release PR CI. It runs only when someone asks for it. |
 | D4 | Reference flow and restarts | The normal flow is the reference. Script shortcuts start from a chosen step (section 4), so a run stopped for a fix resumes at that point. |
+| D5 | `discard_update_job` setup | A step may write the leftover start-job record a crash leaves, as the S9 crash step prepares its state. |
+| D6 | `next_phase` | A UI path first, else the step writes `phase-chain.stop` (the marker the Room's Stop writes). No UI path keeps it until Phase 1 is merged, so the step writes it. |
+| D7 | Native-shell title | The window title is `AgentConductor`; the version is checked in the bundle's `Info.plist`. |
+| D8 | Native-shell quit | The real Quit through `osascript`, with Automation permission granted once. |
+| D9 | AgentConductor already running | The check refuses to start; the user quits the app first. |
