@@ -998,6 +998,8 @@ Prefer platform launchers over extensionless npm shell scripts. Resolve quota ex
 ## DD-80 Operator catalogs for custom CLIs without model discovery
 Keep custom discovery unsupported unless a real CLI contract exists. Models accepts newline-separated IDs or observed JSON, tags manual entries as operator-configured, records configuration time and marks CLI version unavailable. Existing IDs populate the editor. Reuse catalog persistence and role/session selectors; {model} binding remains required. No schema/dependency/HTTP transport change. Trace: R-73 -> BG-29 -> SF-61 -> UC-62 -> FR-57/NFR-29 -> QAS-67.
 
+GitHub #1352: Store the manual probe timeout per profile and use the existing metadata worker to carry the explicit recheck intent. Only explicit verification bypasses cached successes. Publish the checks together once the batch finishes, and discard a manual result if its executable, timeout, or model list no longer matches the profile. The timeout affects model probes independently of task execution and catalog discovery.
+
 ## DD-81 Messenger decisions, phase 2 (decides the inbound part of DD-51)
 
 Trace: R-43 -> BG-18 -> SF-37 -> UC-35/UC-63 -> FR-58/NFR-30 -> QAS-36/QAS-68 -> DDR-14.

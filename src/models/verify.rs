@@ -3,9 +3,17 @@ use super::*;
 use crate::plan::{CatalogOrigin, ModelCheck};
 use crate::protocol::{Decoder, EventKind};
 
-/// Probes every manual ID without a current verified result; verified results for this executable are kept.
-// shortcut: the cache is keyed by executable path, not its version (custom CLIs expose no version query); re-verify on request after an upgrade.
-pub async fn manual(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog, String> {
+/// Explicit verification also checks IDs with a cached success for this executable.
+pub async fn manual(
+    profile: &AgentProfile,
+    dir: &Path,
+    recheck: bool,
+) -> Result<ModelCatalog, String> {
+    validate_probe_timeout(
+        profile
+            .model_probe_timeout_seconds
+            .unwrap_or(DEFAULT_PROBE_TIMEOUT_SECONDS),
+    )?;
     let mut catalog = profile
         .catalog
         .clone()
@@ -15,10 +23,11 @@ pub async fn manual(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog, 
         .checks
         .retain(|model, _| catalog.models.contains(model));
     for (index, model) in catalog.models.clone().iter().enumerate() {
-        if catalog
-            .checks
-            .get(model)
-            .is_some_and(|c| current(c, profile))
+        if !recheck
+            && catalog
+                .checks
+                .get(model)
+                .is_some_and(|c| current(c, profile))
         {
             continue;
         }
@@ -73,7 +82,7 @@ async fn probe(
             vec![]
         },
         log_dir: dir.join("log"),
-        timeout: Duration::from_secs(30),
+        timeout: Duration::from_secs(u64::from(probe_timeout(profile))),
         signal_grace: Duration::from_secs(1),
         environment: profile.environment.clone(),
     })
@@ -99,6 +108,12 @@ pub fn judge(
     exit_code: Option<i32>,
     timed_out: bool,
 ) -> Result<(), String> {
+    if timed_out {
+        return Err(format!(
+            "the probe timed out after {} s",
+            probe_timeout(profile)
+        ));
+    }
     let mut decoder = Decoder::for_profile(profile, 1024 * 1024);
     let mut bytes = stdout.to_vec();
     if !bytes.is_empty() && !bytes.ends_with(b"\n") {
@@ -115,9 +130,6 @@ pub fn judge(
     if let Some(line) = rejection.lines().find(|line| rejects(line, model)) {
         return Err(line.trim().chars().take(300).collect());
     }
-    if timed_out {
-        return Err("the probe timed out after 30 s".into());
-    }
     if events.iter().any(|e| e.kind == EventKind::Result) && exit_code == Some(0) {
         return Ok(());
     }
@@ -133,6 +145,12 @@ pub fn judge(
     } else {
         tail
     })
+}
+
+fn probe_timeout(profile: &AgentProfile) -> u16 {
+    profile
+        .model_probe_timeout_seconds
+        .unwrap_or(DEFAULT_PROBE_TIMEOUT_SECONDS)
 }
 
 fn rejects(line: &str, model: &str) -> bool {

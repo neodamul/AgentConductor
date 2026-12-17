@@ -20,7 +20,8 @@ if(JSON.stringify(manualModelCatalog(JSON.stringify(observed),42))!==JSON.string
         script=(ROOT / "src/ui/startup.js").read_text(encoding="utf-8")
         self.assertIn('startup.this_cli_does_not_expose_model_discovery_enter',html)
         self.assertIn("p.catalog?.models.join('\\n')",script)
-        self.assertIn("manualModelCatalog(q('catalog-json').value",script)
+        editor=(ROOT / "src/ui/model_catalog_editor.js").read_text(encoding="utf-8")
+        self.assertIn("manualModelCatalog(q('catalog-json').value",editor)
     def test_pickers_offer_only_verified_custom_ids(self):
         """GitHub #1340: unverified and failed manual IDs stay out of every model picker."""
         lib=(ROOT / "src/ui/i18n.js").read_text(encoding="utf-8")

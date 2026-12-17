@@ -95,11 +95,15 @@ pub(super) enum Request {
     Discover {
         revision: String,
         agent: String,
+        #[serde(default)]
+        recheck: bool,
     },
     Catalog {
         revision: String,
         agent: String,
         catalog: ModelCatalog,
+        #[serde(default)]
+        probe_timeout_seconds: Option<u16>,
     },
     Prepare {
         revision: String,

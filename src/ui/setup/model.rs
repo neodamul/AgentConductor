@@ -128,6 +128,7 @@ pub fn defaults() -> Result<Config, String> {
             .into(),
             catalog: None,
             model_discovery: None,
+            model_probe_timeout_seconds: None,
             execution_options: vec![],
             result_pointer: None,
             error_condition: None,

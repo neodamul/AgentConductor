@@ -21,7 +21,9 @@ fn invalid_metadata_requests_do_not_create_a_job_or_queue() {
         ("unsupported", "local"),
     ] {
         assert!(
-            startup.enqueue_metadata(&mut saved, kind, agent).is_err(),
+            startup
+                .enqueue_metadata(&mut saved, kind, agent, false)
+                .is_err(),
             "{kind} {agent}"
         );
         assert!(saved.quota_job.is_none());

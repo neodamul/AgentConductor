@@ -13,6 +13,33 @@ mod verify;
 pub use catalog::{parse_catalog, parse_custom_catalog};
 pub use verify::{current as verified, judge as judge_probe};
 
+pub const DEFAULT_PROBE_TIMEOUT_SECONDS: u16 = 120;
+
+pub(crate) fn validate_probe_timeout(seconds: u16) -> Result<(), String> {
+    if (1..=300).contains(&seconds) {
+        Ok(())
+    } else {
+        Err(crate::ui::messages::text("startup.model_probe_timeout_range").into())
+    }
+}
+
+pub async fn verify_manual(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog, String> {
+    if profile.parser != Provider::Custom || profile.model_discovery.is_some() {
+        return Err(
+            "manual verification requires a custom CLI without configured discovery".into(),
+        );
+    }
+    tokio::fs::create_dir(dir)
+        .await
+        .map_err(|e| e.to_string())?;
+    verify::manual(
+        profile,
+        &dir.canonicalize().map_err(|e| e.to_string())?,
+        true,
+    )
+    .await
+}
+
 pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog, String> {
     use crate::process::{self, ProcessGroup, ProcessSpec};
     use std::process::Stdio;
@@ -26,7 +53,7 @@ pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog
     let dir = dir.canonicalize().map_err(|e| e.to_string())?;
     if profile.parser == Provider::Custom {
         let Some(config) = profile.model_discovery.as_ref() else {
-            return verify::manual(profile, &dir).await;
+            return verify::manual(profile, &dir, false).await;
         };
         let result = process::run(ProcessSpec {
             executable: profile.executable.clone().into(),

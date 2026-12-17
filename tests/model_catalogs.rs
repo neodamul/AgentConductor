@@ -223,3 +223,73 @@ fn operator_catalog_is_durable_without_a_discovery_job() {
     drop(reopened);
     std::fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn native_metadata_request_rechecks_a_previously_verified_model() {
+    use serde_json::json;
+    use std::{
+        fs,
+        os::unix::fs::PermissionsExt,
+        time::{Duration, Instant},
+    };
+
+    let (root, plan) = support::setup("shared");
+    let script = root.join("model.sh");
+    fs::write(&script, "#!/bin/sh\ncat >/dev/null\nexit 2\n").unwrap();
+    fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+    let mut profile = serde_json::to_value(&plan.agents[0]).unwrap();
+    profile["executable"] = json!(script);
+    profile["args"] = json!(["--model", "{model}"]);
+    profile["catalog"] = json!({"models":["fixture"],"source":"test","queried_at":1,
+        "cli_version":"1","origin":"manual","checks":{"fixture":{
+        "verified":true,"checked_at":1,"executable":script}}});
+    let startup = Startup::open(
+        &root.join("desktop"),
+        Path::new(env!("CARGO_BIN_EXE_agentconductor")),
+    )
+    .unwrap();
+    mutate(
+        &startup,
+        json!({"kind":"save_profiles","profiles":[profile]}),
+    )
+    .unwrap();
+    let config = snapshot(&startup);
+    let stored = &config["config"]["profiles"][0]["catalog"];
+    assert_eq!(stored["checks"]["fixture"]["verified"], true);
+    mutate(
+        &startup,
+        json!({"kind":"catalog","agent":"mock","catalog":stored,
+        "probe_timeout_seconds":150}),
+    )
+    .unwrap();
+    let saved = snapshot(&startup);
+    assert_eq!(
+        saved["config"]["profiles"][0]["model_probe_timeout_seconds"],
+        150
+    );
+    assert!(saved["metadata_job"].is_null());
+    mutate(
+        &startup,
+        json!({"kind":"discover","agent":"mock","recheck":true}),
+    )
+    .unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        let state = snapshot(&startup);
+        if state["metadata_job"]["state"] != "running" {
+            assert_eq!(
+                state["metadata_job"]["state"], "completed",
+                "{:?}",
+                state["metadata_job"]
+            );
+            let check = &state["config"]["profiles"][0]["catalog"]["checks"]["fixture"];
+            assert_eq!(check["verified"], false);
+            assert!(check["checked_at"].as_i64().unwrap() > 1);
+            break;
+        }
+        assert!(Instant::now() < deadline, "model recheck did not finish");
+        std::thread::sleep(Duration::from_millis(30));
+    }
+    drop(startup);
+    fs::remove_dir_all(root).unwrap();
+}

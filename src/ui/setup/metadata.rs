@@ -4,6 +4,8 @@ use super::*;
 pub(super) struct Pending {
     pub kind: String,
     pub agent: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub recheck: bool,
 }
 impl Startup {
     pub(super) fn enqueue_metadata(
@@ -11,6 +13,7 @@ impl Startup {
         saved: &mut Saved,
         kind: &str,
         agent: &str,
+        recheck: bool,
     ) -> Result<serde_json::Value, String> {
         let profile = saved
             .config
@@ -33,9 +36,20 @@ impl Startup {
             // GitHub #1340: a custom agent's catalog job probes its hand-typed IDs.
             "catalog"
                 if profile.parser == crate::protocol::Provider::Custom
+                    && profile.model_discovery.is_none()
                     && !profile.catalog.as_ref().is_some_and(|c| {
                         c.origin == crate::plan::CatalogOrigin::Manual && !c.models.is_empty()
                     }) =>
+            {
+                return Err(crate::ui::messages::text(
+                    "native.custom_agents_import_an_observed_catalog",
+                )
+                .into());
+            }
+            "catalog"
+                if recheck
+                    && (profile.parser != crate::protocol::Provider::Custom
+                        || profile.model_discovery.is_some()) =>
             {
                 return Err(crate::ui::messages::text(
                     "native.custom_agents_import_an_observed_catalog",
@@ -53,17 +67,23 @@ impl Startup {
                     crate::ui::messages::text("native.metadata_refresh_already_running").into(),
                 );
             }
-            if !saved
+            if let Some(pending) = saved
                 .metadata_queue
-                .iter()
-                .any(|p| p.kind == kind && p.agent == agent)
+                .iter_mut()
+                .find(|p| p.kind == kind && p.agent == agent)
             {
+                if recheck && !pending.recheck {
+                    pending.recheck = true;
+                    self.store(saved)?;
+                }
+            } else {
                 if saved.metadata_queue.len() >= 32 {
                     return Err(crate::ui::messages::text("native.metadata_queue_is_full").into());
                 }
                 saved.metadata_queue.push(Pending {
                     kind: kind.into(),
                     agent: agent.into(),
+                    recheck,
                 });
                 self.store(saved)?;
             }
@@ -74,6 +94,7 @@ impl Startup {
             Pending {
                 kind: kind.into(),
                 agent: agent.into(),
+                recheck,
             },
         )
     }
@@ -99,7 +120,12 @@ impl Startup {
             let path = folder.join("profiles.json");
             write(&path, &saved.config.profiles)?;
             let args = vec![
-                "models-discover".into(),
+                if pending.recheck {
+                    "models-verify"
+                } else {
+                    "models-discover"
+                }
+                .into(),
                 path.to_string_lossy().into(),
                 pending.agent,
                 folder.join("discovery").to_string_lossy().into(),

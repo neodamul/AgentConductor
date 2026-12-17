@@ -24,6 +24,8 @@ pub struct AgentProfile {
     pub catalog: Option<ModelCatalog>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub model_discovery: Option<ModelDiscovery>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub model_probe_timeout_seconds: Option<u16>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub execution_options: Vec<ExecutionOption>,
     #[serde(default, skip_serializing_if = "Option::is_none")]

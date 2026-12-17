@@ -268,6 +268,8 @@ Windows CLI-only installations show recognizable provider badges, prefer executa
 ### R-73 Self-hosted CLI model catalogs without discovery
 A working self-hosted CLI may expose no model-list command. Explain that capability limit and register company-supplied IDs without HTTP endpoints, API keys, guessed IDs or a generation prompt. Preserve existing models when reopening the editor. Source: user confirmed custom-cli has no /models command, 2026-10-11.
 
+GitHub #1352: An explicit Verify models action rechecks every manual ID. Reopening the workspace or dialog reuses existing verified results. Each custom profile can set a probe timeout in seconds, defaulting to 120.
+
 ### R-74 Slugs are named automatically
 Status: Amended by R-84: a goal in another language gets an English slug; romanization is no longer used.
 
