@@ -93,6 +93,13 @@
     }
   },
   "invocation": {
+    "no_mcp": {
+      "server_args": ["-c", "mcp_servers.{server}.enabled=false"],
+      "servers": [
+        {"path": "{home}/.codex/config.toml", "key": "mcp_servers"},
+        {"path": "{cwd}/.codex/config.toml", "key": "mcp_servers"}
+      ]
+    },
     "executable": "codex",
     "input": "stdin",
     "args": [

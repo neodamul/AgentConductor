@@ -50,6 +50,33 @@ pub struct Invocation {
     pub session: SessionSettings,
     #[serde(default)]
     pub direct_folder: Option<DirectFolder>,
+    /// GitHub #1345: how a worker run that does not need MCP starts without MCP servers.
+    #[serde(default)]
+    pub no_mcp: Option<NoMcp>,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct NoMcp {
+    #[serde(default)]
+    pub args: Vec<String>,
+    #[serde(default)]
+    pub server_args: Vec<String>,
+    #[serde(default)]
+    pub server_env: Option<ServerEnv>,
+    #[serde(default)]
+    pub servers: Vec<ServerList>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ServerEnv {
+    pub name: String,
+    pub pointer: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ServerList {
+    pub path: String,
+    pub key: String,
 }
 
 /// Append to the plain argv, or replace it as a whole.
