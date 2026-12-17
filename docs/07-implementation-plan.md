@@ -5276,5 +5276,75 @@ Trace: DD-32 / DD-135.
 
 - [x] Plan: release every open 0.3.0.0 issue (#1316–#1331, PRs #1319–#1335) as 0.3.0.0.
 - [x] Task: Cargo.toml is 0.3.0 with an empty hotfix.txt; CHANGELOG, README and manuals name 0.3.0.0; recapture the screens, then render the HTML manuals.
+- [x] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [x] Complete: merge, tag v0.3.0.0 and publish.
+
+## #1337 Restore applied imports when switching back to a completed Goal
+
+Trace: R-150 / DD-68.
+
+- [x] Plan: fix #1337 (PR #1338), milestone 0.3.1.0.
+- [x] Task: Restore imports from the newest valid applied receipt whose Goal hash matches on Goal switch.
+- [x] Verify: `project_goals` and `mcp_imports` regressions.
+- [x] Completed: ship in 0.3.1.0.
+
+## #1339 Sort the models tag newest first and hide Claude's default alias
+
+Trace: DD-13.
+
+- [x] Plan: fix #1339 (PR #1342), milestone 0.3.1.0.
+- [x] Task: `acNewestModels` orders IDs by their version numbers and drops Claude `default`.
+- [x] Verify: `test_models_tag_order`.
+- [x] Completed: ship in 0.3.1.0.
+
+## #1340 Verify custom CLI model IDs before offering them
+
+Trace: DD-80.
+
+- [x] Plan: fix #1340 (PR #1341), milestone 0.3.1.0.
+- [x] Task: Probe each manual ID with a short run, keep checks per executable, and offer only verified IDs.
+- [x] Verify: `custom_model_probe`, `cli_workflow`, `declarative_cli_profiles` and the catalog UI test.
+- [x] Completed: ship in 0.3.1.0.
+
+## #1343 Share step lessons within a workspace and promote app-wide ones
+
+Trace: DD-174.
+
+- [x] Plan: fix #1343 (PR #1344), milestone 0.3.1.0.
+- [x] Task: Store lessons per workspace; the coordinator's `share_app_wide` promotes a lesson to every workspace.
+- [x] Verify: `step_lessons` and `app_step_lessons`.
+- [x] Completed: ship in 0.3.1.0.
+
+## #1345 Skip MCP loading in worker CLI sessions that do not need it
+
+Trace: DD-195.
+
+- [x] Plan: fix #1345 (PR #1348), milestone 0.3.1.0.
+- [x] Task: Per-agent `invocation.no_mcp` data; keep MCP when the task names MCP or a configured server.
+- [x] Verify: `worker_mcp` and the agent settings and workflow suites.
+- [x] Completed: ship in 0.3.1.0.
+
+## #1346 Document how context reaches worker CLI sessions
+
+Trace: DD-174 / DD-29.
+
+- [x] Plan: fix #1346 (PR #1347), milestone 0.3.1.0.
+- [x] Task: Add `docs/worker-context.md`.
+- [x] Verify: The docs suites.
+- [x] Completed: ship in 0.3.1.0.
+
+## #1349 Judge the retry cutoff by the cut-off attempt
+
+Trace: DD-136.
+
+- [x] Plan: fix #1349 (PR #1350), milestone 0.3.1.0.
+- [x] Task: Assert the first attempt's owner record (stopped, not timed out, under the limit) and print its evidence.
+- [x] Verify: `endpoint_fallback`.
+- [x] Completed: ship in 0.3.1.0.
+
+## 0.3.1.0 release preparation
+
+- [x] Plan: release every open 0.3.1.0 issue (#1337–#1349, PRs #1338–#1350) as 0.3.1.0.
+- [x] Task: Cargo.toml is 0.3.1 with an empty hotfix.txt; CHANGELOG, README and manuals name 0.3.1.0; recapture the screens, then render the HTML manuals.
 - [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
-- [ ] Complete: merge, tag v0.3.0.0 and publish.
+- [ ] Complete: merge, tag v0.3.1.0 and publish.
