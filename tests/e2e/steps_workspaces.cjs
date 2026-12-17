@@ -107,7 +107,7 @@ const late = [
       const {dismissAbout} = helpers();
       const p = context.page;
       await dismissAbout(p);
-      // mcp-sources left the throwaway workspace with its Goal saved and the planner plan-slow; a
+      // mcp-applied left the throwaway workspace with a new Goal saved and the planner plan-slow; a
       // resumed run reopens the app on the first workspace.
       if (await p.text('start-workspace-name') !== THROWAWAY) await row(p, THROWAWAY);
       await named(p, THROWAWAY);
@@ -132,4 +132,4 @@ const late = [
   },
 ];
 
-module.exports = {steps, late, menu, named, THROWAWAY};
+module.exports = {steps, late, menu, named, row, THROWAWAY};

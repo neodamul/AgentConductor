@@ -1,10 +1,11 @@
 // GitHub #1317 S2: Goal sources over MCP — in a throwaway workspace, register the offline MCP server
 // (tests/support/mcp_server.py) by importing settings JSON, rediscover its tools, add a Jira
 // reference to the Goal, preview what the coordinator reads and summarizes, and apply it.
+const fs = require('node:fs');
 const path = require('node:path');
 const fixtures = require('./fixtures.cjs');
 const helpers = () => require('./steps.cjs');
-const {menu, named, THROWAWAY} = require('./steps_workspaces.cjs');
+const {menu, named, row, THROWAWAY} = require('./steps_workspaces.cjs');
 
 const steps = [
   {
@@ -55,6 +56,37 @@ const steps = [
       await p.click('start-mcp-apply', 'Apply the selected source');
       await p.until(`!q('start-mcp-review').open`, 'source applied', 30000);
       return 'server imported and rediscovered; Jira E2E-1 read, summarized and applied';
+    },
+  },
+  {
+    name: 'mcp-applied',
+    title: 'S2: finish the Goal that applied Jira E2E-1, then review its applied sources read-only on the completed Goal',
+    async run(context) {
+      const {dismissAbout, newGoal, plan, run, review} = helpers();
+      const p = context.page;
+      await dismissAbout(p);
+      // A resumed run reopens the app on the first workspace.
+      if (await p.text('start-workspace-name') !== THROWAWAY) await row(p, THROWAWAY);
+      await named(p, THROWAWAY);
+      await p.click('start-tab-workspace', 'step 1 tab');
+      await p.click('start-save', 'Save and go to step 2');
+      await plan(p);
+      await run(p, context);
+      // This workspace has its own repository, so the walkthrough's main files are not checked.
+      await review(p, context, {});
+      await p.click('start-tab-workspace', 'step 1 tab');
+      const log = path.join(context.work, 'harness.log'), kinds = () => [...fs.readFileSync(log, 'utf8').matchAll(/^e2e-kind (\S+)$/gm)].map(m => m[1]);
+      const seen = kinds().length;
+      await p.click('start-mcp-preview', 'Preview imports on the completed Goal');
+      await p.until(`q('start-mcp-review').open && text(q('start-mcp-records')).includes('E2E-1')`, 'applied sources shown', 30000);
+      const locked = await p.run(`return q('start-mcp-apply').disabled && [...q('start-mcp-records').querySelectorAll('input')].every(n => n.disabled);`);
+      if (!locked) throw Error('the completed Goal\'s review is not read-only');
+      const sent = kinds().slice(seen);
+      if (!sent.includes('mcp_applied') || sent.some(k => k === 'mcp_preview' || k === 'save')) throw Error(`Preview imports sent ${sent.join(', ')}`);
+      await p.run(`q('start-mcp-review').close(); return true;`);
+      // The next step plans in this workspace again, which a completed Goal no longer can.
+      await newGoal(p, 'Rotate the refresh tokens again');
+      return `completed Goal reviewed read-only; sent ${sent.join(', ')}`;
     },
   },
 ];

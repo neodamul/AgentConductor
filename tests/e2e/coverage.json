@@ -125,7 +125,7 @@
    "step": "mcp-sources"
   },
   "mcp_applied": {
-   "planned": "S2: Preview imports on a completed Goal that applied Jira/Confluence sources (#1316); tests/completed_goal_runtime.cjs covers it on the simulated bridge until the walkthrough completes such a Goal"
+   "step": "mcp-applied"
   },
   "mcp_discover": {
    "step": "mcp-sources"
