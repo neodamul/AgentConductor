@@ -5355,3 +5355,6 @@ Trace: DD-136.
 - [x] Task: carry explicit rechecks through the metadata queue and expose a per-profile timeout.
 - [x] Verify: Rust metadata and CLI integration tests, browser dialog and picker, 61-second fixture with the default timeout, and a one-second timeout with an exact diagnostic.
 - [x] Completed: attach the verified change to the 0.3.1.1 milestone through the issue-linked PR.
+
+- [x] Windows follow-up from the #1352 review comment: build a portable CLI fixture and drive it through the native metadata requests. Verify two explicit passes, cache reuse, failed recheck replacement, and a one-second timeout followed by success at 15 seconds.
+- [x] Local Windows evidence: x64 MSVC app and test harness in UTM Windows build 26300.9818. Both subprocess tests passed (6.79 seconds). The portable fixture also passed on macOS, along with the eight architecture trace checks. Run remote CI with the combined 0.3.1.1 release candidate.
