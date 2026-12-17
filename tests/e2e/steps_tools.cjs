@@ -14,12 +14,17 @@ async function decide(p, label, wanted) {
   if (!await p.run(`return visible(q('tool-requests'));`)) await p.run(`[...document.querySelectorAll('.inspector-switch')].find(visible).click(); return true;`);
   await p.until(`visible(q('tool-requests'))`, 'tool request list', 30000);
   const button = `[...document.querySelectorAll('#tool-requests .tool-request')].reverse().map(r => [...r.querySelectorAll('button')].find(b => text(b) === acMessage(${JSON.stringify(label)}) && !b.disabled)).find(Boolean)`;
-  // GitHub #1331: a decision is never refused as busy, so one click and one confirmation decide it.
-  await p.until(`(b => b && (b.click(), true))(${button})`, `${wanted} offered`, 400000);
-  await p.until(`q('decision-dialog').open`, `${wanted} asks to confirm`);
-  await p.click('dialog-confirm', `confirm ${wanted}`);
-  const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, `${wanted} ended`, 5000).catch(() => '');
-  if (refused) throw Error(`${wanted} refused: ${refused}`);
+  // GitHub #1331 holds the automatic quota refresh while a decision is confirmed, but a refresh the
+  // Room started on opening can still be running: that one busy refusal is retried and counted.
+  for (let busy = 0; ; busy++) {
+    await p.until(`(b => b && (b.click(), true))(${button})`, `${wanted} offered`, 400000);
+    await p.until(`q('decision-dialog').open`, `${wanted} asks to confirm`);
+    await p.click('dialog-confirm', `confirm ${wanted}`);
+    const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, `${wanted} ended`, 5000).catch(() => '');
+    if (!refused) return busy;
+    if (busy === 5 || !refused.includes(await p.run(`return acMessage('native.another_ui_action_is_still_running');`))) throw Error(`${wanted} refused: ${refused}`);
+    await new Promise(resolve => setTimeout(resolve, 3000));
+  }
 }
 
 // Adds a Claude agent in full access (callback unchecked) running the given fixture CLI.
@@ -54,6 +59,11 @@ const steps = [
         await p.fill('start-goal', 'Write the files; one task needs a refused tool');
         await p.click('start-save', 'Save and go to step 2');
       }
+      // That repair holds the repository lease while it settles; planning waits for it.
+      for (let end = Date.now() + 300000; (await context.state()).repository_busy;) {
+        if (Date.now() > end) throw Error('the repository stayed busy');
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
       await plan(p);
       await p.choose('start-task-0-agent', 'claude-e2e');
       await p.click('start-edit', 'Save plan edits');
@@ -61,11 +71,12 @@ const steps = [
       await p.click('start-run', 'Approve and run');
       // Allow once reruns the task, whose CLI refuses the call again; that request is refreshed (revoked
       // and raised fresh), and the fresh one is denied.
+      let busy = 0;
       for (const [label, wanted] of [['room.review_allow', 'Allow once'], ['room.refresh', 'Refresh'], ['room.deny', 'Deny']]) {
-        await decide(p, label, wanted);
+        busy += await decide(p, label, wanted);
         await new Promise(resolve => setTimeout(resolve, 3000));
       }
-      return `requests: ${await p.run(`return [...document.querySelectorAll('#tool-requests .tool-request strong')].map(text).join('; ');`)}`;
+      return `${busy} busy refusal(s) retried; requests: ${await p.run(`return [...document.querySelectorAll('#tool-requests .tool-request strong')].map(text).join('; ');`)}`;
     },
   },
 ];
