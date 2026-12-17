@@ -4,6 +4,10 @@ Releases for macOS (Apple silicon) and Windows (x86_64). Stable versions start a
 0.1.0 and continue with 0.1.1. Historical preview entries are retained. Each section is published as
 the GitHub Release notes for its tag.
 
+## v0.3.1.1
+
+- Verify models now re-probes every listed custom CLI model on demand, and the probe time limit is set per profile with a longer default; opening the dialog still reuses current results (#1352).
+
 ## v0.3.1.0
 
 - Reopening a completed Goal that applied Jira or Confluence sources restores its applied imports, so **Preview imports** is enabled again after switching Goals (#1337).

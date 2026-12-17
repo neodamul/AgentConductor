@@ -5346,8 +5346,8 @@ Trace: DD-136.
 
 - [x] Plan: release every open 0.3.1.0 issue (#1337–#1349, PRs #1338–#1350) as 0.3.1.0.
 - [x] Task: Cargo.toml is 0.3.1 with an empty hotfix.txt; CHANGELOG, README and manuals name 0.3.1.0; recapture the screens, then render the HTML manuals.
-- [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
-- [ ] Complete: merge, tag v0.3.1.0 and publish.
+- [x] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [x] Complete: merge, tag v0.3.1.0 and publish.
 
 ## #1352 Re-verify custom CLI models
 
@@ -5358,3 +5358,10 @@ Trace: DD-136.
 
 - [x] Windows follow-up from the #1352 review comment: build a portable CLI fixture and drive it through the native metadata requests. Verify two explicit passes, cache reuse, failed recheck replacement, and a one-second timeout followed by success at 15 seconds.
 - [x] Local Windows evidence: x64 MSVC app and test harness in UTM Windows build 26300.9818. Both subprocess tests passed (6.79 seconds). The portable fixture also passed on macOS, along with the eight architecture trace checks. Run remote CI with the combined 0.3.1.1 release candidate.
+
+## 0.3.1.1 hotfix preparation
+
+- [x] Plan: release #1352 (PRs #1353, #1354), milestone 0.3.1.1, on top of 0.3.1.0.
+- [x] Task: hotfix.txt is `1`; CHANGELOG, README and manuals name 0.3.1.1; recapture the screens, then render the HTML manuals.
+- [ ] Verify: run `python3 scripts/check_screenshots.py` last, then the single release PR CI.
+- [ ] Complete: merge, tag v0.3.1.1 and publish.
