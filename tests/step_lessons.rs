@@ -80,3 +80,72 @@ async fn a_coordinator_repair_leaves_a_lesson_that_later_prompts_carry() {
     assert!(prompt.contains("Lessons from earlier steps"), "{prompt}");
     std::fs::remove_dir_all(root).unwrap();
 }
+
+/// GitHub #1343: lessons reach later runs of the same workspace, never another workspace or a run outside one.
+#[test]
+fn lessons_are_shared_across_runs_of_one_workspace_only() {
+    let root = std::env::temp_dir().join(format!(
+        "ac-workspace-lessons-{}",
+        agentconductor::native_guard::session_id().unwrap()
+    ));
+    let (home, other, loose) = (root.join("home"), root.join("other"), root.join("loose"));
+    for workspace in [&home, &other] {
+        std::fs::create_dir_all(workspace).unwrap();
+        std::fs::write(workspace.join("startup.json"), "{}").unwrap();
+    }
+    let (first, next) = (home.join("run-1"), home.join("run-2"));
+    let mut store_first = store(&first);
+    step_lessons::note(
+        &first,
+        &mut store_first,
+        "a.txt",
+        "flaky test",
+        "run it twice",
+    )
+    .unwrap();
+    let mut store_next = store(&next);
+    assert!(step_lessons::prompt_section(&next).contains("run it twice"));
+    assert!(
+        step_lessons::list(&next).unwrap().is_empty(),
+        "the Room shows the run's own record"
+    );
+    store(&other.join("run-3"));
+    assert_eq!(step_lessons::prompt_section(&other.join("run-3")), "");
+
+    // The same lesson learned again is listed once.
+    step_lessons::note(
+        &next,
+        &mut store_next,
+        "a.txt",
+        "flaky test",
+        "run it twice",
+    )
+    .unwrap();
+    assert_eq!(
+        step_lessons::prompt_section(&next)
+            .matches("run it twice")
+            .count(),
+        1
+    );
+
+    for i in 0..60 {
+        step_lessons::note(
+            &first,
+            &mut store_first,
+            "b.txt",
+            "c",
+            &format!("response {i}"),
+        )
+        .unwrap();
+    }
+    let shared: Vec<serde_json::Value> =
+        serde_json::from_slice(&std::fs::read(home.join("step-lessons.json")).unwrap()).unwrap();
+    assert_eq!(shared.len(), 50);
+    assert_eq!(shared[0]["response"], "response 59");
+    assert!(step_lessons::prompt_section(&next).len() <= 4096 + 512);
+
+    let mut store_loose = store(&loose.join("run"));
+    step_lessons::note(&loose.join("run"), &mut store_loose, "a.txt", "x", "y").unwrap();
+    assert!(!loose.join("step-lessons.json").exists());
+    std::fs::remove_dir_all(root).unwrap();
+}
