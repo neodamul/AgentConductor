@@ -109,6 +109,8 @@ const AC_WAIT=(()=>{
 // GitHub #1175: a held background job does not; its own button shows it, and a hold on a hidden page outlived the run.
 function acSyncWaiting(){const on=typeof AC_WAIT!=='undefined'&&AC_WAIT.pending();document.documentElement?.classList.toggle('ac-waiting',on);}
 
+// GitHub #1340: a custom CLI's hand-typed IDs are offered only after a probe of this executable accepted them.
+function acPickerModels(p){const c=p?.catalog,ids=c?.models||[];if((p?.parser||'custom')!=='custom'||c?.origin!=='manual'||p.model_discovery)return ids;return ids.filter(m=>c.checks?.[m]?.verified&&c.checks[m].executable===p.executable);}
 // GitHub #654 (approved design): the UI shows "Claude Code", "Codex" and "OpenCode"; the profile id (`claude`) stays the internal name.
 // Two profiles of one CLI stay apart as "Claude Code · work".
 const AC_AGENT_NAMES = { claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode' };

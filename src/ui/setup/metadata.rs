@@ -30,7 +30,13 @@ impl Startup {
                 )
                 .into());
             }
-            "catalog" if profile.parser == crate::protocol::Provider::Custom => {
+            // GitHub #1340: a custom agent's catalog job probes its hand-typed IDs.
+            "catalog"
+                if profile.parser == crate::protocol::Provider::Custom
+                    && !profile.catalog.as_ref().is_some_and(|c| {
+                        c.origin == crate::plan::CatalogOrigin::Manual && !c.models.is_empty()
+                    }) =>
+            {
                 return Err(crate::ui::messages::text(
                     "native.custom_agents_import_an_observed_catalog",
                 )

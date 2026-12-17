@@ -6,7 +6,7 @@ mod profile;
 pub use fallback_rule::FallbackRule;
 pub use profile::{
     AgentProfile, CatalogOrigin, CooperativeMode, DenialCondition, ExecutionOption, Fallback,
-    InvalidJson, JsonCondition, ModelCatalog, ModelDiscovery, QuotaCommand,
+    InvalidJson, JsonCondition, ModelCatalog, ModelCheck, ModelDiscovery, QuotaCommand,
 };
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

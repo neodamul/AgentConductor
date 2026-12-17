@@ -11,6 +11,19 @@ impl AgentProfile {
         {
             return Err("model must belong to an observed CLI catalog".into());
         }
+        // GitHub #1340: a hand-typed custom ID runs only after a probe of this executable accepted it; a configured
+        // model_discovery is verified by definition.
+        if self.parser == crate::protocol::Provider::Custom
+            && self.model_discovery.is_none()
+            && let Some(catalog) = &self.catalog
+            && catalog.origin == CatalogOrigin::Manual
+            && !catalog
+                .checks
+                .get(model)
+                .is_some_and(|c| c.verified && c.executable == self.executable)
+        {
+            return Err("custom model ID is not verified; verify it in the Models dialog".into());
+        }
         if self.parser == crate::protocol::Provider::Custom
             && !self.args.iter().any(|a| a.contains("{model}"))
             && !self
