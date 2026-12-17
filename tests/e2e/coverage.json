@@ -149,7 +149,7 @@
    "step": "goal9-room-tools"
   },
   "native_callback": {
-   "planned": "S4: offered on a full-access Claude task whose CLI ran in a weaker permission mode; the Claude fixture reports that only through AC_POLICY_MODE, which the walkthrough already sets for the tool-request step"
+   "step": "native-callback"
   },
   "new_goal": {
    "step": "goal2"

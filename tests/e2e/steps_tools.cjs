@@ -1,6 +1,8 @@
 // GitHub #1317 S4: tool requests. A Claude agent in full access whose CLI refuses a Bash call
 // (tests/support/claude_policy_agent.rs) leaves a pending request: the operator allows it once, the
 // rerun is refused again, and that request is refreshed and then denied.
+const fs = require('node:fs');
+const path = require('node:path');
 const fixtures = require('./fixtures.cjs');
 const helpers = () => require('./steps.cjs');
 
@@ -77,6 +79,79 @@ const steps = [
         await new Promise(resolve => setTimeout(resolve, 3000));
       }
       return `${busy} busy refusal(s) retried; requests: ${await p.run(`return [...document.querySelectorAll('#tool-requests .tool-request strong')].map(text).join('; ');`)}`;
+    },
+  },
+  {
+    name: 'native-callback',
+    title: 'S4: a full-access Claude CLI that runs in a weaker mode is refused; switch it to native_callback and resume',
+    // The Claude fixture reports its effective permission mode from AC_POLICY_MODE.
+    before(context) { context.policyMode = 'default'; },
+    async run(context) {
+      const {dismissAbout, newGoal, plan} = helpers();
+      const p = context.page;
+      await dismissAbout(p);
+      if (!await p.run(`return visible(q('start-new-goal'));`)) await p.click('start-tab-workspace', 'step 1 tab');
+      // The tool-request run stays blocked on its denied request, which keeps New Goal disabled; its
+      // objective is replaced instead, as tool-requests does.
+      const goal = 'Write the files; Claude runs in a weaker mode than full access';
+      if (await p.run(`return !q('start-new-goal').disabled;`)) await newGoal(p, goal);
+      else { await p.fill('start-goal', goal); await p.click('start-save', 'Save and go to step 2'); }
+      await plan(p);
+      await p.choose('start-task-0-agent', 'claude-e2e');
+      await p.click('start-edit', 'Save plan edits');
+      await p.until(`q('start-edit').disabled`, 'agent change saved', 30000);
+      const root = path.join(context.work, 'home/.agentconductor/desktop');
+      const names = () => fs.readdirSync(root).filter(n => /^run-[^.]+$/.test(n));
+      const before = new Set(names()), fresh = () => names().find(n => !before.has(n));
+      await p.click('start-run', 'Approve and run');
+      // The refused task blocks the run at once, before the screen moves on to the Room.
+      for (let end = Date.now() + 120000; !fresh() || (await context.state()).run_state !== 'blocked';) {
+        if (Date.now() > end) throw Error(`the run did not block (${(await context.state()).run_state})`);
+        await new Promise(resolve => setTimeout(resolve, 300));
+      }
+      if (!await p.run(`return document.body.classList.contains('on-run');`)) await p.click('start-tab-tasks', 'step 4 tab opens the Agent Room');
+      const button = `[...document.querySelectorAll('#task-notice button')].find(b => visible(b) && text(b) === acMessage('room.notice_native_callback'))`;
+      const row = `[...document.querySelectorAll('#sessions .session-choice')].find(b => visible(b) && !b.closest('.final-step') && text(b).includes('one.txt'))`;
+      // The notice belongs to the refused task's card; select that task if another one is shown.
+      await p.until(`${button} || (document.body.classList.contains('on-run') && (r => r && r.click())(${row}), false)`, 'refusal notice offers native_callback', 60000);
+      // The switch resumes through a Room action, which is refused while another Room job holds the
+      // slot, and a refused switch leaves the run blocked. The Room starts a quota refresh on opening,
+      // so the switch waits until every job of the run has ended a few seconds ago.
+      const run_ = path.join(root, fresh());
+      const settled = () => {
+        const jobs = fs.existsSync(run_) ? fs.readdirSync(run_).filter(n => n.startsWith('coordinator-ui-')).map(n => path.join(run_, n, 'process/owner.json')) : [];
+        return jobs.every(f => fs.existsSync(f) && JSON.parse(fs.readFileSync(f, 'utf8')).phase === 'terminal' && Date.now() - fs.statSync(f).mtimeMs > 4000);
+      };
+      for (let end = Date.now() + 120000; !settled();) {
+        if (Date.now() > end) throw Error('a Room job kept running');
+        await new Promise(resolve => setTimeout(resolve, 500));
+      }
+      await p.run(`${button}.click(); return true;`);
+      await p.until(`q('decision-dialog').open`, 'native_callback asks to confirm');
+      await p.click('dialog-confirm', 'confirm native_callback');
+      const refused = await p.until(`!q('notice').hidden && q('notice').classList.contains('error') && text(q('notice'))`, 'switch answered', 5000).catch(() => '');
+      if (refused) throw Error(`native_callback refused: ${refused}`);
+      const agent = async () => (await context.state()).config.profiles.find(x => x.id === 'claude-e2e')?.permission_mode;
+      for (let end = Date.now() + 60000; await agent() !== 'native_callback';) {
+        if (Date.now() > end) throw Error(`claude-e2e is ${await agent()}, not native_callback`);
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      // The Room resumes the refused task by itself once the switch is made.
+      for (let end = Date.now() + 120000; (await context.state()).run_state === 'blocked';) {
+        if (Date.now() > end) throw Error('the run stayed blocked after the switch');
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      await p.until(`!${button}`, 'refusal notice gone', 60000);
+      const resumed = (await context.state()).run_state;
+      // Later steps start with the usual fixture mode and no run in flight.
+      delete context.policyMode;
+      if (resumed === 'running' && await p.run(`return visible(q('stop')) && !q('stop').disabled;`)) {
+        await p.click('stop', 'Stop the resumed run');
+        await p.until(`q('decision-dialog').open`, 'stop asks to confirm');
+        if (await p.run(`return visible(q('dialog-reason'));`)) await p.fill('dialog-reason', 'Switch checked.');
+        await p.click('dialog-confirm', 'confirm stop');
+      }
+      return `claude-e2e on native_callback; run resumed (${resumed})`;
     },
   },
 ];
