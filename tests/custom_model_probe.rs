@@ -76,3 +76,105 @@ fn a_rejection_line_naming_the_model_fails_even_with_a_result_and_exit_zero() {
         "boom"
     );
 }
+
+#[tokio::test]
+async fn explicit_recheck_runs_every_id_and_replaces_a_stale_success() {
+    let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
+    fs::create_dir(&root).unwrap();
+    let cli = root.join("cli.sh");
+    let write_cli = |reject: &str| {
+        fs::write(&cli, format!(
+            "#!/bin/sh\ncat >/dev/null\n[ \"$2\" = '{reject}' ] && exit 2\necho '{{\"type\":\"done\"}}'\n"
+        )).unwrap();
+        fs::set_permissions(&cli, fs::Permissions::from_mode(0o755)).unwrap();
+    };
+    write_cli("none");
+    let mut agent = profile(cli.to_str().unwrap());
+    let mut catalog = models::discover(&agent, &root.join("initial"))
+        .await
+        .unwrap();
+    for check in catalog.checks.values_mut() {
+        assert!(check.verified);
+        check.checked_at = 1;
+    }
+    agent.catalog = Some(catalog);
+    write_cli("bad");
+
+    let cached_dir = root.join("cached");
+    let cached = models::discover(&agent, &cached_dir).await.unwrap();
+    assert_eq!(fs::read_dir(cached_dir).unwrap().count(), 0);
+    assert!(cached.checks["bad"].verified);
+
+    let profiles = root.join("profiles.json");
+    fs::write(&profiles, serde_json::to_vec(&[agent]).unwrap()).unwrap();
+    let rechecked_dir = root.join("rechecked");
+    let result = std::process::Command::new(env!("CARGO_BIN_EXE_agentconductor"))
+        .arg("models-verify")
+        .arg(&profiles)
+        .arg("local")
+        .arg(&rechecked_dir)
+        .output()
+        .unwrap();
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    assert_eq!(fs::read_dir(rechecked_dir).unwrap().count(), 3);
+    let updated: Vec<AgentProfile> = serde_json::from_slice(&fs::read(profiles).unwrap()).unwrap();
+    assert!(updated[0].validate_model("good").is_ok());
+    assert!(updated[0].validate_model("bad").is_err());
+    assert!(
+        updated[0]
+            .catalog
+            .as_ref()
+            .unwrap()
+            .checks
+            .values()
+            .all(|check| check.checked_at > 1)
+    );
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[tokio::test]
+async fn probe_uses_the_profile_timeout_and_reports_the_actual_limit() {
+    let root = std::env::temp_dir().join(agentconductor::native_guard::session_id().unwrap());
+    fs::create_dir(&root).unwrap();
+    let cli = root.join("cli.sh");
+    // Set this for the issue's full one-minute acceptance scenario; keep routine tests fast.
+    let delay = if std::env::var_os("AC_TEST_SLOW_MODEL").is_some() {
+        61
+    } else {
+        2
+    };
+    fs::write(
+        &cli,
+        format!("#!/bin/sh\ncat >/dev/null\nsleep {delay}\necho '{{\"type\":\"done\"}}'\n"),
+    )
+    .unwrap();
+    fs::set_permissions(&cli, fs::Permissions::from_mode(0o755)).unwrap();
+    let mut agent = profile(cli.to_str().unwrap());
+    agent.catalog.as_mut().unwrap().models = vec!["good".into()];
+    agent.model_probe_timeout_seconds = Some(1);
+    let timed_out = models::discover(&agent, &root.join("short")).await.unwrap();
+    assert_eq!(
+        timed_out.checks["good"].reason,
+        "the probe timed out after 1 s"
+    );
+    agent.model_probe_timeout_seconds = None;
+    let accepted = models::discover(&agent, &root.join("default"))
+        .await
+        .unwrap();
+    assert!(
+        accepted.checks["good"].verified,
+        "{:?}",
+        accepted.checks["good"]
+    );
+    agent.model_probe_timeout_seconds = Some(0);
+    assert!(
+        models::discover(&agent, &root.join("invalid"))
+            .await
+            .is_err()
+    );
+    fs::remove_dir_all(root).unwrap();
+}

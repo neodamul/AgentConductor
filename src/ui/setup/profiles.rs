@@ -153,6 +153,7 @@ pub(super) fn execution_view(agents: &[AgentProfile]) -> Result<Vec<u8>, String>
     agents.iter_mut().for_each(|a| {
         a.catalog = None;
         a.quota_refresh_minutes = 5;
+        a.model_probe_timeout_seconds = None;
         a.read_only_args = None;
     });
     serde_json::to_vec(&agents).map_err(|e| e.to_string())

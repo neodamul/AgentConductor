@@ -126,7 +126,10 @@ impl Startup {
                 Ok(serde_json::json!({"saved":true}))
             }
             Request::Catalog {
-                agent, mut catalog, ..
+                agent,
+                mut catalog,
+                probe_timeout_seconds,
+                ..
             } => {
                 validate_catalog(&catalog)?;
                 catalog.origin = crate::plan::CatalogOrigin::Manual;
@@ -146,6 +149,10 @@ impl Startup {
                 catalog
                     .checks
                     .retain(|model, _| catalog.models.contains(model));
+                if let Some(seconds) = probe_timeout_seconds {
+                    crate::models::validate_probe_timeout(seconds)?;
+                    profile.model_probe_timeout_seconds = Some(seconds);
+                }
                 profile.catalog = Some(catalog);
                 // DD-57: observed models are metadata; a reviewed plan stays valid.
                 next.job = None;

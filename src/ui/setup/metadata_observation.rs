@@ -94,6 +94,14 @@ impl Startup {
             .iter_mut()
             .find(|p| p.id == catalog.agent)
             && let Some(observed) = catalog.profile
+            && observed.catalog.as_ref().is_none_or(|result| {
+                result.origin != crate::plan::CatalogOrigin::Manual
+                    || (current.model_probe_timeout_seconds == observed.model_probe_timeout_seconds
+                        && current
+                            .catalog
+                            .as_ref()
+                            .is_some_and(|latest| latest.models == result.models))
+            })
             && profiles::execution_view(std::slice::from_ref(current))?
                 == profiles::execution_view(std::slice::from_ref(&observed))?
         {

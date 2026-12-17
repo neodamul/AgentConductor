@@ -138,7 +138,10 @@ impl Startup {
             crate::messenger::test(&self.broker.dir, settings, url.as_deref(), &name)?;
             return Ok(serde_json::json!({"sent":true}));
         }
-        if let Request::Quota { agent, revision } | Request::Discover { agent, revision } = &request
+        if let Request::Quota { agent, revision }
+        | Request::Discover {
+            agent, revision, ..
+        } = &request
         {
             if revision != &self.revision(&saved)? {
                 return Err(crate::ui::messages::text(
@@ -151,7 +154,8 @@ impl Startup {
             } else {
                 "catalog"
             };
-            return self.enqueue_metadata(&mut saved, kind, agent);
+            let recheck = matches!(request, Request::Discover { recheck: true, .. });
+            return self.enqueue_metadata(&mut saved, kind, agent, recheck);
         }
         if let Request::DeleteGoal {
             revision,

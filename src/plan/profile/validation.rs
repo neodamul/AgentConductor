@@ -49,6 +49,9 @@ impl AgentProfile {
 
     pub fn validate_custom_configuration(&self) -> Result<(), String> {
         let custom = self.parser == crate::protocol::Provider::Custom;
+        if let Some(seconds) = self.model_probe_timeout_seconds {
+            crate::models::validate_probe_timeout(seconds)?;
+        }
         let pointer = |value: &str| value.is_empty() || value.starts_with('/');
         if self.agent_settings.is_some() {
             crate::agent_settings::settings_for(self.parser, self.agent_settings.as_ref())?;

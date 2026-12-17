@@ -65,7 +65,11 @@ pub(crate) fn document() -> Result<String, String> {
             include_str!("../quota_ring.js"),
             include_str!("../status_repository.js"),
             helper_scripts,
-            include_str!("../startup.js")
+            concat!(
+                include_str!("../model_catalog_editor.js"),
+                "\n",
+                include_str!("../startup.js")
+            )
         )
         + include_str!("../anchored_select.js");
     let policy = format!(
