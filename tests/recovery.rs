@@ -125,6 +125,8 @@ async fn per_session_models_validate_catalog_and_edits_invalidate_approval() {
     let mut value = profile;
     value["catalog"] = serde_json::json!({"models":["local/one","local/two"],"source":"operator_cli_query","queried_at":123,"cli_version":"fixture"});
     value["args"] = serde_json::json!(["task", "{model}", "{session_id}"]);
+    // GitHub #1340: a custom CLI with configured discovery keeps #430 registration; a manual-only one must probe first.
+    value["model_discovery"] = serde_json::json!({"args":["models"],"models_pointer":""});
     plan.agents[0] = serde_json::from_value(value).unwrap();
     let dir = root.join("run");
     let report = workflow::run(plan, &root.join("repo"), &dir, 10)

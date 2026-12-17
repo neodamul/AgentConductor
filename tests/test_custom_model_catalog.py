@@ -21,4 +21,23 @@ if(JSON.stringify(manualModelCatalog(JSON.stringify(observed),42))!==JSON.string
         self.assertIn('startup.this_cli_does_not_expose_model_discovery_enter',html)
         self.assertIn("p.catalog?.models.join('\\n')",script)
         self.assertIn("manualModelCatalog(q('catalog-json').value",script)
+    def test_pickers_offer_only_verified_custom_ids(self):
+        """GitHub #1340: unverified and failed manual IDs stay out of every model picker."""
+        lib=(ROOT / "src/ui/i18n.js").read_text(encoding="utf-8")
+        helper=next(line for line in lib.splitlines() if line.startswith("function acPickerModels("))
+        cases = """
+const checks={good:{verified:true,executable:'/x'},bad:{verified:false,reason:'no',executable:'/x'},moved:{verified:true,executable:'/old'}};
+const custom={parser:'custom',executable:'/x',catalog:{origin:'manual',models:['good','bad','new','moved'],checks}};
+if(JSON.stringify(acPickerModels(custom))!=='["good"]')throw Error('unverified custom id offered');
+if(acPickerModels({...custom,model_discovery:{}}).length!==4)throw Error('discovered ids hidden');
+if(acPickerModels({parser:'claude',catalog:{origin:'manual',models:['a']}}).length!==1)throw Error('built-in ids hidden');
+if(acPickerModels(undefined).length!==0)throw Error('missing profile');
+"""
+        subprocess.run(["node", "-e", helper + "\n" + cases], check=True, capture_output=True, text=True)
+        script=(ROOT / "src/ui/startup.js").read_text(encoding="utf-8")
+        for picker in ["function defaultChoices(p){const models=acPickerModels(p)", "const listed=acPickerModels(p)"]:
+            self.assertIn(picker, script)
+        self.assertIn("ids=acPickerModels(p)", (ROOT / "src/ui/role_choices.js").read_text(encoding="utf-8"))
+        self.assertIn("models=acPickerModels(picked)", (ROOT / "src/ui/room_render.js").read_text(encoding="utf-8"))
+        self.assertIn('startup.verify_models_cost', (ROOT / "src/ui/startup.html").read_text(encoding="utf-8"))
 if __name__ == '__main__': unittest.main()

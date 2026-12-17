@@ -11,7 +11,7 @@
     select.value=items.some(([v,_,disabled])=>v===value&&!disabled)?value:'';
   }
   function models(select,agent,value){
-    const p=profile(agent),ids=p?.catalog?.models||[];
+    const p=profile(agent),ids=acPickerModels(p);
     const values=['',...ids];
     if(select.dataset.models!==JSON.stringify(values)||select.dataset.modelAgent!==agent){
       options(select,[['',()=>message('choices.cli_default_model')],...ids.map(id=>[id,id])],value);

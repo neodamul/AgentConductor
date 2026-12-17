@@ -9,7 +9,9 @@ use std::{
 };
 
 mod catalog;
+mod verify;
 pub use catalog::{parse_catalog, parse_custom_catalog};
+pub use verify::{current as verified, judge as judge_probe};
 
 pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog, String> {
     use crate::process::{self, ProcessGroup, ProcessSpec};
@@ -23,10 +25,9 @@ pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog
         .map_err(|e| e.to_string())?;
     let dir = dir.canonicalize().map_err(|e| e.to_string())?;
     if profile.parser == Provider::Custom {
-        let config = profile
-            .model_discovery
-            .as_ref()
-            .ok_or("custom catalog discovery is not configured")?;
+        let Some(config) = profile.model_discovery.as_ref() else {
+            return verify::manual(profile, &dir).await;
+        };
         let result = process::run(ProcessSpec {
             executable: profile.executable.clone().into(),
             args: config.args.clone(),
@@ -54,6 +55,7 @@ pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog
             queried_at: timestamp(),
             cli_version: "configured".into(),
             origin: crate::plan::CatalogOrigin::Discovered,
+            checks: Default::default(),
         });
     }
     let version = process::run(ProcessSpec {
@@ -105,7 +107,7 @@ pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog
         {
             return Err("invalid OpenCode model listing; import an observed catalog".into());
         }
-        return Ok(ModelCatalog {models,source:"opencode models (configured-provider catalog; entitlement is verified during execution)".into(),queried_at:timestamp(),cli_version,origin:crate::plan::CatalogOrigin::Discovered});
+        return Ok(ModelCatalog {models,source:"opencode models (configured-provider catalog; entitlement is verified during execution)".into(),queried_at:timestamp(),cli_version,origin:crate::plan::CatalogOrigin::Discovered,checks:Default::default()});
     }
     let args = if profile.parser == Provider::Codex {
         vec!["app-server"]
@@ -227,6 +229,7 @@ pub async fn discover(profile: &AgentProfile, dir: &Path) -> Result<ModelCatalog
         queried_at: timestamp(),
         cli_version,
         origin: crate::plan::CatalogOrigin::Discovered,
+        checks: Default::default(),
     })
 }
 
