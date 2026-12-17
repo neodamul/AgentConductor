@@ -146,3 +146,6 @@ function acDisclosure(icon, open, prefix, control = icon) {
   AC_I18N.bind(icon, label, 'aria-label');
   AC_I18N.bind(icon, label, 'title');
 }
+// GitHub #1339: the models tag lists the newest model first (higher version numbers first, numberless aliases last);
+// Claude's `default` alias is left out because the agent's CLI default model is shown above it.
+function acNewestModels(p){const nums=m=>(m.replace(/\[[^\]]*\]/g,'').match(/\d+/g)||[]).map(Number),ids=(p?.catalog?.models||[]).filter(m=>!(p.parser==='claude'&&m==='default'));return [...ids].sort((a,b)=>{const x=nums(a),y=nums(b);if(!x.length!==!y.length)return x.length?-1:1;for(let i=0;i<Math.max(x.length,y.length);i++){const d=(y[i]??-1)-(x[i]??-1);if(d)return d;}return a.localeCompare(b);});}
