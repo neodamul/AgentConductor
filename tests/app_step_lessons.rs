@@ -70,5 +70,5 @@ fn promoted_lessons_reach_every_workspace() {
     let revision: agentconductor::coordinator::Revision =
         serde_json::from_str(r#"{"task":"t","feedback":"f","share_app_wide":true}"#).unwrap();
     assert!(revision.share_app_wide);
-    std::fs::remove_dir_all(root).unwrap();
+    let _ = std::fs::remove_dir_all(root); // Windows may still hold a handle
 }
