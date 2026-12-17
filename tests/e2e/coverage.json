@@ -155,7 +155,7 @@
    "step": "goal2"
   },
   "next_phase": {
-   "planned": "S6: sent only when Phase 2 is still unplanned after a manual merge; a Stop pauses the Phase chain but Resume clears the pause (src/ui/controller/dispatch.rs), so the walkthrough always gets the automatic re-plan"
+   "step": "next-phase"
   },
   "open_chat_link": {
    "step": "chat-briefing"
