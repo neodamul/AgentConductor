@@ -50,6 +50,9 @@ pub struct Invocation {
     pub session: SessionSettings,
     #[serde(default)]
     pub direct_folder: Option<DirectFolder>,
+    /// GitHub #1345: appended to worker runs that do not need MCP servers.
+    #[serde(default)]
+    pub no_mcp_args: Vec<String>,
 }
 
 /// Append to the plain argv, or replace it as a whole.

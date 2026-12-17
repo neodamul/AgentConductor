@@ -212,6 +212,13 @@
           },
           "description": "Arguments added when control.enabled is true (for example a streaming-input flag)."
         },
+        "no_mcp_args": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "GitHub #1345: arguments appended to a phase/task worker run whose task does not mention MCP, so the CLI starts without loading MCP servers."
+        },
         "session": {
           "type": "object",
           "properties": {

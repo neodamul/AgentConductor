@@ -110,3 +110,39 @@ fn presets_carry_the_new_characteristics_as_data() {
     assert_eq!(claude.capabilities["control"]["tool_decision"], true);
     assert!(agent_settings::preset(Provider::Custom).is_none());
 }
+
+#[test]
+fn a_worker_task_without_mcp_runs_the_cli_without_mcp_servers() {
+    // GitHub #1345: Claude workers skip MCP unless the task asks for it; other presets and custom CLIs are unchanged.
+    let claude = profile("claude", vec![], None);
+    let off = adapters::no_mcp_args(&claude, "Edit src/lib.rs").unwrap();
+    assert_eq!(
+        off,
+        ["--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}"]
+    );
+    assert!(
+        adapters::no_mcp_args(&claude, "Query Jira through the MCP server")
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        adapters::no_mcp_args(&profile("codex", vec![], None), "Edit src/lib.rs")
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        adapters::no_mcp_args(&profile("custom", vec![], None), "Edit src/lib.rs")
+            .unwrap()
+            .is_empty()
+    );
+    let opt_out = profile(
+        "claude",
+        vec![],
+        Some(json!({"invocation":{"no_mcp_args":[]}})),
+    );
+    assert!(
+        adapters::no_mcp_args(&opt_out, "Edit src/lib.rs")
+            .unwrap()
+            .is_empty()
+    );
+}

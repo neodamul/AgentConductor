@@ -91,6 +91,11 @@
       "--input-format",
       "stream-json"
     ],
+    "no_mcp_args": [
+      "--strict-mcp-config",
+      "--mcp-config",
+      "{\"mcpServers\":{}}"
+    ],
     "full_access": {
       "mode": "append",
       "args": [
