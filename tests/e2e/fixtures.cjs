@@ -70,6 +70,18 @@ function environment(context) {
     PATH: path.join(context.work, 'bin') + path.delimiter + process.env.PATH};
 }
 
+// The start-job record a crash leaves (D5): terminal, but without the exit identity the broker writes
+// after waiting, as tests/update_cli_contract/retained.rs. Written fresh, since records older than the
+// boot are taken as quiescent.
+function retainedJob(context) {
+  const process_ = path.join(context.work, 'home/.agentconductor/desktop/coordinator-ui-e2e-retained/process');
+  fs.rmSync(path.dirname(process_), {recursive: true, force: true});
+  fs.mkdirSync(process_, {recursive: true});
+  fs.writeFileSync(path.join(process_, 'owner.json'), JSON.stringify({coordinator_pid: process.pid, pid: null, process_group: null,
+    phase: 'terminal', exit_code: null, termination_signal: null, stopped: false, timed_out: false}));
+  return process_;
+}
+
 // Messenger deliveries the fixture curl accepted, as `"url" body` lines.
 function sent(context) {
   const file = path.join(context.work, 'sent.txt');
@@ -82,4 +94,4 @@ function opened(context) {
   return fs.existsSync(file) ? fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean) : [];
 }
 
-module.exports = {repository, agent, compiled, environment, feed, git, opened, sent};
+module.exports = {repository, agent, compiled, environment, feed, git, opened, retainedJob, sent};
