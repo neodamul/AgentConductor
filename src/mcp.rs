@@ -11,10 +11,12 @@ mod schema;
 mod selection;
 mod sources;
 mod transport;
+mod worker;
 pub use config::{Binding, Server, Settings};
 pub use imports::{
     Applied, Preview, Record, Reference, applied, apply, context, discover, preview, references,
 };
+pub use worker::worker_off;
 pub const MAX_RESPONSE: usize = 8 * 1024 * 1024;
 pub const MAX_SOURCE: usize = 4 * 1024 * 1024;
 pub const MAX_ARTIFACT: usize = 64 * 1024 * 1024;

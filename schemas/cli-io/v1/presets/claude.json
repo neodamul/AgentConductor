@@ -91,11 +91,13 @@
       "--input-format",
       "stream-json"
     ],
-    "no_mcp_args": [
-      "--strict-mcp-config",
-      "--mcp-config",
-      "{\"mcpServers\":{}}"
-    ],
+    "no_mcp": {
+      "args": ["--strict-mcp-config", "--mcp-config", "{\"mcpServers\":{}}"],
+      "servers": [
+        {"path": "{home}/.claude.json", "key": "mcpServers"},
+        {"path": "{cwd}/.mcp.json", "key": "mcpServers"}
+      ]
+    },
     "full_access": {
       "mode": "append",
       "args": [

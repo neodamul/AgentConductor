@@ -37,6 +37,15 @@
   },
   "invocation": {
     "executable": "opencode",
+    "no_mcp": {
+      "server_env": {"name": "OPENCODE_CONFIG_CONTENT", "pointer": "/mcp/{server}/enabled"},
+      "servers": [
+        {"path": "{home}/.config/opencode/opencode.json", "key": "mcp"},
+        {"path": "{home}/.config/opencode/opencode.jsonc", "key": "mcp"},
+        {"path": "{cwd}/opencode.json", "key": "mcp"},
+        {"path": "{cwd}/opencode.jsonc", "key": "mcp"}
+      ]
+    },
     "input": "file",
     "args": [
       "run",

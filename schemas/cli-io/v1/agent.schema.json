@@ -212,12 +212,35 @@
           },
           "description": "Arguments added when control.enabled is true (for example a streaming-input flag)."
         },
-        "no_mcp_args": {
-          "type": "array",
-          "items": {
-            "type": "string"
+        "no_mcp": {
+          "type": "object",
+          "description": "GitHub #1345: how a phase/task worker run starts without MCP servers when its task does not need them. args: always appended; server_args: appended per configured server ({server}); server_env: a JSON environment variable whose pointer ({server}) is set to false per server; servers: CLI config files ({home}, {cwd}; .toml or .json/.jsonc) whose key lists the configured server names.",
+          "properties": {
+            "args": { "type": "array", "items": { "type": "string" } },
+            "server_args": { "type": "array", "items": { "type": "string" } },
+            "server_env": {
+              "type": "object",
+              "required": ["name", "pointer"],
+              "properties": {
+                "name": { "type": "string", "minLength": 1 },
+                "pointer": { "type": "string", "pattern": "^/" }
+              },
+              "additionalProperties": false
+            },
+            "servers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["path", "key"],
+                "properties": {
+                  "path": { "type": "string", "minLength": 1 },
+                  "key": { "type": "string", "minLength": 1 }
+                },
+                "additionalProperties": false
+              }
+            }
           },
-          "description": "GitHub #1345: arguments appended to a phase/task worker run whose task does not mention MCP, so the CLI starts without loading MCP servers."
+          "additionalProperties": false
         },
         "session": {
           "type": "object",

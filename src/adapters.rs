@@ -268,20 +268,3 @@ pub fn direct_folder_args(
     }
     Ok(args)
 }
-
-/// GitHub #1345: the preset's `no_mcp_args` for a worker whose task never mentions MCP; app imports reach
-/// workers as prompt text, so only a task that asks for an MCP tool keeps the CLI's configured servers.
-/// shortcut: only the Claude preset ships these args (Codex/OpenCode have no verified switch); add theirs once known.
-pub fn no_mcp_args(
-    profile: &crate::plan::AgentProfile,
-    prompt: &str,
-) -> Result<Vec<String>, String> {
-    if prompt.to_ascii_lowercase().contains("mcp") {
-        return Ok(vec![]);
-    }
-    Ok(
-        settings_for(profile.parser, profile.agent_settings.as_ref())?
-            .map(|s| s.invocation.no_mcp_args)
-            .unwrap_or_default(),
-    )
-}
